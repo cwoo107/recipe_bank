@@ -45,4 +45,33 @@ class ReferralSignUpTest < ActionDispatch::IntegrationTest
 
     assert_select "#referrals input[value=?]", referral_link_url(@referrer.referral_code)
   end
+
+  test "plan & billing counts the households referred" do
+    sign_in users(:one)
+    get household_url
+    assert_select "#referral_count", count: 0
+    sign_out :user
+
+    get referral_link_url(@referrer.referral_code)
+    sign_up(email: "friend@example.com")
+    sign_out :user
+
+    sign_in users(:one)
+    get household_url
+    assert_select "#referral_count", text: /1\s+referral/
+  end
+
+  test "a payment pushed back by referral months shows the old date crossed out" do
+    old_date = 1.month.from_now
+    new_date = old_date + 3.months
+    @referrer.update!(stripe_subscription_id: "sub_1", subscription_status: "trialing", plan_interval: "year",
+                      trial_ends_at: new_date, renews_before_referrals_at: old_date)
+
+    sign_in users(:one)
+    get household_url
+    assert_select "#next_payment", text: /Renews on/
+    assert_select "#next_payment del", text: I18n.l(old_date.to_date, format: :long)
+    assert_select "#next_payment", text: /#{Regexp.escape(I18n.l(new_date.to_date, format: :long))}/
+    assert_select "#referral_free_months", text: /3\s+free months/
+  end
 end

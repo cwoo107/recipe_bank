@@ -147,6 +147,31 @@ class LaunchOfferAndReferralsTest < ActiveSupport::TestCase
     assert_equal (period_end + 3.months).to_i, pushed[:trial_end]
     assert_equal "none", pushed[:proration_behavior]
     assert_equal 0, @household.reload.free_months_banked
+    assert_equal period_end, @household.renews_before_referrals_at
+  end
+
+  test "a second reward keeps the original date to cross out" do
+    original = 2.months.ago.change(usec: 0)
+    @household.update!(stripe_subscription_id: "sub_123", subscription_status: "trialing", renews_before_referrals_at: original)
+
+    with_stripe_configured do
+      Stripe::Subscription.stub(:retrieve, stripe_subscription(status: "trialing", trial_end: 1.month.from_now)) do
+        Stripe::Subscription.stub(:update, ->(*) {}) do
+          StripeBilling.grant_free_months(@household, 3)
+        end
+      end
+    end
+
+    assert_equal original, @household.reload.renews_before_referrals_at
+  end
+
+  test "a payment clears the crossed-out date" do
+    @household.update!(stripe_customer_id: "cus_1", renews_before_referrals_at: 1.day.ago)
+    invoice = Stripe::Invoice.construct_from(id: "in_1", object: "invoice", customer: "cus_1", amount_paid: 5200, parent: nil)
+
+    StripeBilling.handle(stripe_event("invoice.paid", invoice))
+
+    assert_nil @household.reload.renews_before_referrals_at
   end
 
   test "a referrer without a subscription banks the months, which go on at checkout and come off once it completes" do

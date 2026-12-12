@@ -33,6 +33,10 @@ module StripeBilling
   # fresh Checkout.
   ENDED_STATUSES = %w[canceled incomplete_expired].freeze
 
+  # A subscription in one of these is still billing — a second Checkout
+  # completed alongside it is a duplicate (link_subscription).
+  LIVE_STATUSES = %w[active trialing past_due].freeze
+
   HANDLED_EVENTS = %w[
     checkout.session.completed
     customer.subscription.created
@@ -119,6 +123,8 @@ module StripeBilling
 
       if pushed_to < MAX_TRIAL.from_now
         Stripe::Subscription.update(subscription.id, trial_end: pushed_to.to_i, proration_behavior: "none")
+        # The date before any free months moved it, shown crossed out.
+        household.update!(renews_before_referrals_at: household.renews_before_referrals_at || Time.zone.at(next_charge))
         return sync(household, subscription.id)
       end
     end
@@ -156,11 +162,13 @@ module StripeBilling
     case event.type
     when "checkout.session.completed"
       household = Household.find_by(id: object.client_reference_id)
-      if household && object.subscription
-        link_subscription(household, object.subscription)
+      if household && object.subscription && link_subscription(household, object.subscription)
         # Applied once, here — events are handled once (StripeEventJob).
         used = object.metadata&.[]("free_months_used").to_i
-        household.update!(free_months_banked: [ household.free_months_banked - used, 0 ].max) if used.positive?
+        if used.positive?
+          household.update!(free_months_banked: [ household.free_months_banked - used, 0 ].max,
+                            renews_before_referrals_at: household.next_payment_at && household.next_payment_at - used.months)
+        end
         # The launch discount is one per household — not again after a cancel.
         household.update!(launch_offer: false) if object.metadata&.[]("launch_discount") == "1"
       end
@@ -172,6 +180,8 @@ module StripeBilling
       BillingMailer.payment_failed(household).deliver_now if household
     when "invoice.paid"
       household = Household.find_by(stripe_customer_id: object.customer)
+      # A payment went through, so the date free months pushed back has passed.
+      household.update!(renews_before_referrals_at: nil) if household&.renews_before_referrals_at && object.amount_paid.to_i.positive?
       subscription_id = object.parent&.subscription_details&.subscription
       if household&.referral && subscription_id
         interval = Stripe::Subscription.retrieve(subscription_id).items.data.first&.price&.recurring&.interval
@@ -181,10 +191,46 @@ module StripeBilling
   end
 
   # A just-completed Checkout: this subscription is now the household's,
-  # replacing any earlier one that had ended.
+  # replacing any earlier one that had ended. Returns false, having
+  # cancelled and refunded it, when the household already has a live one —
+  # two Checkouts opened side by side (two tabs, two admins) that both went
+  # through. Locked so two completions can't both link.
   def link_subscription(household, subscription_id)
-    household.update!(stripe_subscription_id: subscription_id)
-    sync(household, subscription_id)
+    household.with_lock do
+      current = household.stripe_subscription_id
+      if current.present? && current != subscription_id && ENDED_STATUSES.exclude?(household.subscription_status) &&
+         LIVE_STATUSES.include?(Stripe::Subscription.retrieve(current).status)
+        cancel_duplicate(subscription_id, household:)
+        false
+      else
+        household.update!(stripe_subscription_id: subscription_id)
+        sync(household, subscription_id)
+        true
+      end
+    end
+  end
+
+  # Ends a duplicate subscription straight away and refunds whatever its
+  # first invoice took (nothing, if it started with free days). Safe to run
+  # again: the webhook and the return from Checkout can both get here.
+  def cancel_duplicate(subscription_id, household:)
+    subscription = Stripe::Subscription.retrieve({ id: subscription_id, expand: [ "latest_invoice" ] })
+    Stripe::Subscription.cancel(subscription_id) unless ENDED_STATUSES.include?(subscription.status)
+
+    invoice = subscription.latest_invoice
+    if invoice.respond_to?(:amount_paid) && invoice.amount_paid.to_i.positive?
+      Stripe::InvoicePayment.list(invoice: invoice.id, status: "paid").each do |payment|
+        intent = payment.payment&.payment_intent or next
+        begin
+          Stripe::Refund.create({ payment_intent: intent }, { idempotency_key: "duplicate-#{subscription_id}-#{intent}" })
+        rescue Stripe::InvalidRequestError => error
+          raise unless error.code == "charge_already_refunded"
+        end
+      end
+    end
+
+    Rails.logger.warn("[stripe] cancelled duplicate subscription #{subscription_id} for household #{household.id} " \
+                      "(keeps #{household.stripe_subscription_id})")
   end
 
   # Copies the subscription's current state onto the household. Ignores
@@ -214,6 +260,7 @@ module StripeBilling
       subscription_status: subscription.status,
       plan_interval: item&.price&.recurring&.interval,
       current_period_ends_at: item && Time.zone.at(item.current_period_end),
+      cancels_at: subscription["cancel_at"] && Time.zone.at(subscription["cancel_at"]),
       trial_ends_at: subscription.trial_end ? Time.zone.at(subscription.trial_end) : household.trial_ends_at
     )
   end

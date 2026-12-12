@@ -131,6 +131,26 @@ class BillingAccessTest < ActionDispatch::IntegrationTest
     assert_select "#billing_status", text: /free access/
   end
 
+  test "a subscription's next payment: after its trial, renewing, or ending" do
+    sign_in @owner
+    trial_end = 10.days.from_now
+    @household.update!(subscription_status: "trialing", plan_interval: "year", trial_ends_at: trial_end,
+                       current_period_ends_at: trial_end, stripe_subscription_id: "sub_123")
+    get household_path
+    assert_equal "Payment will be processed after your trial ends on #{I18n.l(trial_end.to_date, format: :long)}.",
+                 css_select("#next_payment").text.squish
+
+    renews = 1.year.from_now
+    @household.update!(subscription_status: "active", current_period_ends_at: renews)
+    get household_path
+    assert_equal "Renews on #{I18n.l(renews.to_date, format: :long)}.", css_select("#next_payment").text.squish
+
+    @household.update!(cancels_at: renews)
+    get household_path
+    assert_equal "Subscription ends on #{I18n.l(renews.to_date, format: :long)}. Renew by then to keep your access.",
+                 css_select("#next_payment").text.squish
+  end
+
   test "checkout is a placeholder until Stripe is wired up" do
     sign_in @owner
 

@@ -34,8 +34,12 @@ class BillingsController < ApplicationController
     session = Stripe::Checkout::Session.retrieve(params[:session_id].to_s)
 
     if session.client_reference_id == current_household.id.to_s && session.subscription
-      StripeBilling.link_subscription(current_household, session.subscription)
-      redirect_to billing_section, notice: "You're subscribed — thank you!", status: :see_other
+      if StripeBilling.link_subscription(current_household, session.subscription)
+        redirect_to billing_section, notice: "You're subscribed — thank you!", status: :see_other
+      else
+        redirect_to billing_section, status: :see_other,
+                    notice: "Your household was already subscribed, so we cancelled that second subscription and refunded anything it charged."
+      end
     else
       redirect_to billing_section, alert: "We couldn't find that checkout.", status: :see_other
     end

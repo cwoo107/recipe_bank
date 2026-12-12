@@ -74,6 +74,19 @@ class StripeBillingTest < ActiveSupport::TestCase
     assert @household.paid?
   end
 
+  test "sync copies when a cancelled subscription stops, and clears it once renewed" do
+    ends = 1.year.from_now.change(usec: 0)
+    Stripe::Subscription.stub(:retrieve, stripe_subscription(status: "active", cancel_at: ends)) do
+      StripeBilling.sync(@household, "sub_123")
+    end
+    assert_equal ends, @household.reload.cancels_at
+
+    Stripe::Subscription.stub(:retrieve, stripe_subscription(status: "active")) do
+      StripeBilling.sync(@household, "sub_123")
+    end
+    assert_nil @household.reload.cancels_at
+  end
+
   test "a subscription still in its free days counts as paid, not as the app trial" do
     trial_end = 5.days.from_now.change(usec: 0)
     Stripe::Subscription.stub(:retrieve, stripe_subscription(status: "trialing", trial_end:)) do
@@ -111,6 +124,75 @@ class StripeBillingTest < ActiveSupport::TestCase
 
     Stripe::Subscription.stub(:retrieve, stripe_subscription(id: "sub_new")) do
       StripeBilling.handle(stripe_event("checkout.session.completed", session))
+    end
+
+    assert_equal [ "sub_new", "active" ], [ @household.reload.stripe_subscription_id, @household.subscription_status ]
+  end
+
+  test "a second checkout completed alongside a live subscription is cancelled and refunded" do
+    @household.update!(stripe_subscription_id: "sub_current", subscription_status: "active", free_months_banked: 2, launch_offer: true)
+    session = Stripe::Checkout::Session.construct_from(id: "cs_2", client_reference_id: @household.id.to_s, subscription: "sub_dup",
+                                                       metadata: { free_months_used: "2", launch_discount: "1" })
+    duplicate = Stripe::Subscription.construct_from(
+      stripe_subscription(id: "sub_dup").to_hash.merge(latest_invoice: { id: "in_dup", object: "invoice", amount_paid: 5200 })
+    )
+    retrieve = ->(arg) { (arg.is_a?(Hash) ? arg[:id] : arg) == "sub_current" ? stripe_subscription(id: "sub_current") : duplicate }
+    payments = Stripe::ListObject.construct_from(object: "list", data: [
+      { object: "invoice_payment", payment: { type: "payment_intent", payment_intent: "pi_dup" } }
+    ])
+    cancelled, refunds, listed = [], [], nil
+
+    with_stripe_configured do
+      Stripe::Subscription.stub(:retrieve, retrieve) do
+        Stripe::Subscription.stub(:cancel, ->(id) { cancelled << id }) do
+          Stripe::InvoicePayment.stub(:list, ->(params) { listed = params; payments }) do
+            Stripe::Refund.stub(:create, ->(params, opts) { refunds << [ params, opts ] }) do
+              StripeBilling.handle(stripe_event("checkout.session.completed", session))
+            end
+          end
+        end
+      end
+    end
+
+    assert_equal [ "sub_dup" ], cancelled
+    assert_equal({ invoice: "in_dup", status: "paid" }, listed)
+    assert_equal [ [ { payment_intent: "pi_dup" }, { idempotency_key: "duplicate-sub_dup-pi_dup" } ] ], refunds
+    @household.reload
+    assert_equal [ "sub_current", "active" ], [ @household.stripe_subscription_id, @household.subscription_status ]
+    assert_equal 2, @household.free_months_banked, "the duplicate's banked months aren't used up"
+    assert @household.launch_offer, "the duplicate doesn't use up the launch discount"
+  end
+
+  test "a duplicate that started with free days is cancelled with nothing to refund" do
+    @household.update!(stripe_subscription_id: "sub_current", subscription_status: "trialing")
+    duplicate = Stripe::Subscription.construct_from(
+      stripe_subscription(id: "sub_dup", status: "trialing").to_hash.merge(latest_invoice: { id: "in_dup", object: "invoice", amount_paid: 0 })
+    )
+    retrieve = ->(arg) { (arg.is_a?(Hash) ? arg[:id] : arg) == "sub_current" ? stripe_subscription(id: "sub_current", status: "trialing") : duplicate }
+    cancelled = []
+
+    with_stripe_configured do
+      Stripe::Subscription.stub(:retrieve, retrieve) do
+        Stripe::Subscription.stub(:cancel, ->(id) { cancelled << id }) do
+          Stripe::InvoicePayment.stub(:list, ->(*) { flunk "nothing was paid" }) do
+            assert_not StripeBilling.link_subscription(@household, "sub_dup")
+          end
+        end
+      end
+    end
+
+    assert_equal [ "sub_dup" ], cancelled
+    assert_equal "sub_current", @household.reload.stripe_subscription_id
+  end
+
+  test "a new checkout replaces a subscription that Stripe says is no longer live" do
+    @household.update!(stripe_subscription_id: "sub_old", subscription_status: "unpaid")
+    retrieve = ->(id) { id == "sub_old" ? stripe_subscription(id: "sub_old", status: "unpaid") : stripe_subscription(id: "sub_new") }
+
+    Stripe::Subscription.stub(:retrieve, retrieve) do
+      Stripe::Subscription.stub(:cancel, ->(*) { flunk "shouldn't cancel" }) do
+        assert StripeBilling.link_subscription(@household, "sub_new")
+      end
     end
 
     assert_equal [ "sub_new", "active" ], [ @household.reload.stripe_subscription_id, @household.subscription_status ]

@@ -1,0 +1,158 @@
+<% content_for :title, "Privacy Policy — HomemakersHaven" %>
+<% content_for :description, "What HomemakersHaven collects, why we collect it, who helps us run the app, and how to get your information deleted. We don't sell anyone's information." %>
+
+<%= render layout: "static_pages/legal_page", locals: { title: "Privacy Policy", updated: "December 12, 2026" } do %>
+  <p>
+    HomemakersHaven is operated by Canvas and Code LLC, doing business as The Homemakers Haven ("we", "us"). This policy explains what information we
+    collect when you use HomemakersHaven, why we collect it, and the choices you have.
+  </p>
+  <p>
+    <strong>We do not sell your personal information, and we do not share it with anyone for advertising.</strong>
+    We don't show ads, and we don't use advertising or analytics trackers.
+  </p>
+
+  <h2>Information we collect</h2>
+  <ul>
+    <li>
+      <strong>Your account.</strong> Your email address and a password, which we store in hashed form. If you sign in
+      with Google or Apple, we receive your email address, your name and an identifier for that account from them
+      instead of a password.
+    </li>
+    <li>
+      <strong>Your household.</strong> The household's name, the names you give its members, whether a member is
+      marked as a child, and each member's role.
+    </li>
+    <li>
+      <strong>What you put into the app.</strong> Recipes, ingredients, meal plans, grocery lists, restock items,
+      to-dos, chores, and any photos or files you upload, such as receipts and recipe files.
+    </li>
+    <li>
+      <strong>Calendars you connect.</strong> When you add a calendar, we store its private iCal link in encrypted
+      form and keep a copy of its events so we can show them on your household calendar.
+    </li>
+    <li>
+      <strong>Billing.</strong> Payments are handled by Stripe. We never see or store your full card number. We keep
+      your Stripe customer and subscription identifiers, your plan, and the status and dates of your subscription.
+    </li>
+    <li>
+      <strong>The launch list and referrals.</strong> If you joined our launch list we keep the email address you
+      gave us. If you signed up through someone's referral link, we record which household referred you.
+    </li>
+    <li>
+      <strong>Technical information.</strong> Our servers log the requests your device makes, which includes your IP
+      address, your browser type and the pages requested, so that we can keep the app running and investigate problems.
+    </li>
+  </ul>
+
+  <h2>Cookies</h2>
+  <p>
+    We use a small number of cookies and all of them are there to make the app work: one keeps you signed in, and
+    the others remember your light or dark theme, your time zone, and whether you've dismissed a banner for the day.
+    We don't use cookies for advertising or to follow you across other websites.
+  </p>
+
+  <h2>How we use your information</h2>
+  <ul>
+    <li>To provide the app to you and the other members of your household.</li>
+    <li>To take payment for your subscription and to apply discounts and referral rewards.</li>
+    <li>To send you emails about your account, such as password resets, trial reminders and payment problems.</li>
+    <li>To answer you when you write to us.</li>
+    <li>To keep the app secure, fix problems and improve how it works.</li>
+    <li>To meet our legal obligations.</li>
+  </ul>
+
+  <h2>Who can see what you add</h2>
+  <p>
+    What you add to a household is shared with the other members of that household. A recipe you mark as public
+    can be seen and saved by other HomemakersHaven households, while a private recipe stays within yours.
+  </p>
+
+  <h2>Companies that help us run HomemakersHaven</h2>
+  <p>
+    We give information to other companies only so that they can provide a service to us, and only as much as that
+    service needs:
+  </p>
+  <ul>
+    <li><strong>Stripe</strong> processes payments and holds your payment details.</li>
+    <li><strong>Railway</strong> hosts the app, its database and your uploaded files.</li>
+    <li><strong>Mailgun</strong> delivers the emails we send you.</li>
+    <li>
+      <strong>Anthropic</strong> provides the AI model that reads the receipts and recipe files you upload. The
+      file is sent to Anthropic for that purpose when you use those features. Other AI help, such as filling in
+      ingredient details, normally runs on a model we host ourselves.
+    </li>
+    <li><strong>Google and Apple</strong> confirm who you are if you choose to sign in with them.</li>
+    <li><strong>Google Fonts</strong> serves the typefaces on our pages, so Google receives your IP address when a page loads.</li>
+  </ul>
+  <p>
+    We may also disclose information when the law requires it, to protect the rights and safety of our users or
+    ourselves, or to a successor if the business is sold or merged, in which case this policy would continue to
+    apply to your information.
+  </p>
+
+  <h2>How long we keep it, and deleting your account</h2>
+  <p>
+    We keep your information for as long as your account is open. You can delete your account at any time from
+    your account settings.
+  </p>
+  <ul>
+    <li>
+      If you own a household, deleting your account deletes the household and everything in it, and ends its
+      subscription. Other members keep their own logins.
+    </li>
+    <li>
+      If you are a member of someone else's household, you are removed from it and the recipes and lists you added
+      stay with that household.
+    </li>
+    <li>
+      Recipes and ingredients you created are kept in the app without your account, so that other households who
+      have saved or planned meals with them don't lose them. We keep a private note of the email address they came
+      from, which other users can't see. Email us if you'd like those recipes or that note removed as well.
+    </li>
+  </ul>
+  <p>
+    Stripe keeps records of past payments as the law requires, and we keep our own billing records for as long as
+    tax and accounting rules require. Backups and server logs are cleared on a rolling basis.
+  </p>
+
+  <h2>Your choices and rights</h2>
+  <p>
+    You can correct most of your information in the app, and a household's owner can download its recipes as a
+    PDF at any time. You can also email <%= support_email_link %> to ask for a copy of the information we hold about
+    you, to have it corrected, or to have it deleted. We'll respond within 45 days, and we won't treat you any
+    differently for asking. Depending on where you live, the law may give you further rights, and we'll honor them.
+  </p>
+
+  <h2>Children</h2>
+  <p>
+    HomemakersHaven is for adults running a household, and accounts are not for children under 13. A parent may
+    add a child's name to their household so that meals and chores can be assigned to them, and that name is treated
+    like the rest of the household's information. We don't knowingly collect information directly from children.
+    If you believe a child has created an account, email us and we'll delete it.
+  </p>
+
+  <h2>Security</h2>
+  <p>
+    Connections to HomemakersHaven are encrypted, passwords are stored hashed, and calendar links are
+    encrypted in our database. No system can be guaranteed secure, so if we learn of a breach that affects your
+    information we will tell you as the law requires.
+  </p>
+
+  <h2>Where your information is kept</h2>
+  <p>
+    HomemakersHaven is run from the United States and is intended for people living there. If you use it from
+    another country, your information will be processed in the United States.
+  </p>
+
+  <h2>Changes to this policy</h2>
+  <p>
+    If we change this policy in a way that matters, we'll email the address on your account or post a notice in the
+    app before the change takes effect, and we'll update the date at the top of this page.
+  </p>
+
+  <h2>Contact us</h2>
+  <p>
+    Canvas and Code LLC, doing business as The Homemakers Haven<br>
+    <%= support_email_link %>
+  </p>
+<% end %>

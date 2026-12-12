@@ -8,6 +8,9 @@ class StaticPagesController < ApplicationController
   end
 
   def pricing; end
+  def terms; end
+  def privacy; end
+  def refunds; end
   def meal_planning; end
   def grocery_lists; end
   def recipes; end

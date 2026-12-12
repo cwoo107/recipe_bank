@@ -1,4 +1,11 @@
 module MarketingHelper
+  # Where refund requests and privacy questions go (Terms, Privacy, Refunds).
+  SUPPORT_EMAIL = "support@thehomemakershaven.com".freeze
+
+  def support_email_link
+    mail_to SUPPORT_EMAIL
+  end
+
   # The feature pages, for the marketing navbar's menu and the footer.
   def marketing_feature_links
     [

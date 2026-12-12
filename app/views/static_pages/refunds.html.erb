@@ -1,0 +1,77 @@
+<% content_for :title, "Refund Policy — HomemakersHaven" %>
+<% content_for :description, "Ask for a refund at any time and we'll return what you paid for the time you haven't used." %>
+
+<%= render layout: "static_pages/legal_page", locals: { title: "Refund Policy", updated: "December 12, 2026" } do %>
+  <p>
+    You can ask for a refund at any time, and we'll refund what you paid for the time you haven't used.
+    This page explains how to ask and how we work out the amount.
+  </p>
+
+  <h2>Your free month</h2>
+  <p>
+    Your first 30 days are free and you don't need a card to start, so there is nothing to refund if you
+    decide HomemakersHaven isn't for you during the trial. If you choose a plan before the trial ends, your
+    remaining free days carry over and your first payment isn't taken until they run out.
+  </p>
+
+  <h2>How to ask for a refund</h2>
+  <p>
+    Email <%= support_email_link %> from the email address on your account and tell us you'd like a refund.
+    The request needs to come from the household's owner or one of its admins, because they are the people who manage
+    the subscription. You don't need to give a reason.
+  </p>
+
+  <h2>How much we refund</h2>
+  <p>
+    We refund the unused part of the period you most recently paid for, counted by the day from the date we
+    receive your request.
+  </p>
+  <ul>
+    <li><strong>Annual plan:</strong> the share of your last annual payment that covers the days left in that year.</li>
+    <li><strong>Monthly plan:</strong> the share of your last monthly payment that covers the days left in that month.</li>
+  </ul>
+  <p>
+    The refund is based on the amount you actually paid, so a discount is taken into account. Free months,
+    whether from the trial, the launch list or a referral, were never charged for, so they aren't refunded
+    and can't be exchanged for cash. Earlier billing periods that have already been used in full aren't refunded.
+  </p>
+
+  <h2>What happens to your subscription</h2>
+  <p>
+    When we issue a refund we end the subscription on the same day, because the refund covers the rest of the
+    time you had paid for. Your household's recipes, meal plans and lists stay in your account, and the
+    household's owner can still download its recipes as a PDF.
+  </p>
+  <p>
+    If you'd rather keep using HomemakersHaven until the end of the period you've paid for, cancel from
+    <strong>Plan &amp; billing</strong> on your household page instead. A cancelled subscription keeps working
+    until the period ends and then stops without another payment, and no refund is involved.
+  </p>
+
+  <h2>When you'll see the money</h2>
+  <p>
+    We send refunds to the card or payment method you paid with, through our payment processor, Stripe. We
+    aim to issue a refund within 5 business days of your request, and your bank may take up to 10 more
+    business days to show it on your statement.
+  </p>
+
+  <h2>Charges made by mistake</h2>
+  <p>
+    If you were charged twice or charged an amount you didn't expect, email us and we'll correct it in full.
+    If a household ends up with two subscriptions at once, we cancel the second one and refund whatever it
+    charged without you needing to ask.
+  </p>
+
+  <h2>Referrals</h2>
+  <p>
+    A referral reward is granted 30 days after the household you referred makes its first annual payment. If
+    that household is no longer on the annual plan by then, for example because it was refunded, the reward
+    isn't granted.
+  </p>
+
+  <h2>Questions</h2>
+  <p>
+    Email <%= support_email_link %> and we'll help. This policy is part of our
+    <%= link_to "Terms of Service", terms_path %>, and it doesn't limit any refund rights you have under the law where you live.
+  </p>
+<% end %>

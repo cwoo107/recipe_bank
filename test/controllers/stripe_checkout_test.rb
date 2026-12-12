@@ -42,6 +42,24 @@ class StripeCheckoutTest < ActionDispatch::IntegrationTest
     assert_select "#billing_plans", count: 0
   end
 
+  test "coming back from a duplicate checkout says it was cancelled" do
+    @household.update!(stripe_subscription_id: "sub_123", subscription_status: "active")
+    session = Stripe::Checkout::Session.construct_from(id: "cs_2", client_reference_id: @household.id.to_s, subscription: "sub_dup")
+
+    with_stripe_configured do
+      Stripe::Checkout::Session.stub(:retrieve, session) do
+        Stripe::Subscription.stub(:retrieve, stripe_subscription) do
+          StripeBilling.stub(:cancel_duplicate, ->(id, household:) { assert_equal "sub_dup", id }) do
+            get complete_billing_path(session_id: "cs_2")
+          end
+        end
+      end
+    end
+
+    assert_match "already subscribed", flash[:notice]
+    assert_equal "sub_123", @household.reload.stripe_subscription_id
+  end
+
   test "someone else's checkout session is refused" do
     session = Stripe::Checkout::Session.construct_from(id: "cs_1", client_reference_id: households(:two).id.to_s, subscription: "sub_123")
 

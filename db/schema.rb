@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_03_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -217,6 +217,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_03_120000) do
   end
 
   create_table "households", force: :cascade do |t|
+    t.datetime "cancels_at"
     t.datetime "comped_until"
     t.datetime "created_at", null: false
     t.datetime "current_period_ends_at"
@@ -229,6 +230,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_03_120000) do
     t.integer "owner_id", null: false
     t.string "plan_interval"
     t.string "referral_code"
+    t.datetime "renews_before_referrals_at"
     t.string "stripe_customer_id"
     t.string "stripe_subscription_id"
     t.string "subscription_status", default: "trialing", null: false

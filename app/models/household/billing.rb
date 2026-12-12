@@ -110,6 +110,20 @@ module Household::Billing
     PLANS.find { |_, plan| plan[:interval] == plan_interval }&.first
   end
 
+  # When a subscribed household's next payment is due: the end of its free
+  # days while Stripe is still in them, otherwise the renewal date.
+  def next_payment_at
+    stripe_trialing? ? trial_ends_at : current_period_ends_at
+  end
+
+  # When that payment was due before referral free months pushed it back
+  # (renews_before_referrals_at), or nil if they haven't moved it.
+  def next_payment_before_referrals_at
+    return unless paid? && renews_before_referrals_at && next_payment_at
+
+    renews_before_referrals_at if renews_before_referrals_at < next_payment_at
+  end
+
   # Only before subscribing, or while a Stripe subscription is still in its
   # free days — a paying subscription's credits and refunds happen in Stripe.
   def trial_extendable?

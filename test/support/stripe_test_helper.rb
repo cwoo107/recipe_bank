@@ -15,10 +15,10 @@ module StripeTestHelper
   end
 
   def stripe_subscription(id: "sub_123", customer: "cus_123", status: "active", interval: "month",
-                          period_end: 1.month.from_now, trial_end: nil, household_id: nil)
+                          period_end: 1.month.from_now, trial_end: nil, household_id: nil, cancel_at: nil)
     Stripe::Subscription.construct_from(
       id:, object: "subscription", customer:, status:,
-      trial_end: trial_end&.to_i,
+      trial_end: trial_end&.to_i, cancel_at: cancel_at&.to_i,
       metadata: household_id ? { household_id: household_id.to_s } : {},
       items: { object: "list", data: [ { object: "subscription_item", current_period_end: period_end.to_i,
                                          price: { object: "price", recurring: { interval: } } } ] }

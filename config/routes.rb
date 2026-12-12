@@ -27,6 +27,9 @@ Rails.application.routes.draw do
   patch "plan-week/:section", to: "plan_week#update"
 
   get 'pricing', to: 'static_pages#pricing'
+  get 'terms',   to: 'static_pages#terms'
+  get 'privacy', to: 'static_pages#privacy'
+  get 'refunds', to: 'static_pages#refunds'
   get 'features/meal-planning', to: 'static_pages#meal_planning', as: :feature_meal_planning
   get 'features/grocery-lists', to: 'static_pages#grocery_lists', as: :feature_grocery_lists
   get 'features/recipes',       to: 'static_pages#recipes',       as: :feature_recipes
