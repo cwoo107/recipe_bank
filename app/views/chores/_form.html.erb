@@ -57,6 +57,14 @@
               class: "block w-full rounded-md border border-gray-300 dark:border-white/20 bg-white dark:bg-[#242b1e] px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-[#5f734c] focus:ring-2 focus:ring-[#5f734c]/20 focus:outline-none" %>
       </div>
     <% end %>
+
+    <%# Editing an existing chore (the board card's dialog, the edit page)
+        sets when it was last done, as the Table View does. %>
+    <% if chore.persisted? %>
+      <%= render "chores/last_done_field", f:, chore:,
+            label_class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1",
+            input_class: "block w-full rounded-md border border-gray-300 dark:border-white/20 bg-white dark:bg-[#242b1e] px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-[#5f734c] focus:ring-2 focus:ring-[#5f734c]/20 focus:outline-none" %>
+    <% end %>
   </div>
 
   <div class="flex gap-3">

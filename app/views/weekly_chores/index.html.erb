@@ -8,11 +8,9 @@
       </h1>
       <p class="mt-2 text-sm text-gray-700 dark:text-gray-400">
         <% if @view == "table" %>
-          <% if @filters.any? %>
-            <%= @chores.size %> of <%= pluralize(@total, "recurring chore") %>
-          <% else %>
-            <%= pluralize(@chores.size, "recurring chore") %>
-          <% end %>
+          <%# The whole chart. How many a search or filter leaves shows above
+              the table (chores/_table), where it updates as you type. %>
+          <%= pluralize(@total, "recurring chore") %>
         <% else %>
           Week of <%= @week_start.strftime("%b %-d, %Y") %>
         <% end %>
@@ -66,7 +64,8 @@
 
   <% if @view == "table" %>
     <div class="mt-6">
-      <%= render "chores/table", chores: @chores, categories: @categories, sort: @sort, direction: @direction, filters: @filters %>
+      <%= render "chores/table", chores: @chores, categories: @categories, sort: @sort, direction: @direction, filters: @filters,
+                                 query: @query, total: @total %>
     </div>
   <% else %>
   <div class="mt-6 mb-8">

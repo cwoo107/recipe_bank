@@ -1,15 +1,15 @@
-<%# locals: (filters:, sort:, direction:, categories:) %>
+<%# locals: (filters:, sort:, direction:, categories:, query: "") %>
 <%# The Table View's Filter button: a panel narrowing the table (and the
     mobile list) by category, frequency, day and who it's assigned to
     (Chore::TABLE_FILTERS). A plain GET, so the filters live in the page's
-    address alongside the sort. %>
+    address alongside the sort and search, which it keeps. %>
 <% select_class = "block w-full rounded-md border border-gray-300 dark:border-white/20 bg-white dark:bg-[#242b1e] px-2.5 py-1.5 text-sm text-gray-900 dark:text-white focus:border-[#5f734c] focus:ring-2 focus:ring-[#5f734c]/20 focus:outline-none" %>
 <% label_class  = "block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1" %>
 <% none = [ [ "Any", "" ] ] %>
 
-<div class="mb-4 flex items-center justify-end gap-3">
+<div class="ml-auto flex items-center justify-end gap-3">
   <% if filters.any? %>
-    <%= link_to "Clear", weekly_chores_path(view: "table", date: params[:date].presence, sort:, direction:),
+    <%= link_to "Clear", weekly_chores_path(view: "table", date: params[:date].presence, sort:, direction:, query: query.presence),
           class: "text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white" %>
   <% end %>
 
@@ -32,6 +32,7 @@
         <%= hidden_field_tag :date, params[:date], id: nil if params[:date].present? %>
         <%= hidden_field_tag :sort, sort, id: nil %>
         <%= hidden_field_tag :direction, direction, id: nil %>
+        <%= hidden_field_tag :query, query, id: nil if query.present? %>
 
         <div>
           <%= label_tag :filter_category, "Category", class: label_class %>
@@ -64,7 +65,7 @@
         <% end %>
 
         <div class="flex items-center justify-between pt-1">
-          <%= link_to "Clear", weekly_chores_path(view: "table", date: params[:date].presence, sort:, direction:),
+          <%= link_to "Clear", weekly_chores_path(view: "table", date: params[:date].presence, sort:, direction:, query: query.presence),
                 class: "text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white" %>
           <%= submit_tag "Apply", name: nil,
                 class: "inline-flex items-center rounded-md bg-[#5f734c] px-3 py-1.5 text-sm font-semibold text-white hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer" %>

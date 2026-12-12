@@ -369,4 +369,67 @@ class WeeklyChoresControllerTest < ActionDispatch::IntegrationTest
       assert_equal Date.current - 1, card.reload.scheduled_date
     end
   end
+
+  # ── Last done from a board card's edit dialog ──
+
+  test "a board card's edit dialog loads the chore form with the Last done field" do
+    @chore.update!(last_completed_at: Time.zone.local(2026, 9, 1, 12))
+    week_start = Date.current.beginning_of_week
+    card = households(:one).weekly_chores.create!(chore: @chore, week_start: week_start, scheduled_date: week_start + 1)
+
+    get weekly_chores_url
+    assert_select "#weekly_chore_#{card.id} turbo-frame#edit_chore_#{@chore.id}[src=?]", edit_chore_path(@chore, return_to: "/weekly_chores")
+
+    get edit_chore_url(@chore, return_to: "/weekly_chores")
+    assert_select "turbo-frame#edit_chore_#{@chore.id} form[action=?][data-turbo-frame=_top]", chore_path(@chore) do
+      assert_select "label[for=chore_last_completed_at]", text: "Last done"
+      assert_select "input#chore_last_completed_at[type=date][name=?][value=?][max=?][data-controller=date-field]",
+                    "chore[last_completed_at]", "2026-09-01", Date.current.iso8601
+      assert_select "input[type=hidden][name=return_to][value=?]", "/weekly_chores"
+    end
+  end
+
+  test "a new chore's form has no Last done field" do
+    get new_chore_url
+
+    assert_select "input[name=?]", "chore[last_completed_at]", 0
+  end
+
+  test "saving Last done from a Coming up card's dialog updates the chore and takes it off Coming up" do
+    chore = households(:one).chores.create!(name: "Clean gutters", frequency: "quarterly")
+    get weekly_chores_url
+    assert_select "#due_chores #due_chore_#{chore.id}"
+    assert_select "#due_chore_#{chore.id} turbo-frame#edit_chore_#{chore.id}"
+
+    patch chore_url(chore), params: { chore: { name: "Clean gutters", last_completed_at: Date.current.iso8601 }, return_to: "/weekly_chores" }
+
+    assert_redirected_to "/weekly_chores"
+    assert_equal Date.current, chore.reload.last_completed_at.to_date
+    assert_equal Date.current + 3.months, chore.next_due_date
+    follow_redirect!
+    assert_select "#due_chore_#{chore.id}", 0
+  end
+
+  test "clearing Last done in the dialog puts the chore back on Coming up as never done" do
+    chore = households(:one).chores.create!(name: "Clean gutters", frequency: "quarterly", last_completed_at: 1.week.ago)
+    get weekly_chores_url
+    assert_select "#due_chore_#{chore.id}", 0
+
+    patch chore_url(chore), params: { chore: { last_completed_at: "" }, return_to: "/weekly_chores" }
+    follow_redirect!
+
+    assert_nil chore.reload.last_completed_at
+    assert_select "#due_chore_#{chore.id}", text: /Never done/
+  end
+
+  test "a future Last done from the dialog is rejected and the date is kept" do
+    @chore.update!(last_completed_at: 3.days.ago)
+
+    patch chore_url(@chore), params: { chore: { last_completed_at: (Date.current + 2).iso8601 }, return_to: "/weekly_chores" }
+
+    assert_response :unprocessable_entity
+    assert_match "Last done can&#39;t be in the future", response.body
+    assert_select "input[name=?][value=?]", "chore[last_completed_at]", 3.days.ago.to_date.iso8601
+    assert_equal 3.days.ago.to_date, @chore.reload.last_completed_at.to_date
+  end
 end

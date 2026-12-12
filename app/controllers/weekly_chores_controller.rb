@@ -18,11 +18,13 @@ class WeeklyChoresController < ApplicationController
       # overdue first, the furthest out last.
       @sort      = Chore::TABLE_SORTS.key?(params[:sort]) ? params[:sort] : "next_due"
       @direction = params[:direction] == "desc" ? "desc" : "asc"
-      # Narrowed by the Filter panel (Chore::TABLE_FILTERS).
+      # Narrowed by the Filter panel (Chore::TABLE_FILTERS) and the search
+      # box (Chore.search).
       @filters   = params.permit(*Chore::TABLE_FILTERS).to_h.compact_blank
+      @query     = params[:query].to_s.squish
       chores     = current_household.chores.includes(:assignee, :chore_category, :chore_tasks)
       @total     = chores.size
-      @chores    = Chore.sort_for_table(Chore.filter_for_table(chores, @filters), @sort, @direction, week_start: @week_start)
+      @chores    = Chore.sort_for_table(Chore.filter_for_table(chores, @filters).search(@query), @sort, @direction, week_start: @week_start)
     else
       Chore.auto_schedule_recurring!(current_household, week_start: @week_start)
       @weekly_chores = current_household.weekly_chores.for_week(@week_start).includes(:assignee, chore: %i[chore_category chore_tasks])

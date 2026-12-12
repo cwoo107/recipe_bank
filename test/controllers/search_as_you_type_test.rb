@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The recipe and ingredient search boxes submit as you type
+# The recipe, ingredient and Chore Chart Table View search boxes submit as you type
 # (search_controller.js) into a results frame, so the box itself isn't
 # re-rendered and keeps focus.
 class SearchAsYouTypeTest < ActionDispatch::IntegrationTest
@@ -25,5 +25,18 @@ class SearchAsYouTypeTest < ActionDispatch::IntegrationTest
       assert_select "input[name=query][data-action='input->search#submit'][value=milk]"
     end
     assert_select "turbo-frame#ingredients-results[target=ingredient]"
+  end
+
+  test "the Chore Chart Table View search submits into the results frame as you type" do
+    get weekly_chores_url(view: "table", query: "trash")
+
+    assert_select "form[role=search][data-controller=search][data-turbo-frame=chores-results][data-turbo-action=replace]" do
+      assert_select "label.sr-only[for=query]", text: "Search chores"
+      assert_select "input#query[type=search][name=query][data-action='input->search#submit'][value=trash]"
+      assert_select "a[aria-label='Clear search']"
+    end
+    # The box is outside the frame it refreshes; links inside still act on the whole page.
+    assert_select "turbo-frame#chores-results[target=_top] input[type=search]", 0
+    assert_select "turbo-frame#chores-results[target=_top] tbody tr#chore_#{chores(:one).id}"
   end
 end

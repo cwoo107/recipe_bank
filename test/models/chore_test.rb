@@ -364,4 +364,42 @@ class ChoreTest < ActiveSupport::TestCase
     assert_includes filtered.({ "assignee" => "none", "day" => "none" }), "Other"
     assert_equal household.chores.count, Chore.filter_for_table(household.chores, { "frequency" => "hourly", "day" => "" }).count # unknown/blank ignored
   end
+
+  # ── Table View search ──
+
+  test "search matches name, description, category and task names, whatever the capitalization" do
+    household = households(:one)
+    household.chores.update_all(chore_category_id: nil)
+    by_name     = household.chores.create!(name: "Polish Silver", frequency: "monthly")
+    by_desc     = household.chores.create!(name: "Shine", description: "The silverware drawer", frequency: "monthly")
+    by_category = household.chores.create!(name: "Dust", frequency: "weekly",
+                                           chore_category: household.chore_categories.create!(name: "Silver Things"))
+    by_task     = household.chores.create!(name: "Dining room", frequency: "weekly")
+    by_task.chore_tasks.create!(name: "Wipe SILVER candlesticks")
+    by_task.chore_tasks.create!(name: "Polish silver tray")
+
+    found = household.chores.search("sILVer")
+
+    assert_equal [ by_name, by_desc, by_category, by_task ].map(&:id).sort, found.ids.sort # one row each, even with two matching tasks
+    assert_equal 4, found.count
+  end
+
+  test "search treats % and _ literally and a blank query as no search" do
+    household = households(:one)
+    discount = household.chores.create!(name: "Use the 50% coupon", frequency: "monthly")
+
+    assert_equal [ discount ], household.chores.search("50%").to_a
+    assert_equal [ discount ], household.chores.search("%").to_a
+    assert_empty household.chores.search("_")
+    assert_equal household.chores.count, household.chores.search("  ").count
+  end
+
+  test "search composes with the table filters and stays in the household" do
+    household = households(:one)
+    weekly  = household.chores.create!(name: "Kitchen sweep", frequency: "weekly")
+    household.chores.create!(name: "Kitchen deep clean", frequency: "quarterly")
+    households(:two).chores.create!(name: "Kitchen sweep", frequency: "weekly")
+
+    assert_equal [ weekly ], Chore.filter_for_table(household.chores, { "frequency" => "weekly" }).search("kitchen").to_a
+  end
 end

@@ -1,7 +1,8 @@
-<%# locals: (chores:, categories:, sort: "next_due", direction: "asc", filters: {}) %>
+<%# locals: (chores:, categories:, sort: "next_due", direction: "asc", filters: {}, query: "", total: chores.size) %>
 <%# The Chore Chart's Table View (weekly_chores/index, view=table): manage
     categories, then every chore — a click-to-edit table on desktop
-    (chores/_table_row), a list with an edit modal on mobile (chores/_chore). %>
+    (chores/_table_row), a list with an edit modal on mobile (chores/_chore),
+    narrowed by the search box and the Filter panel. %>
 <% if household_admin? %>
   <details class="mb-6 rounded-lg border border-gray-200 dark:border-white/10 bg-[var(--ivory)] dark:bg-[#1a1f16] group/categories">
     <summary class="cursor-pointer select-none px-4 py-3 flex items-center justify-between">
@@ -42,9 +43,57 @@
   </details>
 <% end %>
 
-<%= render "chores/filters", filters:, sort:, direction:, categories: %>
+<%# Search as you type (search_controller.js) into the results frame below.
+    The box sits outside the frame, so it isn't re-rendered and keeps focus
+    and caret; the URL follows along (replace), so sorting, filtering and
+    "Delete selected" come back to the same search. Sorting and filtering
+    reload the whole page, refilling the hidden fields here. The frame is
+    display: contents so the Filter button (inside it, to keep its hidden
+    query current) lines up beside the box. %>
+<% table_params = { view: "table", date: params[:date].presence, sort:, direction:, query: query.presence } %>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-4">
+  <%= form_with url: weekly_chores_path, method: :get, class: "flex-1 min-w-0 sm:max-w-sm", html: { role: "search" },
+        data: { controller: "search", turbo_frame: "chores-results", turbo_action: "replace" } do |form| %>
+    <% table_params.except(:query).merge(filters.symbolize_keys).compact.each do |name, value| %>
+      <%= hidden_field_tag name, value, id: nil %>
+    <% end %>
+    <%= form.label :query, "Search chores", class: "sr-only" %>
+    <div class="grid grid-cols-1">
+      <%= form.search_field :query, value: query, placeholder: "Search chores, categories, tasks…", autocomplete: "off",
+            data: { action: "input->search#submit" },
+            class: "peer col-start-1 row-start-1 block w-full rounded-md bg-white py-1.5 pr-9 pl-10 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5f734c] sm:pl-9 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-[#7a8f62] [&::-webkit-search-cancel-button]:hidden" %>
+      <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="pointer-events-none col-start-1 row-start-1 ml-3 size-5 self-center text-gray-400 sm:size-4 dark:text-gray-500">
+        <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z" clip-rule="evenodd" />
+      </svg>
+      <%# Back to the table without the search (keeping sort and filters).
+          Hidden while the box is empty (peer-placeholder-shown). %>
+      <%= link_to weekly_chores_path(**table_params.except(:query), **filters.symbolize_keys),
+            aria: { label: "Clear search" },
+            class: "col-start-1 row-start-1 mr-2 self-center justify-self-end rounded p-0.5 text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 peer-placeholder-shown:hidden" do %>
+        <svg viewBox="0 0 20 20" fill="currentColor" class="size-4" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+        </svg>
+      <% end %>
+    </div>
+  <% end %>
 
-<% if chores.empty? && filters.any? %>
+<%# target: "_top" — links, buttons and forms inside still act on the whole
+    page (inline edits answer with turbo streams, as before). %>
+<%= turbo_frame_tag "chores-results", target: "_top", class: "contents" do %>
+<%= render "chores/filters", filters:, sort:, direction:, categories:, query: %>
+
+<div class="w-full">
+<% if query.present? || filters.any? %>
+  <p class="mb-3 text-sm text-gray-500 dark:text-gray-400"><%= chores.size %> of <%= pluralize(total, "recurring chore") %></p>
+<% end %>
+
+<% if chores.empty? && query.present? %>
+  <div class="rounded-lg border border-dashed border-gray-300 dark:border-white/15 p-8 text-center">
+    <p class="text-sm text-gray-500 dark:text-gray-400 italic">No chores match “<%= query %>”<%= " with these filters" if filters.any? %>.</p>
+    <%= link_to "Clear search", weekly_chores_path(**table_params.except(:query), **filters.symbolize_keys),
+          class: "mt-2 inline-block text-sm font-medium text-[#5f734c] dark:text-[#7a8f62] hover:underline" %>
+  </div>
+<% elsif chores.empty? && filters.any? %>
   <div class="rounded-lg border border-dashed border-gray-300 dark:border-white/15 p-8 text-center">
     <p class="text-sm text-gray-500 dark:text-gray-400 italic">No chores match these filters.</p>
     <%= link_to "Clear filters", weekly_chores_path(view: "table", date: params[:date].presence, sort:, direction:),
@@ -75,7 +124,7 @@
 
     <div class="overflow-x-auto bg-white shadow-sm inset-ring inset-ring-gray-900/5 rounded-lg dark:bg-white/5 dark:inset-ring-white/10">
       <table class="min-w-full divide-y divide-gray-300 dark:divide-white/10">
-        <% sorting = { sort:, direction:, filters: } %>
+        <% sorting = { sort:, direction:, filters:, query: } %>
         <thead class="bg-gray-50 dark:bg-white/5">
           <tr>
             <% if selectable %>
@@ -114,3 +163,6 @@
     <% end %>
   </div>
 <% end %>
+</div>
+<% end %>
+</div>

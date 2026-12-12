@@ -253,4 +253,89 @@ class ChoresControllerTest < ActionDispatch::IntegrationTest
       delete destroy_selected_chores_url, params: { chore_ids: [ @chore.id ] }
     end
   end
+
+  # ── Searching the Table View ──
+
+  def table_row_ids = css_select("tbody tr").map { |tr| tr["id"] }
+
+  test "the table search matches chore names whatever the capitalization" do
+    stairs = households(:one).chores.create!(name: "Vacuum Stairs", frequency: "weekly")
+
+    get weekly_chores_url(view: "table", query: "vACUUM stairs")
+
+    assert_response :success
+    assert_equal [ "chore_#{stairs.id}" ], table_row_ids
+    assert_select "#chore_mobile_#{stairs.id}"
+    assert_select "#chore_mobile_#{@chore.id}", 0
+    assert_select "input[name=query][value=?]", "vACUUM stairs"
+  end
+
+  test "the table search matches descriptions, category names and task names" do
+    households(:one).chores.where.not(id: @chore.id).update_all(chore_category_id: nil)
+    tidy = households(:one).chores.create!(name: "Tidy", frequency: "weekly", chore_category: chore_categories(:standard_cleaning_one))
+    tidy.chore_tasks.create!(name: "Fluff pillows")
+    tidy.chore_tasks.create!(name: "Fold pillow blankets")
+
+    get weekly_chores_url(view: "table", query: "CURB") # chores(:one)'s description
+    assert_equal [ "chore_#{@chore.id}" ], table_row_ids
+
+    get weekly_chores_url(view: "table", query: "standard clean")
+    assert_equal [ "chore_#{tidy.id}" ], table_row_ids
+
+    get weekly_chores_url(view: "table", query: "Pillow") # two matching tasks, still one row
+    assert_equal [ "chore_#{tidy.id}" ], table_row_ids
+  end
+
+  test "searching keeps the filters and sort, and the sort and filter links keep the search" do
+    households(:one).chores.create!(name: "Mop kitchen", frequency: "monthly")
+    households(:one).chores.create!(name: "Mop bathroom", frequency: "monthly")
+    households(:one).chores.create!(name: "Mop porch", frequency: "annually")
+
+    get weekly_chores_url(view: "table", query: "mop", frequency: "monthly", sort: "name", direction: "desc")
+
+    assert_equal [ "Mop kitchen", "Mop bathroom" ].map { |name| "chore_#{Chore.find_by!(name: name).id}" }, table_row_ids
+    assert_select "p", text: "2 of #{households(:one).chores.count} recurring chores"
+    # The search box carries the sort and filters...
+    assert_select "form[role=search]" do
+      assert_select "input[type=hidden][name=view][value=table]"
+      assert_select "input[type=hidden][name=sort][value=name]"
+      assert_select "input[type=hidden][name=direction][value=desc]"
+      assert_select "input[type=hidden][name=frequency][value=monthly]"
+    end
+    # ...and the column headings, the Filter panel and its Clear links carry the search.
+    assert_select "th a[href*='query=mop'][href*='frequency=monthly'][href*='sort=next_due']"
+    assert_select "form:not([role=search]) input[type=hidden][name=query][value=mop]"
+    assert_select "a[href*='query=mop']:not([href*='frequency'])", text: "Clear"
+  end
+
+  test "a search with no matches says so, apart from the no-chores-yet message" do
+    get weekly_chores_url(view: "table", query: "zzz", sort: "name")
+
+    assert_select "tbody tr", 0
+    assert_select "p", text: "No chores match “zzz”."
+    assert_select "p", text: /No chores yet/, count: 0
+    assert_select "a[href=?]", weekly_chores_path(view: "table", sort: "name", direction: "asc"), text: "Clear search"
+  end
+
+  test "a search with filters and no matches mentions the filters" do
+    get weekly_chores_url(view: "table", query: "trash", frequency: "annually")
+
+    assert_select "p", text: "No chores match “trash” with these filters."
+  end
+
+  test "the table search never shows another household's chores" do
+    get weekly_chores_url(view: "table", query: "deep clean kitchen") # chores(:two), household :two
+
+    assert_select "tbody tr", 0
+    assert_no_match "Deep clean kitchen", response.body
+  end
+
+  test "a limited member can search the table too" do
+    sign_in users(:two)
+
+    get weekly_chores_url(view: "table", query: "trash")
+
+    assert_response :success
+    assert_equal [ "chore_#{@chore.id}" ], table_row_ids
+  end
 end

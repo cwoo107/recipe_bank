@@ -80,6 +80,26 @@ class Chore < ApplicationRecord
 
   scope :ordered, -> { order(:name) }
 
+  # The Table View's search box: chores whose name, description, category
+  # or any task contains `query`, whatever the capitalization. LOWER on both
+  # sides because Postgres's LIKE (production) is case-sensitive; the
+  # explicit ESCAPE makes a typed % or _ match literally on SQLite too.
+  # Category and tasks are subqueries rather than joins, so a chore with
+  # several matching tasks is still one row. A blank query matches all.
+  scope :search, ->(query) {
+    term = query.to_s.squish.downcase
+    next all if term.empty?
+
+    pattern = "%#{sanitize_sql_like(term)}%"
+    like    = "LIKE ? ESCAPE '\\'"
+    categories = ChoreCategory.where("LOWER(chore_categories.name) #{like}", pattern).select(:id)
+    tasks      = ChoreTask.where("LOWER(chore_tasks.name) #{like}", pattern).select(:chore_id)
+
+    where("LOWER(chores.name) #{like} OR LOWER(chores.description) #{like}", pattern, pattern)
+      .or(where(chore_category_id: categories))
+      .or(where(id: tasks))
+  }
+
   # Never completed -> due right away. Otherwise, due when the frequency's
   # interval has elapsed since the last completion.
   def next_due_on

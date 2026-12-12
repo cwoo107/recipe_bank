@@ -163,6 +163,24 @@ class LimitedMemberPermissionsTest < ActionDispatch::IntegrationTest
     assert_no_difference("Chore.count") { post chores_url, params: { chore: { name: "Nope", frequency: "weekly" } } }
   end
 
+  test "their board cards have no edit dialog, and they can't set Last done" do
+    chore = chores(:one)
+    chore.update!(last_completed_at: 3.days.ago)
+    week = Date.current.beginning_of_week
+    card = @household.weekly_chores.create!(chore: chore, week_start: week, scheduled_date: week, assignee: @bob_member)
+
+    get weekly_chores_url
+    assert_select "#weekly_chore_#{card.id} turbo-frame[id^=edit_chore_]", 0
+    assert_select "turbo-frame[src*='/edit']", 0
+
+    get edit_chore_url(chore)
+    assert_redirected_to root_url
+
+    patch chore_url(chore), params: { chore: { last_completed_at: Date.current.iso8601 }, return_to: "/weekly_chores" }
+    assert_redirected_to root_url
+    assert_equal 3.days.ago.to_date, chore.reload.last_completed_at.to_date
+  end
+
   # ── Plan your week ──
 
   test "limited members can't plan the week or see the planning popup" do
