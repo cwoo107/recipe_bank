@@ -1,0 +1,10 @@
+# Built from config/chore_templates.yml — the same library the
+# SeedChoreTemplates migration puts in every database — with its chores in
+# chore_template/items.yml.
+<% YAML.load_file(Rails.root.join("config/chore_templates.yml")).each.with_index(1) do |(key, template), position| %>
+<%= key %>:
+  key: <%= key %>
+  name: <%= template["name"].to_json %>
+  description: <%= template["description"].to_json %>
+  position: <%= position %>
+<% end %>

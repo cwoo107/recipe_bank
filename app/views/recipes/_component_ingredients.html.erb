@@ -47,14 +47,14 @@
           <tr>
             <td class="break-words py-2 text-sm">
               <%= link_to line.ingredient.ingredient, line.ingredient,
-                          class: "text-gray-700 hover:text-[#5f734c] dark:text-gray-300 dark:hover:text-[#7a8f62]" %>
+                          class: "text-gray-700 hover:text-[#5f734c] dark:text-gray-300 dark:hover:text-[#7a8f62]" %><% if line.preparation.present? %><span class="text-gray-500 dark:text-gray-400">, <%= line.preparation %></span><% end %>
               <% if line.optional? %>
                 <span class="text-xs text-gray-400 dark:text-gray-500">(optional)</span>
               <% end %>
             </td>
             <td class="whitespace-nowrap py-2 px-2 text-right text-sm text-gray-500 dark:text-gray-400">
               <span data-serving-scaler-target="quantity" data-base-quantity="<%= line.quantity %>">
-                <%= number_with_precision(line.quantity, precision: 2, strip_insignificant_zeros: true) %>
+                <%= display_quantity(line.quantity) %>
               </span>
               <span class="text-xs text-gray-400 dark:text-gray-500"><%= line.unit %></span>
             </td>

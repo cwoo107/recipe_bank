@@ -21,6 +21,17 @@ class PurgeStaleUploadsJobTest < ActiveJob::TestCase
     assert scan.failed?
   end
 
+  test "a chore import left unfinished for a day has its file cleared; a newer one is kept" do
+    stale = @household.chore_imports.create!(user: @user, source_file: "Name\nSweep\n", source_format: "csv", created_at: 25.hours.ago)
+    fresh = @household.chore_imports.create!(user: @user, source_file: "Name\nSweep\n", source_format: "csv", created_at: 2.hours.ago)
+
+    PurgeStaleUploadsJob.perform_now
+
+    assert_nil stale.reload.source_file
+    assert stale.expired?
+    assert_equal "Name\nSweep\n", fresh.reload.source_file
+  end
+
   test "a fresh upload still waiting on the worker is left alone" do
     import = @user.recipe_import_jobs.create!(status: :pending, source_file: "%PDF", source_content_type: "application/pdf")
 

@@ -1,0 +1,34 @@
+<%# The Chore Chart's Export menu (every chore as CSV or Excel — anyone can
+    download it, as anyone can print) and, for admins, Import (ChoreImport). %>
+<% button_class = "inline-flex items-center gap-x-2 rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20" %>
+<% item_class   = "block rounded-md px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:text-white dark:hover:bg-white/10" %>
+
+<div class="relative" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutsideClick">
+  <button type="button" data-action="click->dropdown#toggle" aria-haspopup="true" class="<%= button_class %>">
+    <svg viewBox="0 0 20 20" fill="currentColor" class="-ml-0.5 size-5" aria-hidden="true">
+      <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
+      <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
+    </svg>
+    Export
+  </button>
+
+  <div data-dropdown-target="menu" id="chore_export_menu"
+       class="hidden absolute right-0 z-30 mt-2 w-72 rounded-lg bg-white dark:bg-[#242b1e] p-2 shadow-lg inset-ring inset-ring-gray-900/5 dark:inset-ring-white/10">
+    <%= link_to "Download CSV (.csv)", chore_export_path(format: :csv), class: item_class, data: { turbo: false } %>
+    <%= link_to "Download Excel (.xlsx)", chore_export_path(format: :xlsx), class: item_class, data: { turbo: false } %>
+    <p class="px-3 pt-2 pb-1 text-xs text-gray-500 dark:text-gray-400">
+      Every chore, with its category, frequency, assignee, day and tasks. To use it in Google Sheets, open a sheet and
+      choose File &gt; Import, then upload either file.
+    </p>
+  </div>
+</div>
+
+<% if household_admin? %>
+  <%= link_to new_chore_import_path, class: button_class do %>
+    <svg viewBox="0 0 20 20" fill="currentColor" class="-ml-0.5 size-5" aria-hidden="true">
+      <path d="M9.25 13.25a.75.75 0 0 0 1.5 0V4.636l2.955 3.129a.75.75 0 0 0 1.09-1.03l-4.25-4.5a.75.75 0 0 0-1.09 0l-4.25 4.5a.75.75 0 1 0 1.09 1.03L9.25 4.636v8.614Z" />
+      <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
+    </svg>
+    Import
+  <% end %>
+<% end %>

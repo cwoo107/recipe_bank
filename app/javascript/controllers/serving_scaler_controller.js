@@ -49,26 +49,45 @@ export default class extends Controller {
 
         this.quantityTargets.forEach(el => {
             const base = parseFloat(el.dataset.baseQuantity)
-            const scaled = base * multiplier
-            el.textContent = this.formatQuantity(scaled)
+            el.textContent = this.formatQuantity(base * multiplier, multiplier !== 1)
         })
     }
 
-    formatQuantity(n) {
-        if (n === Math.floor(n)) return n.toString()
-        const rounded = Math.round(n * 8) / 8
-        const whole = Math.floor(rounded)
-        const frac = rounded - whole
+    // Kitchen fractions, as KitchenFraction (app/models) works them out and
+    // RecipeIngredientsHelper#display_quantity renders them: a whole number
+    // plus the simplest fraction that fits, halves down to eighths — never
+    // rounding a positive amount away to nothing. At the recipe's own size
+    // an amount that isn't one (saved before rounding) keeps its two
+    // decimals, as the page first showed it. A line with no amount stays
+    // blank.
+    formatQuantity(n, scaled = true) {
+        if (!Number.isFinite(n)) return ""
 
-        const fractions = {
-            0.125: '⅛', 0.25: '¼', 0.375: '⅜',
-            0.5: '½', 0.625: '⅝', 0.75: '¾', 0.875: '⅞'
+        const whole = Math.floor(n)
+        let best = { numerator: 0, denominator: 1 }
+        let bestDistance = Infinity
+        // Simplest denominators first, so a tie goes to the simpler fraction.
+        for (let denominator = 1; denominator <= 8; denominator++) {
+            for (let numerator = 0; numerator <= denominator; numerator++) {
+                const distance = Math.abs(n - whole - numerator / denominator)
+                if (distance < bestDistance - 1e-9) {
+                    best = { numerator, denominator }
+                    bestDistance = distance
+                }
+            }
         }
 
-        const fracStr = fractions[Math.round(frac * 8) / 8] || frac.toFixed(2).replace(/^0/, '')
+        if (!scaled && bestDistance >= 0.005) return parseFloat(n.toFixed(2)).toString()
+        if (n > 0 && whole === 0 && best.numerator === 0) best = { numerator: 1, denominator: 8 }
+        if (best.numerator === 0) return whole.toString()
+        if (best.numerator === best.denominator) return (whole + 1).toString()
 
-        if (whole === 0) return fracStr
-        if (frac < 0.01) return whole.toString()
-        return `${whole} ${fracStr}`
+        const glyphs = {
+            "1/2": "½", "1/3": "⅓", "2/3": "⅔", "1/4": "¼", "3/4": "¾", "1/5": "⅕", "2/5": "⅖", "3/5": "⅗",
+            "4/5": "⅘", "1/6": "⅙", "5/6": "⅚", "1/7": "⅐", "1/8": "⅛", "3/8": "⅜", "5/8": "⅝", "7/8": "⅞"
+        }
+        const key = `${best.numerator}/${best.denominator}`
+        const part = glyphs[key] || key
+        return whole === 0 ? part : `${whole} ${part}`
     }
 }

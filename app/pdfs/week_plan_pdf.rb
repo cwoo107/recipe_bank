@@ -752,21 +752,25 @@ class WeekPlanPdf
   end
 
   # ── Chore chart, landscape: the Week View's board ──
-  # A row per category (all of them, plus Uncategorized when something's
-  # in it — ChoresHelper#chore_board_rows), a column per day, and the
+  # A row per category with something on a day this week (plus
+  # Uncategorized when something's in it), a column per day, and the
   # chores as cards in their person's color, each with a tick box and its
-  # tasks underneath.
+  # tasks underneath. Unlike the on-screen board (ChoresHelper#chore_board_rows),
+  # an empty category isn't printed — there's nothing to drop onto paper.
 
   BOARD_LABEL_WIDTH = 78
   BOARD_HEADER_HEIGHT = 18
 
   def chore_board(weekly_chores)
-    rows = @household.chore_categories.ordered.map { |category| [ category.id, category.name ] }
-    rows << [ nil, "Uncategorized" ] if weekly_chores.any? { |wc| wc.chore.chore_category_id.nil? }
+    # "Any day" chores print in their own list below, so they don't keep a
+    # category's row.
+    on_days = weekly_chores.select { |wc| @week.cover?(wc.scheduled_date) }.map { |wc| wc.chore.chore_category_id }.to_set
+    rows = @household.chore_categories.ordered.select { |category| on_days.include?(category.id) }.map { |category| [ category.id, category.name ] }
+    rows << [ nil, "Uncategorized" ] if on_days.include?(nil)
     day_width = (bounds.width - BOARD_LABEL_WIDTH) / 7
     grouped   = weekly_chores.group_by { |wc| [ wc.scheduled_date, wc.chore.chore_category_id ] }
 
-    chore_board_header(day_width)
+    chore_board_header(day_width) if rows.any?
     rows.each do |category_id, name|
       cells  = @week.map { |date| grouped[[ date, category_id ]] || [] }
       height = [ cells.map { |items| chore_card_stack_height(items, day_width - 6) }.max, 28 ].max + 6

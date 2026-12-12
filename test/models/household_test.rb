@@ -46,4 +46,27 @@ class HouseholdTest < ActiveSupport::TestCase
     assert_equal 1, household.tags.where("LOWER(tag) = ?", "breakfast").count
     assert_equal Tag::DEFAULTS.size + 1, household.tags.count # + the fixture's Weeknight
   end
+
+  # ── Homemaker Mission Statement ──
+
+  test "the mission statement is stripped, and a blank one is stored as nil" do
+    household = households(:one)
+
+    household.update!(mission_statement: "  To serve and nourish the people in my home.  \n")
+    assert_equal "To serve and nourish the people in my home.", household.reload.mission_statement
+
+    household.update!(mission_statement: "   ")
+    assert_nil household.reload.mission_statement
+  end
+
+  test "the mission statement has a maximum length" do
+    household = households(:one)
+
+    household.mission_statement = "a" * Household::MISSION_STATEMENT_MAX_LENGTH
+    assert household.valid?
+
+    household.mission_statement = "a" * (Household::MISSION_STATEMENT_MAX_LENGTH + 1)
+    assert_not household.valid?
+    assert household.errors.of_kind?(:mission_statement, :too_long)
+  end
 end

@@ -48,6 +48,15 @@ module RecipeIngredientsHelper
     grouped_options_for_select(groups, current)
   end
 
+  # Suggestions for the "Prep / note" fields (RecipeIngredient::PREPARATIONS);
+  # a <datalist> offers them without limiting what can be typed. Point a
+  # field at it with list: id.
+  def preparation_datalist(id = "recipe_ingredient_preparations")
+    tag.datalist(id:) do
+      safe_join(RecipeIngredient::PREPARATIONS.map { |preparation| tag.option(value: preparation) })
+    end
+  end
+
   def display_unit(unit)
     return '' if unit.blank?
 
@@ -55,16 +64,32 @@ module RecipeIngredientsHelper
     UNIT_ABBREVIATIONS[normalized] || unit
   end
 
+  # Amounts are saved as kitchen fractions (RecipeIngredient.round_quantity),
+  # so they read as them — "1 ½", "⅓", "⅛" — the same way the serving scaler
+  # (serving_scaler_controller.js) shows them scaled. Anything that isn't
+  # one (lines saved before rounding, or multiplied through a component)
+  # shows as a plain number to two places rather than being passed off as a
+  # fraction it isn't.
+  def display_quantity(quantity)
+    return "" if quantity.blank?
+
+    fraction = KitchenFraction.nearest(quantity)
+    return fraction.to_s if fraction.close_to?(quantity)
+
+    rounded = quantity.to_f.round(2)
+    rounded == rounded.to_i ? rounded.to_i.to_s : rounded.to_s
+  end
+
+  # An amount for a number field: a third as 0.333 rather than
+  # 0.3333333333333333 (it saves back as the same third).
+  def quantity_field_value(quantity)
+    number_with_precision(quantity, precision: 3, strip_insignificant_zeros: true)
+  end
+
   def display_quantity_with_unit(quantity, unit)
     return '' if quantity.blank?
 
-    formatted_quantity = if quantity == quantity.to_i
-                           quantity.to_i.to_s
-                         else
-                           # Format to remove trailing zeros
-                           quantity.to_f.to_s.sub(/\.?0+$/, '')
-                         end
-
+    formatted_quantity = display_quantity(quantity)
     unit_display = display_unit(unit)
 
     if unit_display.present?

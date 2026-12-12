@@ -3,11 +3,8 @@
     re-render this row in a broadcast, where there is no request. %>
 <tr id="recipe_ingredient_<%= recipe_ingredient.id %>">
   <td class="break-words py-4 text-sm font-medium dark:text-white p-2 rounded">
-    <%= link_to recipe_ingredient.ingredient do %>
-                  <span class="text-sm font-medium text-gray-900 hover:text-[#5f734c] dark:text-white dark:hover:text-[#7a8f62]">
-                    <%= recipe_ingredient.ingredient.ingredient %>
-                  </span>
-    <% end %>
+    <%# Name and prep note run together, no whitespace between: "Butter, softened" %>
+    <%= link_to recipe_ingredient.ingredient do %><span class="text-sm font-medium text-gray-900 hover:text-[#5f734c] dark:text-white dark:hover:text-[#7a8f62]"><%= recipe_ingredient.ingredient.ingredient %></span><% end %><% if recipe_ingredient.preparation.present? %><span class="text-sm font-normal text-gray-500 dark:text-gray-400">, <%= recipe_ingredient.preparation %></span><% end %>
     <% if recipe_ingredient.optional? %>
       <span class="text-xs font-normal text-gray-400 dark:text-gray-500">(optional)</span>
     <% end %>
@@ -22,18 +19,22 @@
     <span data-edit-mode-target="viewOnlyItems">
       <span data-serving-scaler-target="quantity"
             data-base-quantity="<%= recipe_ingredient.quantity %>">
-        <%= recipe_ingredient.quantity %>
+        <%= display_quantity(recipe_ingredient.quantity) %>
       </span>
       <span class="text-xs text-gray-400 dark:text-gray-500"><%= recipe_ingredient.unit %></span>
     </span>
 
-    <%# Editable amount — saves as soon as either field changes %>
+    <%# Editable amount — saves as soon as any field changes. novalidate: the
+        arrows step by eighths, but a typed 0.33 must still save (as the
+        nearest kitchen fraction — RecipeIngredient). %>
     <div class="hidden" data-edit-mode-target="editOnlyItems">
       <%= form_with model: [recipe, recipe_ingredient],
                     class: "flex items-center justify-center gap-1",
+                    html: { novalidate: true },
                     data: { controller: "auto-submit" } do |form| %>
         <%= form.number_field :quantity,
-                              step: 0.01,
+                              value: quantity_field_value(recipe_ingredient.quantity),
+                              step: 0.125,
                               min: 0,
                               class: "w-16 rounded-md bg-white px-2 py-1 text-sm text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5f734c] dark:bg-white/5 dark:text-white dark:outline-white/10 dark:focus:outline-[#7a8f62]",
                               aria: { label: "Quantity of #{recipe_ingredient.ingredient.ingredient}" },
@@ -44,6 +45,15 @@
                         class: "w-24 rounded-md bg-white px-2 py-1 text-sm text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5f734c] dark:bg-white/5 dark:text-white dark:outline-white/10 dark:*:bg-gray-800 dark:focus:outline-[#7a8f62]",
                         aria: { label: "Unit for #{recipe_ingredient.ingredient.ingredient}" },
                         data: { action: "change->auto-submit#submit" } %>
+        <%# Suggestions from the page's preparation_datalist %>
+        <%= form.text_field :preparation,
+                            list: "recipe_ingredient_preparations",
+                            maxlength: RecipeIngredient::PREPARATION_MAX_LENGTH,
+                            placeholder: "Prep / note",
+                            autocomplete: "off",
+                            class: "w-28 rounded-md bg-white px-2 py-1 text-sm text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5f734c] dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-[#7a8f62]",
+                            aria: { label: "Prep / note for #{recipe_ingredient.ingredient.ingredient}" },
+                            data: { action: "change->auto-submit#submit" } %>
         <label class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
           <%= form.check_box :optional,
                              class: "size-3.5 rounded border-gray-300 text-[#5f734c] focus:ring-[#5f734c] dark:border-white/10 dark:bg-white/5",

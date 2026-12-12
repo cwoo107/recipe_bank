@@ -1,0 +1,15 @@
+# The chores of the templates in chore_templates.yml, from
+# config/chore_templates.yml. Labelled <template key>_<position>, so the
+# Admin template's first chore is admin_1.
+<% YAML.load_file(Rails.root.join("config/chore_templates.yml")).each do |key, template| %>
+<% template["chores"].each.with_index(1) do |chore, position| %>
+<%= key %>_<%= position %>:
+  template: <%= key %>
+  name: <%= chore["name"].to_json %>
+  frequency: <%= chore["frequency"] %>
+  description: <%= chore["description"].to_json %>
+  weekday: <%= chore["day"] ? Date::DAYNAMES.index(chore["day"].to_s.capitalize) : "null" %>
+  tasks: <%= Array(chore["tasks"]).to_json %>
+  position: <%= position %>
+<% end %>
+<% end %>

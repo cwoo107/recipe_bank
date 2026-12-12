@@ -29,6 +29,7 @@
         </svg>
         Templates
       <% end %>
+      <%= render "weekly_chores/spreadsheet_actions" %>
     <% if household_admin? %>
         <%= link_to new_chore_path(return_to: request.fullpath),
                     class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]" do %>

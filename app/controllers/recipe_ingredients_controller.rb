@@ -100,7 +100,7 @@ class RecipeIngredientsController < ApplicationController
   end
 
   def recipe_ingredient_params
-    params.require(:recipe_ingredient).permit(:ingredient_id, :quantity, :unit, :optional)
+    params.require(:recipe_ingredient).permit(:ingredient_id, :quantity, :unit, :optional, :preparation)
   end
 
   # What was typed into the picker when no existing ingredient was picked.

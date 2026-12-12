@@ -61,4 +61,11 @@ module AdminHelper
       end
     tag.span(status.to_s.humanize, class: "inline-flex rounded-full px-2 py-0.5 text-xs font-medium #{classes}")
   end
+
+  # Households' copies of a template's chores are their own (ChoreTemplate),
+  # so deleting it only takes it out of the library — say so before it goes.
+  def delete_chore_template_confirmation(template)
+    "Delete the \"#{template.name_was}\" template? It comes out of the library, but households that already " \
+      "added it keep their chores — those are their own copies and won't change."
+  end
 end

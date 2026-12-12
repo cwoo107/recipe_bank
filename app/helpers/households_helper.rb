@@ -2,6 +2,7 @@ module HouseholdsHelper
   # What each "Plan your week" step covers, under its checkbox in the
   # household settings (keyed by Dashboard section KEY).
   PLANNER_STEP_DESCRIPTIONS = {
+    "mission"   => "Read your Homemaker Mission Statement.",
     "meals"     => "Choose breakfast, lunch and dinner for each day.",
     "restock"   => "Check what's running low around the house.",
     "groceries" => "Build the week's shopping list.",

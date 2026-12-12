@@ -156,7 +156,7 @@
              data-edit-mode-target="editOnlyItems"
              data-controller="searchable-select"
              data-searchable-select-placeholder-value="Search for an ingredient...">
-          <%= form_with model: [@recipe, @recipe.recipe_ingredients.build], class: "space-y-3" do |form| %>
+          <%= form_with model: [@recipe, @recipe.recipe_ingredients.build], class: "space-y-3", html: { novalidate: true } do |form| %>
             <div>
               <%= form.label :ingredient_id, "Ingredient", class: "block text-sm/6 font-medium text-gray-900 dark:text-white" %>
               <%= form.select :ingredient_id,
@@ -172,7 +172,7 @@
             </div>
             <div>
               <%= form.label :quantity, class: "block text-sm/6 font-medium text-gray-900 dark:text-white" %>
-              <%= form.number_field :quantity, step: 0.01, placeholder: "2", required: true,
+              <%= form.number_field :quantity, step: 0.125, min: 0, placeholder: "2",
                                     class: "block w-full rounded-lg bg-white dark:bg-white/5 px-3 py-2.5 text-gray-900 dark:text-white border border-gray-300 dark:border-white/10 focus:border-[#5f734c] dark:focus:border-[#7a8f62] focus:ring-2 focus:ring-[#5f734c]/20 dark:focus:ring-[#7a8f62]/20 outline-none transition" %>
             </div>
             <div>

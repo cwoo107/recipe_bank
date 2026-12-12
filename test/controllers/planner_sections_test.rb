@@ -11,7 +11,7 @@ class PlannerSectionsTest < ActionDispatch::IntegrationTest
   end
 
   def leave_out(*keys)
-    @household.update!(planner_sections: Dashboard.section_keys - keys)
+    @household.update!(planner_sections: Dashboard.planner_section_keys - keys)
   end
 
   # ── The setting ──
@@ -19,13 +19,13 @@ class PlannerSectionsTest < ActionDispatch::IntegrationTest
   test "the settings form lists every step, ticked by default" do
     get household_url
 
-    Dashboard.sections.each do |section|
+    Dashboard.planner_sections.each do |section|
       assert_select "input[type=checkbox][name='household[planner_sections][]'][value=?][checked]", section::KEY
     end
   end
 
   test "unticking a step leaves it out of the planner" do
-    patch household_url, params: { household: { planner_sections: [ "" ] + (Dashboard.section_keys - %w[todos]) } }
+    patch household_url, params: { household: { planner_sections: [ "" ] + (Dashboard.planner_section_keys - %w[todos]) } }
 
     assert_redirected_to household_url
     assert_equal %w[todos], @household.reload.excluded_planner_sections
@@ -47,7 +47,7 @@ class PlannerSectionsTest < ActionDispatch::IntegrationTest
     get household_url
 
     assert_select "input[name='household[planner_sections][]']", 0
-    assert_match "Calendar, Meals, Restock checklist, Grocery list, and Chores", response.body
+    assert_match "Mission statement, Calendar, Meals, Restock checklist, Grocery list, and Chores", response.body
   end
 
   # ── The planner ──
@@ -72,18 +72,18 @@ class PlannerSectionsTest < ActionDispatch::IntegrationTest
   test "the week counts as planned without the left-out steps" do
     leave_out("todos", "calendar")
     plan = WeeklyPlan.current_for(@household)
-    (Dashboard.section_keys - %w[todos calendar]).each { |key| plan.section(key).mark!("done", by: users(:one)) }
+    (Dashboard.planner_section_keys - %w[todos calendar]).each { |key| plan.section(key).mark!("done", by: users(:one)) }
 
     assert plan.reload.planned?
-    assert_equal "meals", plan.active_key
+    assert_equal "mission", plan.active_key
   end
 
   test "resuming skips a left-out step" do
-    leave_out("calendar") # the planner's first step
+    leave_out("mission") # the planner's first step
 
     get plan_week_url
 
-    assert_redirected_to plan_week_step_url(section: "meals", week: @this_week)
+    assert_redirected_to plan_week_step_url(section: "calendar", week: @this_week)
   end
 
   test "a left-out step can still be opened directly, and moves on to the next planned one" do

@@ -46,9 +46,10 @@ class IngredientParser
     # Both patterns must be removed before quantity/unit extraction.
     text = strip_parenthetical_annotations(text)
 
-    quantity = extract_quantity(text)
-    unit     = extract_unit(text)
-    name     = extract_name(text, quantity, unit)
+    quantity    = extract_quantity(text)
+    unit        = extract_unit(text)
+    preparation = extract_preparation(text)
+    name        = extract_name(text, quantity, unit)
     # Last pass over whatever's left: prep words ("finely", "freshly"),
     # "X or Y" alternatives, stray punctuation — the same cleanup the
     # ingredients:normalize_names audit applies to names already saved.
@@ -59,6 +60,7 @@ class IngredientParser
       quantity: quantity,
       unit: unit,
       name: name,
+      preparation: preparation,
       search_name: self.class.normalize_for_search(name)
     }
   end
@@ -199,6 +201,19 @@ class IngredientParser
 
     # Clean up multiple spaces
     name.gsub(/\s+/, ' ').strip
+  end
+
+  # The note after the first comma — "softened" in "1 cup butter, softened",
+  # "divided" in "1 tbsp plus 1 tsp salt, divided" — which extract_name drops
+  # from the name. Kept for the recipe line's "Prep / note"
+  # (RecipeIngredient#preparation); asides in parentheses are left out, and
+  # one too long for that field is dropped rather than failing the import.
+  def extract_preparation(text)
+    note = strip_parentheticals(text.sub(LEADING_QUANTITY_REGEX, "")).split(",", 2)[1]
+    return if note.nil?
+
+    note = note.squish.delete_suffix(".").strip
+    note if note.present? && note.length <= RecipeIngredient::PREPARATION_MAX_LENGTH
   end
 
   # Handles ingredient strings with more than one quantity clause, e.g.

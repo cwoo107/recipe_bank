@@ -48,8 +48,9 @@ module PdfBasics
 
       text(clean(section.root? ? "Ingredients" : "For the #{section.recipe.title}"), size: 10, style: :bold)
       ingredients.each do |line|
-        amount = line.quantity.positive? ? helpers.display_quantity_with_unit(line.quantity.round(2), line.unit) : nil
-        text clean("•  #{[ amount.presence, line.ingredient&.ingredient, ('(optional)' if line.optional?) ].compact.join(' ')}"), size: 10
+        amount = line.quantity.positive? ? helpers.display_quantity_with_unit(line.quantity, line.unit) : nil
+        name   = [ line.ingredient&.ingredient, line.preparation.presence ].compact.join(", ")
+        text clean("•  #{[ amount.presence, name.presence, ('(optional)' if line.optional?) ].compact.join(' ')}"), size: 10
       end
       move_down 6
     end

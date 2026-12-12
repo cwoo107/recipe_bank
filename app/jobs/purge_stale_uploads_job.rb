@@ -10,6 +10,7 @@ class PurgeStaleUploadsJob < ApplicationJob
   queue_as :default
 
   STALE_AFTER = 1.hour
+  CHORE_IMPORT_STALE_AFTER = 1.day
   MESSAGE = "The upload expired before it could be read — please upload it again.".freeze
 
   def perform
@@ -24,6 +25,12 @@ class PurgeStaleUploadsJob < ApplicationJob
     scans = ReceiptScan.where.not(source_file: nil).where(created_at: ...cutoff)
     scans.where(status: "pending").update_all(status: "failed", error_message: MESSAGE, updated_at: now)
     cleared += scans.update_all(source_file: nil, updated_at: now)
+
+    # A chore import's file waits for the person to map and confirm it, so
+    # one left unfinished gets a day rather than an hour. Its pages then say
+    # to upload it again (ChoreImport#expired?).
+    cleared += ChoreImport.pending.where.not(source_file: nil).where(created_at: ...CHORE_IMPORT_STALE_AFTER.ago)
+                          .update_all(source_file: nil, updated_at: now)
 
     Rails.logger.info "PurgeStaleUploadsJob: cleared #{cleared} unread upload(s)" if cleared.positive?
   end

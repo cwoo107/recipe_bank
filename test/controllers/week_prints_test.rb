@@ -287,6 +287,24 @@ class WeekPrintsTest < ActionDispatch::IntegrationTest
     assert_operator x_of.("Take out trash"), :<, x_of.("Wed 7")
   end
 
+  test "the landscape chore chart leaves out categories with nothing on a day this week" do
+    # "Standard Cleaning" has no chores at all; "Kitchen" only has one that's
+    # on the board next week and one in this week's "Any day" list.
+    kitchen = @household.chore_categories.create!(name: "Kitchen")
+    later   = @household.chores.create!(name: "Defrost freezer", frequency: "monthly", chore_category: kitchen)
+    @household.weekly_chores.create!(chore: later, week_start: MONDAY + 7, scheduled_date: MONDAY + 8)
+    anyday  = @household.chores.create!(name: "Wipe cupboards", frequency: "monthly", chore_category: kitchen)
+    @household.weekly_chores.create!(chore: anyday, week_start: MONDAY, scheduled_date: nil)
+
+    lines = pdf_text_lines(WeekPlanPdf.new(household: @household, week_start: MONDAY, sections: %w[chores]).render)
+
+    assert_includes lines, "Chores"
+    assert_includes lines, "Wipe cupboards"
+    assert_not_includes lines, "Standard Cleaning"
+    assert_not_includes lines, "Kitchen"
+    assert_not_includes lines, "Uncategorized"
+  end
+
   test "a landscape chore chart with lots of chores still fits on one page" do
     category = @household.chore_categories.create!(name: "Kitchen")
     15.times do |n|

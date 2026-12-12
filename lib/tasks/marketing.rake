@@ -124,7 +124,7 @@ module MarketingDemo
       end
 
       # Chores from the template library, handed out round the family.
-      %w[standard_cleaning chores yard].each { |key| ChoreTemplate.all.find { |template| template.key == key }&.add_to!(household) }
+      %w[standard_cleaning chores yard].each { |key| ChoreTemplate.find_by(key:)&.add_to!(household) }
       household.chores.order(:id).each_with_index do |chore, index|
         attributes = { assignee: people[index % people.size] }
         attributes[:default_weekday] = index % 7 if chore.frequency.in?(Chore::RECURRING_FREQUENCIES)

@@ -23,8 +23,8 @@
 
   <div class="mt-8 mb-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
     <% @templates.each do |template| %>
-      <% missing = template.missing_chores_for(current_household) %>
-      <% added   = template.category_in(current_household).present? %>
+      <% missing = @chart.missing(template) %>
+      <% added   = @chart.category?(template) %>
       <section id="chore_template_<%= template.key %>"
                class="flex flex-col rounded-lg border border-gray-200 dark:border-white/10 bg-[var(--ivory)] dark:bg-[#1a1f16] p-5">
         <div class="flex items-start justify-between gap-3">
@@ -37,47 +37,45 @@
           <span class="shrink-0 text-xs text-gray-500 dark:text-gray-400"><%= pluralize(template.chores.size, "chore") %></span>
         </div>
 
-        <ul class="mt-4 flex-1 divide-y divide-gray-200 dark:divide-white/10">
-          <% template.chores.each do |chore| %>
-            <li class="py-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-sm text-gray-900 dark:text-gray-100"><%= chore.name %></span>
-                <span class="inline-flex shrink-0 items-center gap-1.5">
-                  <% if chore.day_name %>
-                    <span class="text-xs text-gray-500 dark:text-gray-400"><%= chore.day_name.pluralize %></span>
-                  <% end %>
-                  <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium <%= chore.frequency_pill_classes %>">
-                    <%= chore.frequency_label %>
-                  </span>
-                </span>
-              </div>
-              <% if chore.tasks.any? %>
-                <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400"><%= chore.tasks.join(" · ") %></p>
-              <% end %>
-            </li>
-          <% end %>
-        </ul>
+        <% if household_admin? && missing.any? %>
+          <%= form_with url: add_chore_template_path(template), method: :post,
+                        class: "mt-4 flex flex-1 flex-col", data: { controller: "bulk-select" } do %>
+            <label class="flex items-center gap-2 pb-2 text-xs font-medium text-gray-500 dark:text-gray-400 cursor-pointer">
+              <input type="checkbox" aria-label="Select all chores in <%= template.name %>"
+                     class="size-4 rounded border-gray-300 text-[#5f734c] focus:ring-[#5f734c] dark:border-white/20 dark:bg-white/5 cursor-pointer"
+                     data-bulk-select-target="all" data-action="bulk-select#toggleAll">
+              Select all
+            </label>
+            <%= render "chore_templates/chores", template:, chart: @chart, selectable: true %>
 
-        <% if household_admin? %>
-          <div class="mt-4 pt-4 border-t border-gray-200 dark:border-white/10">
-            <% if missing.empty? %>
+            <div class="mt-4 pt-4 border-t border-gray-200 dark:border-white/10 flex flex-wrap items-center gap-2">
+              <%# One button: with nothing ticked it adds every chore the chart
+                  doesn't have yet; tick some and it adds just those, and
+                  says so (bulk-select's label target). %>
+              <%= button_tag type: :submit, name: nil,
+                             class: "inline-flex items-center gap-x-1 rounded-md bg-[#5f734c] px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c] cursor-pointer" do %>
+                <svg viewBox="0 0 20 20" fill="currentColor" class="-ml-0.5 size-4" aria-hidden="true">
+                  <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+                </svg>
+                <% add_all = added ? "Add #{pluralize(missing.size, "missing chore")}" : "Add to chore chart" %>
+                <span aria-live="polite" data-bulk-select-target="label" data-none="<%= add_all %>"
+                      data-one="Add 1 selected chore" data-other="Add %{count} selected chores"><%= add_all %></span>
+              <% end %>
+            </div>
+          <% end %>
+        <% else %>
+          <%= render "chore_templates/chores", template:, chart: @chart, selectable: false %>
+
+          <% if household_admin? %>
+            <div class="mt-4 pt-4 border-t border-gray-200 dark:border-white/10">
               <span class="inline-flex items-center gap-x-1 text-sm font-medium text-gray-500 dark:text-gray-400">
                 <svg viewBox="0 0 20 20" fill="currentColor" class="size-4" aria-hidden="true">
                   <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
                 </svg>
                 On your chart
               </span>
-            <% else %>
-              <%= button_to add_chore_template_path(template),
-                            method: :post,
-                            class: "inline-flex items-center gap-x-1 rounded-md bg-[#5f734c] px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]" do %>
-                <svg viewBox="0 0 20 20" fill="currentColor" class="-ml-0.5 size-4" aria-hidden="true">
-                  <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
-                </svg>
-                <%= added ? "Add #{pluralize(missing.size, "missing chore")}" : "Add to chore chart" %>
-              <% end %>
-            <% end %>
-          </div>
+            </div>
+          <% end %>
         <% end %>
       </section>
     <% end %>

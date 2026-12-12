@@ -107,3 +107,9 @@ gem "pagy", "~> 43.8"
 gem "omniauth-google-oauth2", "~> 1.2"
 gem "omniauth-apple", "~> 1.4"
 gem "omniauth-rails_csrf_protection", "~> 2.0"
+
+# Chore Chart import/export (ChoreSheet, ChoreImport): csv is no longer a
+# default gem; roo reads .xlsx uploads and caxlsx writes the .xlsx export.
+gem "csv"
+gem "roo", "~> 3.0"
+gem "caxlsx", "~> 4.2"

@@ -39,9 +39,9 @@
             <%= link_to "Forgot password?", new_password_path(resource_name),
                         class: "text-xs font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62] dark:hover:text-[#5f734c]" %>
           </div>
-          <%= f.password_field :password,
-                               autocomplete: "current-password",
-                               class: "block w-full rounded-lg bg-white dark:bg-white/5 px-3 py-2.5 text-gray-900 dark:text-white border border-gray-300 dark:border-white/10 focus:border-[#5f734c] dark:focus:border-[#7a8f62] focus:ring-2 focus:ring-[#5f734c]/20 dark:focus:ring-[#7a8f62]/20 outline-none transition text-sm" %>
+          <%= render "shared/password_field", form: f, field: :password, options: {
+                autocomplete: "current-password",
+                class: "block w-full rounded-lg bg-white dark:bg-white/5 px-3 py-2.5 text-gray-900 dark:text-white border border-gray-300 dark:border-white/10 focus:border-[#5f734c] dark:focus:border-[#7a8f62] focus:ring-2 focus:ring-[#5f734c]/20 dark:focus:ring-[#7a8f62]/20 outline-none transition text-sm" } %>
         </div>
 
         <div class="flex items-center gap-2.5">

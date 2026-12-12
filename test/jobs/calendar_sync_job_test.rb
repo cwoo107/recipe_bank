@@ -88,6 +88,73 @@ class CalendarSyncJobTest < ActiveJob::TestCase
     assert CalendarEvent.exists?(manual.id)
   end
 
+  # A feed whose events are invitations, answered as given ({ email => PARTSTAT }).
+  def invitations_feed(*events, calname: nil)
+    vevents = events.flat_map { |event| invitation(**event) }
+    [ "BEGIN:VCALENDAR", "VERSION:2.0", ("X-WR-CALNAME:#{calname}" if calname), *vevents, "END:VCALENDAR", "" ].compact.join("\r\n")
+  end
+
+  def invitation(uid:, summary:, responses: {}, start: "20261005T180000Z", rrule: nil, recurrence_id: nil)
+    [ "BEGIN:VEVENT", "UID:#{uid}", ("RECURRENCE-ID:#{recurrence_id}" if recurrence_id),
+      "DTSTART:#{start}", "DURATION:PT1H", ("RRULE:#{rrule}" if rrule), "SUMMARY:#{summary}",
+      "ORGANIZER;CN=Boss:mailto:boss@example.com",
+      *responses.map { |email, partstat| "ATTENDEE;CN=#{email};PARTSTAT=#{partstat}:mailto:#{email}" },
+      "END:VEVENT" ].compact
+  end
+
+  def google_feed_url(email) = "https://calendar.google.com/calendar/ical/#{ERB::Util.url_encode(email)}/private-abc123/basic.ics"
+
+  test "invitations the calendar's owner declined are left out; other answers are kept" do
+    @source.update_columns(ical_url: google_feed_url("dana@example.com"))
+    sync_with invitations_feed(
+      { uid: "declined",  summary: "Declined",     responses: { "Dana@Example.com" => "DECLINED", "boss@example.com" => "ACCEPTED" } },
+      { uid: "accepted",  summary: "Accepted",     responses: { "dana@example.com" => "ACCEPTED" } },
+      { uid: "tentative", summary: "Maybe",        responses: { "dana@example.com" => "TENTATIVE" } },
+      { uid: "pending",   summary: "Not answered", responses: { "dana@example.com" => "NEEDS-ACTION" } },
+      { uid: "others",    summary: "Others said no", responses: { "dana@example.com" => "ACCEPTED", "sam@example.com" => "DECLINED" } },
+      { uid: "solo",      summary: "No guests" }
+    )
+
+    assert_empty events("Declined")
+    %w[Accepted Maybe Not\ answered Others\ said\ no No\ guests].each { |title| assert events(title).exists?, title }
+  end
+
+  test "the owner can be named by the calendar's name instead of the link" do
+    sync_with invitations_feed({ uid: "declined", summary: "Declined", responses: { "dana@example.com" => "DECLINED" } },
+                               calname: "dana@example.com")
+    assert_empty events("Declined")
+  end
+
+  test "a decline isn't attributed to the owner on a guess" do
+    # alice@example.com added this calendar, but the feed doesn't say it's hers.
+    sync_with invitations_feed({ uid: "declined", summary: "Alice said no", responses: { "alice@example.com" => "DECLINED" } },
+                               calname: "Family")
+    assert events("Alice said no").exists?
+  end
+
+  test "an invitation synced earlier and declined since is removed on the next sync" do
+    @source.update_columns(ical_url: google_feed_url("dana@example.com"))
+    sync_with invitations_feed({ uid: "lunch", summary: "Lunch", responses: { "dana@example.com" => "NEEDS-ACTION" } })
+    assert events("Lunch").exists?
+
+    sync_with invitations_feed({ uid: "lunch", summary: "Lunch", responses: { "dana@example.com" => "DECLINED" } })
+    assert_empty events("Lunch")
+  end
+
+  test "a declined occurrence of a recurring invitation is removed; declining the series removes them all" do
+    @source.update_columns(ical_url: google_feed_url("dana@example.com"))
+    weekly = { uid: "weekly-sync", summary: "Weekly sync", start: "20261005T150000Z", rrule: "FREQ=WEEKLY;COUNT=4" }
+    one_declined = weekly.merge(recurrence_id: "20261012T150000Z", start: "20261012T150000Z", rrule: nil,
+                                responses: { "dana@example.com" => "DECLINED" })
+
+    sync_with invitations_feed(weekly.merge(responses: { "dana@example.com" => "ACCEPTED" }), one_declined)
+    days = events("Weekly sync").map { |e| e.starts_at.in_time_zone(DENVER).to_date }
+    assert_equal [ Date.new(2026, 10, 5), Date.new(2026, 10, 19), Date.new(2026, 10, 26) ], days
+
+    sync_with invitations_feed(weekly.merge(responses: { "dana@example.com" => "DECLINED" }))
+    assert_empty events("Weekly sync")
+  end
+
   test "a successful sync clears any earlier error" do
     @source.update!(last_sync_error: "old problem")
     sync_with file_fixture("recurring.ics").read

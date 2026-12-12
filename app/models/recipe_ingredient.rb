@@ -13,6 +13,18 @@ class RecipeIngredient < ApplicationRecord
   # tidied by the ingredients:normalize_units audit.
   before_validation :normalize_unit, if: :will_save_change_to_unit?
 
+  # Amounts are kept as kitchen fractions — halves, thirds, quarters … with
+  # an eighth the smallest (KitchenFraction) — however they arrive: typed,
+  # imported, copied. A typed 0.33 is saved as a third.
+  before_validation :round_quantity, if: :will_save_change_to_quantity?
+
+  # "softened", "diced" — how this recipe wants the ingredient, shown after
+  # its name ("1 cup butter, softened"). Free text; only the line carries
+  # it, so grocery lists, matching and nutrition still see plain butter.
+  before_validation :normalize_preparation, if: :will_save_change_to_preparation?
+  PREPARATION_MAX_LENGTH = 80
+  validates :preparation, length: { maximum: PREPARATION_MAX_LENGTH }
+
   # The unit picker shown on the recipe page. Every option here is one
   # Recipe#convert_to_grams can weigh, so the macro maths keeps working
   # whichever the user picks.
@@ -27,7 +39,28 @@ class RecipeIngredient < ApplicationRecord
 
   UNITS = UNIT_GROUPS.values.flatten.freeze
 
+  # Offered as suggestions in the "Prep / note" field; anything else can be
+  # typed.
+  PREPARATIONS = [
+    "diced", "chopped", "minced", "sliced", "shredded", "grated", "cubed", "crushed",
+    "melted", "softened", "room temperature", "drained", "rinsed", "peeled", "divided"
+  ].freeze
+
+  # The nearest kitchen fraction; a positive amount never rounds away to
+  # nothing — a pinch is kept as 1/8. Nil (no amount) stays nil.
+  def self.round_quantity(value)
+    KitchenFraction.nearest(value).to_f unless value.nil?
+  end
+
   private
+
+  def round_quantity
+    self.quantity = self.class.round_quantity(quantity)
+  end
+
+  def normalize_preparation
+    self.preparation = preparation.to_s.squish.presence
+  end
 
   def normalize_unit
     self.unit = UnitNormalizer.call(unit).unit

@@ -5,7 +5,9 @@
        data-searchable-select-placeholder-value="Search or type a new ingredient..."
        data-searchable-select-creatable-value="true"
        data-searchable-select-create-label-value="Add “%s” as a new ingredient">
-    <%= form_with model: [@recipe, @recipe.recipe_ingredients.build], class: "space-y-3" do |form| %>
+    <%# novalidate: the arrows step by eighths, but a typed 0.33 must still
+        go through — RecipeIngredient saves it as the nearest kitchen fraction (a third). %>
+    <%= form_with model: [@recipe, @recipe.recipe_ingredients.build], class: "space-y-3", html: { novalidate: true } do |form| %>
       <%# A name that isn't in the library yet — RecipeIngredientsController
           creates the ingredient along with the line. Filled in by the picker
           (searchable_select_controller.js) whenever nothing's picked. %>
@@ -28,9 +30,9 @@
       <div>
         <%= form.label :quantity, class: "block text-sm/6 font-medium text-gray-900 dark:text-white" %>
         <%= form.number_field :quantity,
-                              step: 0.01,
+                              step: 0.125,
+                              min: 0,
                               placeholder: "2",
-                              required: true,
                               class: "block w-full rounded-lg bg-white dark:bg-white/5 px-3 py-2.5 text-gray-900 dark:text-white border border-gray-300 dark:border-white/10 focus:border-[#5f734c] dark:focus:border-[#7a8f62] focus:ring-2 focus:ring-[#5f734c]/20 dark:focus:ring-[#7a8f62]/20 outline-none transition" %>
       </div>
 
@@ -41,6 +43,17 @@
                         unit_options_for_select(form.object.unit),
                         { include_blank: "No unit" },
                         class: "block w-full rounded-lg bg-white dark:bg-white/5 px-3 py-2.5 text-gray-900 dark:text-white border border-gray-300 dark:border-white/10 focus:border-[#5f734c] dark:focus:border-[#7a8f62] focus:ring-2 focus:ring-[#5f734c]/20 dark:focus:ring-[#7a8f62]/20 outline-none transition dark:*:bg-gray-800" %>
+      </div>
+
+      <div>
+        <%= form.label :preparation, "Prep / note (optional)", class: "block text-sm/6 font-medium text-gray-900 dark:text-white" %>
+        <%# Suggestions from the page's preparation_datalist; anything can be typed %>
+        <%= form.text_field :preparation,
+                            list: "recipe_ingredient_preparations",
+                            maxlength: RecipeIngredient::PREPARATION_MAX_LENGTH,
+                            placeholder: "softened, diced…",
+                            autocomplete: "off",
+                            class: "block w-full rounded-lg bg-white dark:bg-white/5 px-3 py-2.5 text-gray-900 dark:text-white border border-gray-300 dark:border-white/10 focus:border-[#5f734c] dark:focus:border-[#7a8f62] focus:ring-2 focus:ring-[#5f734c]/20 dark:focus:ring-[#7a8f62]/20 outline-none transition" %>
       </div>
 
       <label class="flex items-center gap-2 text-sm/6 text-gray-900 dark:text-white">

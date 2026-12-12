@@ -398,7 +398,8 @@ class RecipeImporter
           recipe: recipe,
           ingredient: ingredient,
           quantity: result[:parsed][:quantity],
-          unit: result[:parsed][:unit]
+          unit: result[:parsed][:unit],
+          preparation: result[:parsed][:preparation]
         )
       end
 

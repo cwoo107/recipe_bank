@@ -1,3 +1,10 @@
+# SEED SOURCE ONLY — the app doesn't read this file. The template library
+# lives in the database (chore_templates, chore_template_items), where staff
+# edit it under Admin → Chore templates. The SeedChoreTemplates migration
+# copied this file in once, adding any key not already there; changing it now
+# changes nothing in a database that's already migrated. The test fixtures
+# (test/fixtures/chore_templates.yml) are also built from it.
+#
 # The Chore Chart's template library (see ChoreTemplate). Each template is a
 # chore category with a set of chores; adding one copies the category and its
 # chores — frequency, description and tasks — onto the household's chart.

@@ -1,0 +1,48 @@
+<%# locals: (f:) %>
+<%# One chore's row in the template form — f is its fields_for builder. %>
+<% chore = f.object %>
+<% label_class = "block text-xs font-medium text-gray-700 dark:text-gray-300" %>
+<div class="nested-fields rounded-lg border border-sage-100 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#1a1f16]"
+     <%= tag.attributes(hidden: chore.marked_for_destruction?, data: chore.persisted? && !chore.marked_for_destruction? ? { reorder_id: chore.id } : {}) %>>
+  <%= f.hidden_field :id if chore.persisted? %>
+  <%# Still removed when the form comes back with errors. %>
+  <%= f.hidden_field :_destroy, value: "1" if chore.marked_for_destruction? %>
+  <div class="flex items-start gap-3">
+    <% if chore.persisted? %>
+      <span class="reorder-handle mt-7 cursor-grab text-gray-400 hover:text-gray-600 dark:text-gray-500" title="Drag to reorder">
+        <svg viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true">
+          <path fill-rule="evenodd" d="M2 4.75A.75.75 0 0 1 2.75 4h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 4.75Zm0 5A.75.75 0 0 1 2.75 9h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 9.75Zm0 5a.75.75 0 0 1 .75-.75h14.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" />
+        </svg>
+        <span class="sr-only">Drag to reorder</span>
+      </span>
+    <% end %>
+    <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-4">
+      <div class="sm:col-span-2">
+        <%= f.label :name, "Chore", class: label_class %>
+        <div class="mt-1"><%= f.text_field :name, class: settings_input_classes %></div>
+      </div>
+      <div>
+        <%= f.label :frequency, class: label_class %>
+        <div class="mt-1">
+          <%= f.select :frequency, Chore::FREQUENCIES.map { |freq| [ Chore::FREQUENCY_LABELS[freq], freq ] }, {}, class: settings_input_classes %>
+        </div>
+      </div>
+      <div>
+        <%= f.label :weekday, "Day (weekly / every 2 weeks)", class: label_class %>
+        <div class="mt-1">
+          <%= f.select :weekday, Date::DAYNAMES.each_with_index.to_a, { include_blank: "No set day" }, class: settings_input_classes %>
+        </div>
+      </div>
+      <div class="sm:col-span-2">
+        <%= f.label :description, class: label_class %>
+        <div class="mt-1"><%= f.text_area :description, rows: 3, class: settings_input_classes %></div>
+      </div>
+      <div class="sm:col-span-2">
+        <%= f.label :tasks_text, "Tasks (one per line)", class: label_class %>
+        <div class="mt-1"><%= f.text_area :tasks_text, rows: 3, class: settings_input_classes %></div>
+      </div>
+    </div>
+    <button type="button" data-action="nested-form#remove"
+            class="mt-6 text-sm font-medium text-dusty-rose-600 hover:text-dusty-rose-900 cursor-pointer dark:text-dusty-rose-400">Remove</button>
+  </div>
+</div>

@@ -1,0 +1,42 @@
+<%# locals: (template:, chart:, selectable:) %>
+<%# A template's chores in the library. Selectable ones get a box to tick
+    to add just those (chore_ids[]); a chore the chart already has in the
+    template's category is marked as added and can't be ticked. %>
+<ul class="flex-1 divide-y divide-gray-200 dark:divide-white/10 <%= 'mt-4' unless selectable %>">
+  <% template.chores.each do |chore| %>
+    <% on_chart = chart.on_chart?(template, chore) %>
+    <li id="<%= dom_id(chore) %>" class="py-2">
+      <div class="flex items-center justify-between gap-2">
+        <% if selectable %>
+          <label class="flex min-w-0 items-center gap-2 <%= on_chart ? 'cursor-default' : 'cursor-pointer' %>">
+            <% if on_chart %>
+              <input type="checkbox" checked disabled aria-label="<%= chore.name %> (already on your chart)"
+                     class="size-4 rounded border-gray-300 text-gray-400 dark:border-white/20 dark:bg-white/5">
+            <% else %>
+              <input type="checkbox" name="chore_ids[]" value="<%= chore.id %>"
+                     class="size-4 rounded border-gray-300 text-[#5f734c] focus:ring-[#5f734c] dark:border-white/20 dark:bg-white/5 cursor-pointer"
+                     data-bulk-select-target="item" data-action="bulk-select#refresh">
+            <% end %>
+            <span class="text-sm <%= on_chart ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100' %>"><%= chore.name %></span>
+          </label>
+        <% else %>
+          <span class="text-sm text-gray-900 dark:text-gray-100"><%= chore.name %></span>
+        <% end %>
+        <span class="inline-flex shrink-0 items-center gap-1.5">
+          <% if on_chart %>
+            <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Added</span>
+          <% end %>
+          <% if chore.day_name %>
+            <span class="text-xs text-gray-500 dark:text-gray-400"><%= chore.day_name.pluralize %></span>
+          <% end %>
+          <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium <%= chore.frequency_pill_classes %>">
+            <%= chore.frequency_label %>
+          </span>
+        </span>
+      </div>
+      <% if chore.tasks.any? %>
+        <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400"><%= chore.tasks.join(" · ") %></p>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

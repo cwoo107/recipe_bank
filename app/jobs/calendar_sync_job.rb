@@ -15,7 +15,8 @@ require "icalendar/tzinfo"
 # Recurring events are expanded into one CalendarEvent per occurrence, keyed
 # "<UID>::<original start>" so edits to a single occurrence in the feed
 # (RECURRENCE-ID) replace it, cancelled ones disappear, and EXDATEs are
-# skipped. One-off events are keyed by their UID alone.
+# skipped. One-off events are keyed by their UID alone. Invitations the
+# calendar's owner declined are left out (see CalendarFeedOwner).
 class CalendarSyncJob < ApplicationJob
   queue_as :default
 
@@ -62,19 +63,25 @@ class CalendarSyncJob < ApplicationJob
 
     calendars.each do |cal|
       fallback_zone = feed_zone(cal)
+      owner = CalendarFeedOwner.new(source.ical_url, cal)
       series, changed_occurrences = cal.events.partition { |vevent| vevent.recurrence_id.blank? }
 
       series.each do |vevent|
+        # Declined by the calendar's owner: left out like a deleted event, so
+        # one synced before the decline is removed below.
+        next if owner.declined?(vevent)
+
         occurrences(vevent, fallback_zone).each do |key, starts_at, ends_at, all_day|
           seen << key if upsert(source, vevent, key, starts_at, ends_at, all_day)
         end
       end
 
       # A single occurrence edited in the source calendar: replaces the one
-      # the series generated (same key), or removes it if it was cancelled.
+      # the series generated (same key), or removes it if it was cancelled or
+      # the owner declined just that one.
       changed_occurrences.each do |vevent|
         key = occurrence_key(vevent.uid, vevent.recurrence_id)
-        if vevent.status.to_s.casecmp?("cancelled")
+        if vevent.status.to_s.casecmp?("cancelled") || owner.declined?(vevent)
           seen.delete(key)
           next
         end

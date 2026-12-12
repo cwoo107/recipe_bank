@@ -1,6 +1,7 @@
 <%# locals: (household:) %>
 <%# Household settings, in titled sections — Household, Schedule, and (once
-    the household exists) Weekly planner — with the actions in a footer.
+    the household exists) Homemaker Mission Statement and Weekly planner —
+    with the actions in a footer.
     Also the "Set up your household" form, which shows just the first two. %>
 <% label_class = "block text-sm/6 font-medium text-gray-900 dark:text-white" %>
 <% hint_class  = "mt-2 text-sm/6 text-gray-600 dark:text-gray-400" %>
@@ -101,6 +102,17 @@
         </div>
       </div>
     </div>
+
+    <%# ── Homemaker Mission Statement ── (read first in "Plan your week") %>
+    <% if household.persisted? %>
+      <div id="mission_statement" class="border-b border-gray-900/10 pb-12 dark:border-white/10">
+        <h3 class="<%= section_heading %>">Homemaker Mission Statement</h3>
+        <div class="mt-1">
+          <%= render "households/mission_statement_field", f: %>
+        </div>
+        <p class="<%= hint_class %>">You'll read it at the start of each "Plan your week".</p>
+      </div>
+    <% end %>
 
     <%# ── Weekly planner ── %>
     <% if household.persisted? %>

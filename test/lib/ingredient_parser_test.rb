@@ -12,6 +12,20 @@ class IngredientParserTest < ActiveSupport::TestCase
     assert_equal "flour", result[:name]
   end
 
+  test "keeps the note after a comma as the preparation, out of the name" do
+    result = parse("1 cup butter, softened")
+    assert_equal "butter", result[:name]
+    assert_equal "softened", result[:preparation]
+
+    assert_equal "divided", parse("1 tablespoon plus 1 teaspoon kosher salt, divided")[:preparation]
+    assert_equal "minced", parse("3 cloves garlic, minced (about 1 tbsp)")[:preparation]
+  end
+
+  test "has no preparation when there's no comma, or the comma is inside parentheses" do
+    assert_nil parse("2 cups flour")[:preparation]
+    assert_nil parse("2 cups (8 oz, shredded) cheddar cheese")[:preparation]
+  end
+
   test "parses a unicode fraction glyph" do
     result = parse("½ cup sugar")
     assert_equal 0.5, result[:quantity]

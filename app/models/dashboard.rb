@@ -14,20 +14,24 @@ module Dashboard
     ]
   end
 
-  # The "Plan Your Week" wizard's steps, in order: the calendar first — the
+  # The "Plan Your Week" wizard's steps, in order: the household's mission
+  # statement first — why they're doing this — then the calendar — the
   # week's commitments in view before planning meals, shopping and chores —
-  # then the rest as above. The dashboard cards keep the order above.
+  # then the rest as above. The dashboard cards keep the order above, and
+  # the mission statement, a step to read rather than an area of the week,
+  # has no card.
   def self.planner_sections
     calendar, rest = sections.partition { |klass| klass::KEY == Dashboard::CalendarSection::KEY }
-    calendar + rest
+    [ Dashboard::MissionSection ] + calendar + rest
   end
 
   def self.planner_section_keys
     planner_sections.map { |klass| klass::KEY }
   end
 
+  # Any planner step or dashboard card (the planner's steps include them all).
   def self.section_class(key)
-    sections.find { |klass| klass::KEY == key.to_s }
+    planner_sections.find { |klass| klass::KEY == key.to_s }
   end
 
   def self.section_keys

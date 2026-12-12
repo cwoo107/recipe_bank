@@ -1,0 +1,45 @@
+<% content_for :title, "Admin · Chore templates" %>
+<% primary = "rounded-md bg-[#5f734c] px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] cursor-pointer dark:bg-[#7a8f62] dark:hover:bg-[#5f734c]" %>
+
+<div class="mx-auto max-w-6xl">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-widest text-sage-400 dark:text-gray-400">Admin</p>
+      <h1 class="mt-1 font-serif text-4xl text-sage-900 dark:text-[#e8ede3]">Chore templates</h1>
+    </div>
+    <%= link_to "New template", new_admin_chore_template_path, class: primary %>
+  </div>
+  <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+    The ready-made categories households can add to their Chore Chart, in the order they're listed there — drag to reorder.
+    Changing or deleting a template never touches chores a household has already added; those are their own copies.
+  </p>
+
+  <% if @templates.any? %>
+    <ul id="admin_chore_templates"
+        class="mt-6 divide-y divide-sage-100 overflow-hidden rounded-xl border border-sage-100 bg-white shadow-sm dark:divide-white/10 dark:border-white/10 dark:bg-[#1a1f16]"
+        data-controller="reorder" data-reorder-url-value="<%= reorder_admin_chore_templates_path %>">
+      <% @templates.each do |template| %>
+        <li id="<%= dom_id(template) %>" data-reorder-id="<%= template.id %>" class="flex items-center gap-4 px-5 py-3 text-sm">
+          <span class="reorder-handle cursor-grab text-gray-400 hover:text-gray-600 dark:text-gray-500" title="Drag to reorder">
+            <svg viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true">
+              <path fill-rule="evenodd" d="M2 4.75A.75.75 0 0 1 2.75 4h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 4.75Zm0 5A.75.75 0 0 1 2.75 9h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 9.75Zm0 5a.75.75 0 0 1 .75-.75h14.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" />
+            </svg>
+            <span class="sr-only">Drag to reorder</span>
+          </span>
+          <div class="min-w-0 flex-1">
+            <%= link_to template.name, edit_admin_chore_template_path(template), class: "font-medium text-gray-900 hover:underline dark:text-white" %>
+            <p class="truncate text-xs text-gray-500 dark:text-gray-400">
+              <%= pluralize(template.chores.size, "chore") %><%= " · #{template.description}" if template.description.present? %>
+            </p>
+          </div>
+          <%= link_to "Edit", edit_admin_chore_template_path(template), class: "text-[#5f734c] hover:underline dark:text-[#7a8f62]" %>
+          <%= button_to "Delete", admin_chore_template_path(template), method: :delete,
+                data: { turbo_confirm: delete_chore_template_confirmation(template) },
+                class: "text-dusty-rose-600 hover:text-dusty-rose-900 cursor-pointer dark:text-dusty-rose-400" %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-6 text-sm italic text-gray-400 dark:text-gray-500">No templates yet.</p>
+  <% end %>
+</div>

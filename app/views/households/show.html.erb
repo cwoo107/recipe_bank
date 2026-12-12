@@ -64,6 +64,10 @@
         <% term = "text-sm/6 text-gray-600 dark:text-gray-400" %>
         <% value = "mt-1 text-sm/6 font-medium text-gray-900 dark:text-white" %>
         <div class="space-y-10">
+          <div id="mission_statement" class="border-b border-gray-900/10 pb-10 dark:border-white/10">
+            <h3 class="text-base/7 font-semibold text-gray-900 dark:text-white">Homemaker Mission Statement</h3>
+            <p class="mt-4 whitespace-pre-line text-sm/6 font-medium text-gray-900 dark:text-white"><%= @household.mission_statement || "Not written yet." %></p>
+          </div>
           <% [
                [ "Household", [ [ "Family name", @household.family_name ], [ "Family size", @household.family_size ] ] ],
                [ "Schedule",  [ [ "Week starts on", @household.week_start_day_name ],

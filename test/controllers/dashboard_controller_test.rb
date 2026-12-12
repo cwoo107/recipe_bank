@@ -91,7 +91,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
   test "offers next week once this week is planned" do
     sign_in users(:one)
     plan = WeeklyPlan.current_for(households(:one))
-    Dashboard.section_keys.each { |k| plan.section(k).mark!("done", by: users(:one)) }
+    Dashboard.planner_section_keys.each { |k| plan.section(k).mark!("done", by: users(:one)) }
 
     get dashboard_url
     assert_select "a[href='#{plan_week_path(week: Date.current.beginning_of_week + 7)}']", text: "Plan next week"

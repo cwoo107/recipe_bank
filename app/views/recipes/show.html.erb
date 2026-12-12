@@ -144,6 +144,10 @@
 
         <%= render "recipes/recipe_ingredients", recipe: @recipe %>
 
+        <%# "Prep / note" suggestions for every ingredient form on the page.
+            Out here so re-rendering a row or the add form keeps it. %>
+        <%= preparation_datalist %>
+
 <%# Add ingredient form — edit mode only %>
         <%= render partial: 'new_ingredient' %>
 

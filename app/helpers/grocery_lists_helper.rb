@@ -1,5 +1,10 @@
 module GroceryListsHelper
-  FRACTIONS = { 0.25 => "¼", 1.0 / 3 => "⅓", 0.5 => "½", 2.0 / 3 => "⅔", 0.75 => "¾" }.freeze
+  FRACTIONS = { 0.125 => "⅛", 0.25 => "¼", 1.0 / 3 => "⅓", 0.375 => "⅜", 0.5 => "½",
+                0.625 => "⅝", 2.0 / 3 => "⅔", 0.75 => "¾", 0.875 => "⅞" }.freeze
+  # Recipe quantities are kept to the nearest eighth, so the odd eighths show
+  # as fractions too — but only when the amount is all but exact, so 1.4 lbs
+  # stays "1.4 lbs" rather than becoming "1 ⅜".
+  ODD_EIGHTHS = [ 0.125, 0.375, 0.625, 0.875 ].freeze
   # Kitchen measures read best as fractions; metric ones as plain numbers.
   FRACTION_UNITS = %w[tsp tbsp cup pint quart fl\ oz oz lb].freeze
   # Units that take an "s" past one ("3 cups", but "3 tbsp", "300 g").
@@ -16,7 +21,7 @@ module GroceryListsHelper
 
   private
 
-  # Whole number plus the nearest common fraction when it's close (¼ ⅓ ½ ⅔ ¾),
+  # Whole number plus the nearest common fraction when it's close (eighths and thirds),
   # else one decimal place.
   def kitchen_number(quantity)
     whole = quantity.floor
@@ -25,7 +30,7 @@ module GroceryListsHelper
     return (whole + 1).to_s if rest > 0.95
 
     fraction, symbol = FRACTIONS.min_by { |value, _| (value - rest).abs }
-    return plain_number(quantity) if (fraction - rest).abs > 0.05
+    return plain_number(quantity) if (fraction - rest).abs > (ODD_EIGHTHS.include?(fraction) ? 0.02 : 0.05)
 
     whole.zero? ? symbol : "#{whole} #{symbol}"
   end

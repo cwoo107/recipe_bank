@@ -40,6 +40,20 @@ class RecipeDuplicationTest < ActionDispatch::IntegrationTest
     assert_equal ["Dinner"], copy.tags.map(&:tag)
   end
 
+  test "prep notes come along on a copy and when another household saves it" do
+    @recipe.recipe_ingredients.first.update!(preparation: "rinsed")
+
+    post duplicate_recipe_url(@recipe)
+    assert_equal [ "rinsed" ], Recipe.order(:id).last.recipe_ingredients.map(&:preparation)
+
+    sign_out @alice
+    sign_in @carol
+    post save_to_household_recipe_url(@recipe)
+
+    saved = Recipe.for_household(households(:two)).find_by!(source_recipe: @recipe)
+    assert_equal [ "rinsed" ], saved.recipe_ingredients.map(&:preparation)
+  end
+
   test "the original is left untouched" do
     post duplicate_recipe_url(@recipe)
 

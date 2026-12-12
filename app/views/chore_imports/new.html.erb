@@ -1,0 +1,51 @@
+<% content_for :title, "Import chores" %>
+
+<div class="max-w-2xl mx-auto p-6">
+  <%= link_to "← Back to Chore Chart", weekly_chores_path(view: "table"),
+              class: "text-sm font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]" %>
+  <h1 class="mt-2 text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3]">Import Chores</h1>
+  <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+    Add chores from a spreadsheet. Each row becomes a chore. You'll match the file's columns to chore fields
+    and see what will be added before anything changes. Importing only adds chores: nothing already on your chart is changed.
+  </p>
+  <%= render "chore_imports/steps", current: 1 %>
+
+  <% field_class = "block w-full rounded-md border border-gray-300 dark:border-white/20 bg-white dark:bg-[#242b1e] px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-[#5f734c] focus:ring-2 focus:ring-[#5f734c]/20 focus:outline-none" %>
+  <% card_class  = "mt-6 rounded-lg bg-white p-6 shadow-sm inset-ring inset-ring-gray-900/5 dark:bg-white/5 dark:inset-ring-white/10" %>
+  <% submit_class = "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer" %>
+
+  <%= form_with url: chore_imports_path, method: :post, multipart: true, data: { turbo: false }, class: card_class do |f| %>
+    <%= f.label :file, "Upload a file", class: "block text-sm font-medium text-gray-900 dark:text-white mb-2" %>
+    <%= f.file_field :file, accept: ".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", required: true,
+                     class: "block w-full text-sm text-gray-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-[#5f734c] file:text-white hover:file:bg-[#4b5a3d] dark:file:bg-[#7a8f62]" %>
+    <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+      A .csv or .xlsx file, up to <%= ChoreImport::MAX_FILE_SIZE / 1.megabyte %> MB and <%= ChoreImport::MAX_ROWS %> chores, with a header row.
+    </p>
+    <%= f.submit "Upload", class: "mt-4 #{submit_class}" %>
+  <% end %>
+
+  <%= form_with url: chore_imports_path, method: :post, data: { turbo: false }, class: card_class do |f| %>
+    <%= f.label :sheet_url, "Or paste a Google Sheets link", class: "block text-sm font-medium text-gray-900 dark:text-white mb-2" %>
+    <%= f.url_field :sheet_url, required: true, placeholder: "https://docs.google.com/spreadsheets/d/…", class: field_class %>
+    <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+      The sheet needs to be shared so anyone with the link can view it: in Google Sheets, click Share and set
+      General access to "Anyone with the link". The tab the link opens on is the one that's imported.
+    </p>
+    <%= f.submit "Use this sheet", class: "mt-4 #{submit_class}" %>
+  <% end %>
+
+  <div class="mt-6 text-sm text-gray-600 dark:text-gray-400">
+    <h2 class="font-semibold text-gray-900 dark:text-white">What the file should look like</h2>
+    <p class="mt-1">
+      Columns for <%= ChoreImport::FIELDS.values.pluck(:label).to_sentence %>. Only a name is required.
+      Put several tasks in one cell separated by semicolons. Days are day names (Monday or Mon), and a day only sticks
+      to weekly and every-2-weeks chores. A file exported from the Chore Chart is already in this shape.
+    </p>
+    <p class="mt-2">
+      Start from a blank template:
+      <%= link_to "CSV", chore_export_path(format: :csv, blank: 1), class: "font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]", data: { turbo: false } %>
+      or
+      <%= link_to "Excel", chore_export_path(format: :xlsx, blank: 1), class: "font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]", data: { turbo: false } %>.
+    </p>
+  </div>
+</div>

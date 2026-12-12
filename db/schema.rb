@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_181118) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -139,6 +139,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
     t.index ["household_id"], name: "index_chore_categories_on_household_id"
   end
 
+  create_table "chore_imports", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "household_id", null: false
+    t.datetime "imported_at"
+    t.json "mapping"
+    t.binary "source_file"
+    t.string "source_filename"
+    t.string "source_format", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["household_id"], name: "index_chore_imports_on_household_id"
+    t.index ["user_id"], name: "index_chore_imports_on_user_id"
+  end
+
   create_table "chore_tasks", force: :cascade do |t|
     t.integer "chore_id", null: false
     t.datetime "created_at", null: false
@@ -147,6 +161,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
     t.datetime "updated_at", null: false
     t.index ["chore_id", "position"], name: "index_chore_tasks_on_chore_id_and_position"
     t.index ["chore_id"], name: "index_chore_tasks_on_chore_id"
+  end
+
+  create_table "chore_template_items", force: :cascade do |t|
+    t.integer "chore_template_id", null: false
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "frequency", null: false
+    t.string "name", null: false
+    t.integer "position"
+    t.json "tasks", default: [], null: false
+    t.datetime "updated_at", null: false
+    t.integer "weekday"
+    t.index ["chore_template_id"], name: "index_chore_template_items_on_chore_template_id"
+  end
+
+  create_table "chore_templates", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "key", null: false
+    t.string "name", null: false
+    t.integer "position"
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_chore_templates_on_key", unique: true
+    t.index ["position"], name: "index_chore_templates_on_position"
   end
 
   create_table "chores", force: :cascade do |t|
@@ -227,6 +265,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
     t.integer "free_months_banked", default: 0, null: false
     t.boolean "launch_offer", default: false, null: false
     t.integer "minutes_per_day", default: 30, null: false
+    t.text "mission_statement"
     t.integer "owner_id", null: false
     t.string "plan_interval"
     t.string "referral_code"
@@ -393,6 +432,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
     t.datetime "created_at", null: false
     t.integer "ingredient_id", null: false
     t.boolean "optional", default: false, null: false
+    t.string "preparation"
     t.float "quantity"
     t.integer "recipe_id", null: false
     t.string "unit"
@@ -705,7 +745,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_130000) do
   add_foreign_key "calendar_sources", "households"
   add_foreign_key "calendar_sources", "users"
   add_foreign_key "chore_categories", "households"
+  add_foreign_key "chore_imports", "households"
+  add_foreign_key "chore_imports", "users"
   add_foreign_key "chore_tasks", "chores"
+  add_foreign_key "chore_template_items", "chore_templates", on_delete: :cascade
   add_foreign_key "chores", "chore_categories"
   add_foreign_key "chores", "household_members", column: "assignee_id"
   add_foreign_key "chores", "households"

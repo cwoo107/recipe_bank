@@ -2,7 +2,9 @@
     The compact form used when an ingredient is being created from inside a
     recipe: just what's needed to put a line on that recipe. Cost, serving
     size and nutrition are filled in afterwards by the enrichment job. %>
-<%= form_with model: ingredient, class: "space-y-6" do |form| %>
+<%# novalidate: the amount's arrows step by eighths, but a typed 0.33 must
+    still go through — RecipeIngredient saves it as the nearest kitchen fraction (a third). %>
+<%= form_with model: ingredient, class: "space-y-6", html: { novalidate: true } do |form| %>
   <%= hidden_field_tag :recipe_id, recipe.id %>
 
   <% if ingredient.errors.any? || recipe_ingredient.errors.any? %>
@@ -46,9 +48,8 @@
         <%= line.label :quantity, "Amount", class: "block text-sm/6 font-medium text-gray-900 dark:text-white" %>
         <div class="mt-2">
           <%= line.number_field :quantity,
-                                step: 0.01,
+                                step: 0.125,
                                 min: 0,
-                                required: true,
                                 placeholder: "2",
                                 class: "block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5f734c] sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-[#7a8f62]" %>
         </div>
@@ -62,6 +63,20 @@
                           { include_blank: "No unit" },
                           class: "block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5f734c] sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:*:bg-gray-800 dark:focus:outline-[#7a8f62]" %>
         </div>
+      </div>
+    </div>
+
+    <div>
+      <%= line.label :preparation, "Prep / note (optional)", class: "block text-sm/6 font-medium text-gray-900 dark:text-white" %>
+      <div class="mt-2">
+        <%= line.text_field :preparation,
+                            list: "ingredient_form_preparations",
+                            maxlength: RecipeIngredient::PREPARATION_MAX_LENGTH,
+                            placeholder: "softened, diced…",
+                            autocomplete: "off",
+                            class: "block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5f734c] sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-[#7a8f62]" %>
+        <%# Its own id: inside the recipe page's frame this sits beside that page's list %>
+        <%= preparation_datalist("ingredient_form_preparations") %>
       </div>
     </div>
   <% end %>

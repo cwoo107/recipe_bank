@@ -1,0 +1,90 @@
+<% content_for :title, "Import chores: preview" %>
+<% th = "px-3 py-2 text-left font-semibold text-gray-900 dark:text-white whitespace-nowrap" %>
+<% td = "px-3 py-2 text-gray-700 dark:text-gray-300 align-top" %>
+
+<div class="max-w-5xl mx-auto p-6">
+  <%= link_to "← Back to matching columns", edit_chore_import_path(@chore_import),
+              class: "text-sm font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]" %>
+  <h1 class="mt-2 text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3]">Preview Import</h1>
+  <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+    <%= pluralize(@to_add.size, "chore") %> will be added<% if @skipped.any? %> and <%= @skipped.size %> skipped<% end %>.
+    Nothing already on your chart is changed. A frequency we don't recognise is added as Weekly, and a name we can't find
+    in your household is left unassigned. Those rows are marked below so you can fix them in the file first if you'd rather.
+  </p>
+  <%= render "chore_imports/steps", current: 3 %>
+
+  <div class="mt-6 flex flex-wrap items-center gap-3">
+    <% if @to_add.any? %>
+      <%= button_to "Import #{pluralize(@to_add.size, 'chore')}", chore_import_confirmation_path(@chore_import),
+            form: { data: { turbo: false } },
+            class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer" %>
+    <% end %>
+    <%= link_to "Cancel", weekly_chores_path(view: "table"),
+          class: "text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white" %>
+  </div>
+
+  <% if @to_add.any? %>
+    <h2 class="mt-8 text-lg font-semibold text-gray-900 dark:text-white">Will be added</h2>
+    <div class="mt-2 overflow-x-auto rounded-lg inset-ring inset-ring-gray-900/5 dark:inset-ring-white/10">
+      <table id="chore_import_additions" class="min-w-full divide-y divide-gray-200 dark:divide-white/10 text-sm">
+        <thead class="bg-gray-50 dark:bg-white/5">
+          <tr>
+            <th scope="col" class="<%= th %>">Row</th>
+            <th scope="col" class="<%= th %>">Name</th>
+            <th scope="col" class="<%= th %>">Category</th>
+            <th scope="col" class="<%= th %>">Frequency</th>
+            <th scope="col" class="<%= th %>">Day</th>
+            <th scope="col" class="<%= th %>">Assignee</th>
+            <th scope="col" class="<%= th %>">Tasks</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 dark:divide-white/5 bg-white dark:bg-transparent">
+          <% @to_add.each do |row| %>
+            <tr>
+              <td class="<%= td %> text-gray-400"><%= row.line %></td>
+              <td class="<%= td %>">
+                <span class="font-medium text-gray-900 dark:text-white"><%= row.name %></span>
+                <% if row.description %><p class="text-xs text-gray-500 dark:text-gray-400"><%= row.description.truncate(80) %></p><% end %>
+                <% row.warnings.each do |warning| %>
+                  <p class="mt-1 text-xs font-medium text-honey-700 dark:text-honey-300"><%= warning %></p>
+                <% end %>
+              </td>
+              <td class="<%= td %>">
+                <%= row.category_name || "Uncategorized" %>
+                <% if row.new_category %><span class="ml-1 rounded-full bg-seafoam-100 px-1.5 text-xs text-seafoam-800 dark:bg-seafoam-900/30 dark:text-seafoam-300">New</span><% end %>
+              </td>
+              <td class="<%= td %>"><%= row.frequency_label %></td>
+              <td class="<%= td %>"><%= row.day_name %></td>
+              <td class="<%= td %>"><%= row.assignee&.name %></td>
+              <td class="<%= td %>"><%= row.tasks.join(", ") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+
+  <% if @skipped.any? %>
+    <h2 class="mt-8 text-lg font-semibold text-gray-900 dark:text-white">Will be skipped</h2>
+    <div class="mt-2 overflow-x-auto rounded-lg inset-ring inset-ring-gray-900/5 dark:inset-ring-white/10">
+      <table id="chore_import_skipped" class="min-w-full divide-y divide-gray-200 dark:divide-white/10 text-sm">
+        <thead class="bg-gray-50 dark:bg-white/5">
+          <tr>
+            <th scope="col" class="<%= th %>">Row</th>
+            <th scope="col" class="<%= th %>">Name</th>
+            <th scope="col" class="<%= th %>">Why</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 dark:divide-white/5 bg-white dark:bg-transparent">
+          <% @skipped.each do |row| %>
+            <tr>
+              <td class="<%= td %> text-gray-400"><%= row.line %></td>
+              <td class="<%= td %>"><%= row.name %></td>
+              <td class="<%= td %>"><%= row.skip_reason %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

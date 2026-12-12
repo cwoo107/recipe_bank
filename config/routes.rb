@@ -155,6 +155,8 @@ Rails.application.routes.draw do
   resources :stores,    only: [ :index, :create, :update, :destroy ]
   # The household's time for to-dos, changed from the board or "Plan your week".
   resource :todo_budget, only: :update
+  # The household's mission statement, written or changed on "Plan your week"'s first step.
+  resource :mission_statement, only: :update
 
   resources :restock_items do
     collection do
@@ -183,6 +185,13 @@ Rails.application.routes.draw do
       delete :destroy_selected
     end
     resources :chore_tasks, only: [ :create, :update, :destroy ]
+  end
+  # The Chore Chart as a spreadsheet: /chore_export.csv or .xlsx (?blank=1
+  # for the import template), and importing one in steps (upload, map
+  # columns, preview, confirm).
+  resource :chore_export, only: :show
+  resources :chore_imports, only: [ :new, :create, :show, :edit, :update ] do
+    resource :confirmation, only: :create, module: :chore_imports
   end
   # The template library: ready-made categories of chores to copy onto the chart.
   resources :chore_templates, only: :index, path: "chore-templates" do
@@ -237,6 +246,11 @@ Rails.application.routes.draw do
     resources :featured_recipes, only: %i[index create destroy]
     resources :beta_invites,     only: %i[index create destroy]
     resources :launch_subscribers, only: :index
+    # The Chore Chart's template library. :id is the template's key.
+    resources :chore_templates, except: :show do
+      post :reorder, on: :collection
+      post :reorder_chores, on: :member
+    end
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

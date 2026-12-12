@@ -1,0 +1,40 @@
+<%# locals: section (Dashboard::MissionSection) %>
+<%# The household's Homemaker Mission Statement, to read before planning
+    anything else. Not written yet: the prompt and a form to write it here.
+    Either form saves through MissionStatementsController, which comes back
+    to this step. %>
+<% primary   = "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c] cursor-pointer" %>
+<% secondary = "inline-flex items-center rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20 cursor-pointer" %>
+
+<% if section.written? %>
+  <p class="text-sm text-gray-600 dark:text-gray-400">Before you plan <%= section.week_phrase %>, remember why you're doing this.</p>
+
+  <blockquote id="mission_statement" class="mt-4 rounded-lg bg-[#5f734c]/5 px-5 py-4 dark:border-[#7a8f62] dark:bg-[#7a8f62]/10">
+    <p class="whitespace-pre-line text-2xl/snug text-olive-800 dark:text-[#e8ede3]" style="font-family: 'Instrument Serif', serif;"><%= section.statement %></p>
+  </blockquote>
+
+  <%# Changed in place — opening "Edit" shows the form beneath it. %>
+  <details class="group mt-3">
+    <summary class="inline-flex cursor-pointer list-none text-sm font-medium text-gray-500 hover:text-[#5f734c] dark:text-gray-400 dark:hover:text-[#7a8f62] [&::-webkit-details-marker]:hidden">
+      <span class="group-open:hidden">Edit</span><span class="hidden group-open:inline">Cancel editing</span>
+    </summary>
+    <%= form_with model: section.household, url: mission_statement_path, method: :patch, class: "mt-3" do |f| %>
+      <%= render "households/mission_statement_field", f: %>
+      <div class="mt-3">
+        <%= f.submit "Save", class: secondary %>
+      </div>
+    <% end %>
+  </details>
+
+  <div class="mt-6">
+    <%= button_to "Mark as read", plan_week_step_path(section: section.key, week: section.week_start), method: :patch, params: { status: "done" },
+                  class: primary %>
+  </div>
+<% else %>
+  <%= form_with model: section.household, url: mission_statement_path, method: :patch do |f| %>
+    <%= render "households/mission_statement_field", f: %>
+    <div class="mt-6">
+      <%= f.submit "Save mission statement", class: primary %>
+    </div>
+  <% end %>
+<% end %>

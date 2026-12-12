@@ -91,6 +91,20 @@ class RecipeImporterTest < ActiveSupport::TestCase
     assert_equal ["Zzqqx flour"], (used - [@olive_oil]).map(&:ingredient)
   end
 
+  test "a line's trailing prep note lands on the recipe line, not in the ingredient's name" do
+    scraped = SCRAPED.merge(ingredients: [ "2 tablespoons olive oil, divided", "1/3 cup zzqqx flour" ])
+    IngredientAssistant.stub(:new, FakeIngredientAssistant.new) do
+      RecipeScraper.stub(:new, FakeScraper.new(scraped)) { RecipeImporter.new(@job).perform }
+    end
+    @job.reload.apply_ingredient_confirmations!([ "0" ])
+    run_resume
+
+    lines = @job.recipe.recipe_ingredients.includes(:ingredient).index_by { |ri| ri.ingredient.ingredient }
+    assert_equal "divided", lines["Olive oil"].preparation
+    assert_nil lines["Zzqqx flour"].preparation
+    assert_in_delta 1.0 / 3, lines["Zzqqx flour"].quantity, 1e-9, "a third stays a third"
+  end
+
   test "markup in an imported step is kept as text, not rendered" do
     scraped = SCRAPED.merge(steps: [ %(Mix it. <a href="https://evil.example">Watch</a> <img src="https://evil.example/p.gif">) ])
     IngredientAssistant.stub(:new, FakeIngredientAssistant.new) do

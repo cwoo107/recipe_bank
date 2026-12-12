@@ -1,0 +1,65 @@
+<%# locals: (template:) %>
+<%# A template and its chores, edited together (nested attributes). New
+    chore rows come from nested_form_controller; saved ones are dragged into
+    order by their handle, which saves straight away (reorder_controller). %>
+<% label_class = "block text-sm/6 font-medium text-gray-900 dark:text-white" %>
+<% primary = "rounded-md bg-[#5f734c] px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] cursor-pointer dark:bg-[#7a8f62] dark:hover:bg-[#5f734c]" %>
+
+<%= form_with model: template, url: template.persisted? ? admin_chore_template_path(template) : admin_chore_templates_path,
+              scope: :chore_template, class: "mt-6 space-y-8" do |f| %>
+  <% if template.errors.any? %>
+    <div id="chore_template_errors" class="rounded-lg border border-dusty-rose-200 bg-dusty-rose-50 px-4 py-3 dark:border-dusty-rose-800/60 dark:bg-dusty-rose-900/20">
+      <ul class="list-inside list-disc text-sm text-dusty-rose-700 dark:text-dusty-rose-300">
+        <% template.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+    <div>
+      <%= f.label :name, "Name (the category it adds)", class: label_class %>
+      <div class="mt-2"><%= f.text_field :name, required: true, class: settings_input_classes %></div>
+    </div>
+    <div>
+      <%= f.label :key, "URL key", class: label_class %>
+      <div class="mt-2">
+        <% if template.persisted? %>
+          <p class="py-1.5 font-mono text-sm text-gray-600 dark:text-gray-300"><%= template.key %></p>
+        <% else %>
+          <%= f.text_field :key, placeholder: "Made from the name if left blank", class: settings_input_classes %>
+        <% end %>
+      </div>
+      <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Lowercase letters, numbers and underscores. It can't change once the template's made.</p>
+    </div>
+    <div class="sm:col-span-2">
+      <%= f.label :description, class: label_class %>
+      <div class="mt-2"><%= f.text_area :description, rows: 2, class: settings_input_classes %></div>
+    </div>
+  </div>
+
+  <div data-controller="nested-form">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xs font-semibold uppercase tracking-widest text-sage-400 dark:text-gray-400">Chores</h2>
+      <button type="button" data-action="nested-form#add"
+              class="rounded-md bg-white px-2.5 py-1 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 cursor-pointer dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20">Add a chore</button>
+    </div>
+    <% new_row = f.fields_for(:chores, ChoreTemplate::Item.new(frequency: "weekly"), child_index: "NEW_RECORD", include_id: false) do |cf|
+         render "admin/chore_templates/chore_fields", f: cf
+       end %>
+    <%# String.new so the row's HTML is escaped into the attribute, not taken as markup. %>
+    <% reorder = template.persisted? ? { controller: "reorder", reorder_url_value: reorder_chores_admin_chore_template_path(template) } : {} %>
+    <div id="chore_template_chores" class="mt-3 space-y-3"
+         <%= tag.attributes(data: { nested_form_target: "container", nested_form_template: String.new(new_row), **reorder }) %>>
+      <%= f.fields_for :chores, include_id: false do |cf| %>
+        <%= render "admin/chore_templates/chore_fields", f: cf %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= f.submit template.persisted? ? "Save template" : "Create template", class: primary %>
+    <%= link_to "Cancel", admin_chore_templates_path, class: "text-sm font-medium text-gray-600 hover:underline dark:text-gray-300" %>
+  </div>
+<% end %>

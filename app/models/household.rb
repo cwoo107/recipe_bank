@@ -20,6 +20,7 @@ class Household < ApplicationRecord
   has_many :weekly_chores,    dependent: :destroy
   has_many :grocery_lists,    dependent: :destroy
   has_many :receipt_scans,    dependent: :destroy
+  has_many :chore_imports,    dependent: :delete_all
   has_many :calendar_sources, dependent: :destroy
   has_many :calendar_events,  dependent: :destroy
   has_many :weekly_plans,     dependent: :destroy
@@ -33,6 +34,11 @@ class Household < ApplicationRecord
   validates :todo_time_period, inclusion: { in: %w[week day] }
   validates :week_start_day, inclusion: { in: 0..6 }
   validates :family_size, numericality: { only_integer: true, greater_than: 0 }
+  # The Homemaker Mission Statement: why the household does all this — read
+  # at the start of each "Plan your week" (Dashboard::MissionSection).
+  MISSION_STATEMENT_MAX_LENGTH = 1000
+  normalizes :mission_statement, with: ->(statement) { statement.strip.presence }
+  validates :mission_statement, length: { maximum: MISSION_STATEMENT_MAX_LENGTH }
   validate :time_zone_is_known
   validate :family_size_covers_listed_members, on: :update
   validate :plans_at_least_one_section
@@ -191,7 +197,7 @@ class Household < ApplicationRecord
   # The settings form posts the keys to include; everything else is excluded.
   def planner_sections=(included_keys)
     included = Array(included_keys).map(&:to_s)
-    self.excluded_planner_sections = Dashboard.section_keys - included
+    self.excluded_planner_sections = Dashboard.planner_section_keys - included
   end
 
   # Print pages that follow a planner step when it's left out — the recipes

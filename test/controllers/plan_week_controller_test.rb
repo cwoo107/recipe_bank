@@ -8,7 +8,7 @@ class PlanWeekControllerTest < ActionDispatch::IntegrationTest
   end
 
   def complete_all(plan)
-    Dashboard.section_keys.each { |k| plan.section(k).mark!("done", by: users(:one)) }
+    Dashboard.planner_section_keys.each { |k| plan.section(k).mark!("done", by: users(:one)) }
   end
 
   def complete_all_but(plan, key)
@@ -17,11 +17,12 @@ class PlanWeekControllerTest < ActionDispatch::IntegrationTest
 
   test "start resumes at the first incomplete section" do
     get plan_week_url
-    assert_redirected_to plan_week_step_url(section: "calendar", week: @this_week)
+    assert_redirected_to plan_week_step_url(section: "mission", week: @this_week)
   end
 
   test "resumes past sections already marked done or skipped" do
     plan = WeeklyPlan.current_for(households(:one))
+    plan.section("mission").mark!("done", by: users(:one))
     plan.section("calendar").mark!("done", by: users(:one))
     plan.section("meals").mark!("done", by: users(:one))
     plan.section("restock").mark!("done", by: users(:one))
@@ -35,28 +36,28 @@ class PlanWeekControllerTest < ActionDispatch::IntegrationTest
     complete_all(WeeklyPlan.current_for(households(:one)))
 
     get plan_week_url(week: @this_week)
-    assert_redirected_to plan_week_step_url(section: "calendar", week: @this_week)
+    assert_redirected_to plan_week_step_url(section: "mission", week: @this_week)
   end
 
   test "once this week is planned, planning moves on to next week" do
     complete_all(WeeklyPlan.current_for(households(:one)))
 
     get plan_week_url
-    assert_redirected_to plan_week_step_url(section: "calendar", week: @next_week)
+    assert_redirected_to plan_week_step_url(section: "mission", week: @next_week)
   end
 
   test "a finished wizard counts as planned even with steps left open" do
     WeeklyPlan.current_for(households(:one)).update!(planning_completed_at: 1.day.ago)
 
     get plan_week_url
-    assert_redirected_to plan_week_step_url(section: "calendar", week: @next_week)
+    assert_redirected_to plan_week_step_url(section: "mission", week: @next_week)
   end
 
   test "an in-progress week is resumed ahead of the default" do
     WeeklyPlan.current_for(households(:one), week_start: @next_week + 7).update!(currently_planning: true)
 
     get plan_week_url
-    assert_redirected_to plan_week_step_url(section: "calendar", week: @next_week + 7)
+    assert_redirected_to plan_week_step_url(section: "mission", week: @next_week + 7)
   end
 
   test "the step page says which week is being planned" do
@@ -87,13 +88,13 @@ class PlanWeekControllerTest < ActionDispatch::IntegrationTest
 
   test "past or far-off weeks fall back to the week that needs planning" do
     get plan_week_url(week: @this_week - 7)
-    assert_redirected_to plan_week_step_url(section: "calendar", week: @this_week)
+    assert_redirected_to plan_week_step_url(section: "mission", week: @this_week)
 
     get plan_week_url(week: @this_week + (7 * (WeeklyPlan::WEEKS_AHEAD + 1)))
-    assert_redirected_to plan_week_step_url(section: "calendar", week: @this_week)
+    assert_redirected_to plan_week_step_url(section: "mission", week: @this_week)
 
     get plan_week_url(week: "not-a-date")
-    assert_redirected_to plan_week_step_url(section: "calendar", week: @this_week)
+    assert_redirected_to plan_week_step_url(section: "mission", week: @this_week)
   end
 
   test "each step is reachable directly, not just from the start of the wizard" do
@@ -122,7 +123,7 @@ class PlanWeekControllerTest < ActionDispatch::IntegrationTest
 
     patch plan_week_step_url(section: "todos"), params: { status: "done" }
 
-    assert_redirected_to plan_week_step_url(section: "calendar", week: @this_week)
+    assert_redirected_to plan_week_step_url(section: "mission", week: @this_week)
     assert_nil plan.reload.planning_completed_at
   end
 
@@ -280,7 +281,7 @@ class PlanWeekControllerTest < ActionDispatch::IntegrationTest
 
   # ── The calendar step ──
 
-  test "the calendar step is first and shows the week's events as a week grid" do
+  test "the calendar step comes right after the mission statement and shows the week's events as a week grid" do
     source = households(:one).calendar_sources.create!(name: "Family", provider: "google", color: "seafoam",
                                                        ical_url: "https://calendar.example.com/feed.ics", user: users(:one))
     households(:one).calendar_events.create!(calendar_source: source, user: users(:one), title: "Soccer practice",
@@ -289,6 +290,8 @@ class PlanWeekControllerTest < ActionDispatch::IntegrationTest
     households(:one).calendar_events.create!(calendar_source: source, user: users(:one), title: "Next week's thing",
                                              starts_at: (@next_week + 1).in_time_zone.change(hour: 9),
                                              ends_at: (@next_week + 1).in_time_zone.change(hour: 10))
+
+    WeeklyPlan.current_for(households(:one)).section("mission").mark!("done", by: users(:one))
 
     get plan_week_url
     assert_redirected_to plan_week_step_url(section: "calendar", week: @this_week)

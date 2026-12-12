@@ -143,7 +143,7 @@ class IngredientsController < ApplicationController
   def recipe_ingredient_params
     return {} if params[:recipe_ingredient].blank?
 
-    params.expect(recipe_ingredient: [:quantity, :unit])
+    params.expect(recipe_ingredient: [ :quantity, :unit, :preparation ])
   end
 
   def enrich_later(ingredient)

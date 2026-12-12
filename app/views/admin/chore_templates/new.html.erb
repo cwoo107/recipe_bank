@@ -1,0 +1,8 @@
+<% content_for :title, "Admin · New chore template" %>
+
+<div class="mx-auto max-w-4xl">
+  <%= link_to "← All chore templates", admin_chore_templates_path, class: "text-sm text-[#5f734c] hover:underline dark:text-[#7a8f62]" %>
+  <h1 class="mt-3 font-serif text-4xl text-sage-900 dark:text-[#e8ede3]">New chore template</h1>
+
+  <%= render "form", template: @template %>
+</div>

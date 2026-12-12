@@ -16,7 +16,8 @@ require "json"
 # load the catalog first: rake ingredients:import_catalog.
 #
 # File shape: { "recipes": [ { "title", "description", "servings",
-# "tags": [..], "ingredients": [ { "name", "quantity", "unit", "optional" } ],
+# "tags": [..], "ingredients": [ { "name", "quantity", "unit", "optional",
+# "preparation" } ],
 # "steps": [..] } ] }.
 #
 # Matched to the library by title, so the file can be extended and re-run:
@@ -147,7 +148,7 @@ class Recipe::LibraryImport
       ingredient = Ingredient.find_or_initialize_for(household, line["name"], created_by: user)
       ingredient.save! if ingredient.new_record?
       recipe.recipe_ingredients.create!(ingredient:, quantity: line["quantity"], unit: line["unit"].presence,
-                                        optional: line["optional"] == true)
+                                        optional: line["optional"] == true, preparation: line["preparation"])
     end
 
     # In order — each new step lands at the end (Step#set_position).
@@ -162,8 +163,8 @@ class Recipe::LibraryImport
     changes << "description" if recipe.description.to_s != data["description"].to_s
     changes << "servings #{recipe.servings} → #{data['servings']}" if recipe.servings != data["servings"]
 
-    have = recipe.recipe_ingredients.map { |line| line_key(line.ingredient&.ingredient, line.quantity, line.unit, line.optional) }.sort
-    want = Array(data["ingredients"]).map { |line| line_key(line["name"], line["quantity"], line["unit"], line["optional"] == true) }.sort
+    have = recipe.recipe_ingredients.map { |line| line_key(line.ingredient&.ingredient, line.quantity, line.unit, line.optional, line.preparation) }.sort
+    want = Array(data["ingredients"]).map { |line| line_key(line["name"], line["quantity"], line["unit"], line["optional"] == true, line["preparation"]) }.sort
     changes << "ingredients" if have != want
 
     steps = recipe.steps.sort_by(&:position).map { |step| step.content.to_plain_text.squish }
@@ -173,7 +174,10 @@ class Recipe::LibraryImport
     changes
   end
 
-  def line_key(name, quantity, unit, optional)
-    [ name.to_s.squish.downcase, quantity.to_f.round(3), unit.to_s, optional ? 1 : 0 ]
+  # Quantities compared as they'd be saved (as kitchen fractions), so a
+  # file's 0.33 matches the 0.375 stored for it rather than reading as a change.
+  def line_key(name, quantity, unit, optional, preparation)
+    [ name.to_s.squish.downcase, RecipeIngredient.round_quantity(quantity).to_f.round(3), unit.to_s, optional ? 1 : 0,
+      preparation.to_s.squish ]
   end
 end

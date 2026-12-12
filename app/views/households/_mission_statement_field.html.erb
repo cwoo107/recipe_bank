@@ -1,0 +1,13 @@
+<%# locals: (f:) %>
+<%# The Homemaker Mission Statement's prompt and textarea, in the owner's
+    words — shared by the settings form (households/_form) and "Plan your
+    week"'s first step (plan_week/_mission_step). %>
+<p id="mission_statement_prompt" class="text-sm/6 text-gray-600 dark:text-gray-400">
+  Write your Homemaker Mission Statement. Remember "why" you are doing this. It's not just about clean dishes and folded laundry, but the people in your home.
+</p>
+<div class="mt-4">
+  <%= f.label :mission_statement, "Homemaker Mission Statement", class: "sr-only" %>
+  <%= f.text_area :mission_statement, rows: 4, maxlength: Household::MISSION_STATEMENT_MAX_LENGTH,
+        placeholder: "e.g. To serve and nourish the people in my home, to equip them to be the best versions of themselves.",
+        "aria-describedby": "mission_statement_prompt", class: settings_input_classes %>
+</div>

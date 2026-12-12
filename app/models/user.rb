@@ -12,6 +12,7 @@ class User < ApplicationRecord
   has_many :created_tags, class_name: "Tag", dependent: :nullify
   has_many :recipe_import_jobs, dependent: :destroy
   has_many :receipt_scans,      dependent: :destroy
+  has_many :chore_imports,      dependent: :delete_all
   has_many :collections,        dependent: :destroy
   has_many :created_ingredients, class_name: 'Ingredient',
                                   foreign_key: :created_by_id,

@@ -1,0 +1,65 @@
+<% content_for :title, "Import chores: match columns" %>
+<% sheet = @chore_import.sheet %>
+<% select_class = "block w-full rounded-md border border-gray-300 dark:border-white/20 bg-white dark:bg-[#242b1e] px-2.5 py-1.5 text-sm text-gray-900 dark:text-white focus:border-[#5f734c] focus:ring-2 focus:ring-[#5f734c]/20 focus:outline-none" %>
+<% columns = sheet.headers.each_with_index.map { |header, index| [ header, index ] } %>
+
+<div class="max-w-4xl mx-auto p-6">
+  <%= link_to "← Start again", new_chore_import_path,
+              class: "text-sm font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]" %>
+  <h1 class="mt-2 text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3]">Match Columns</h1>
+  <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+    For each chore field, pick the column in <span class="font-medium text-gray-700 dark:text-gray-300"><%= @chore_import.source_filename %></span>
+    that it comes from. We've guessed from the headers; anything left on "Don't import" is left blank.
+    The file has <%= pluralize(sheet.rows.size, "row") %>.
+  </p>
+  <%= render "chore_imports/steps", current: 2 %>
+
+  <% if @chore_import.errors.any? %>
+    <p role="alert" class="mt-6 rounded-md bg-dusty-rose-50 p-3 text-sm text-dusty-rose-800 dark:bg-dusty-rose-900/30 dark:text-dusty-rose-300">
+      <%= @chore_import.errors.full_messages.to_sentence %>
+    </p>
+  <% end %>
+
+  <%= form_with url: chore_import_path(@chore_import), method: :patch,
+                class: "mt-6 rounded-lg bg-white p-6 shadow-sm inset-ring inset-ring-gray-900/5 dark:bg-white/5 dark:inset-ring-white/10" do %>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <% ChoreImport::FIELDS.each do |field, config| %>
+        <div>
+          <%= label_tag "mapping_#{field}", class: "block text-sm font-medium text-gray-900 dark:text-white mb-1" do %>
+            <%= config[:label] %><% if field == "name" %> <span class="text-dusty-rose-600 dark:text-dusty-rose-400">(required)</span><% end %>
+          <% end %>
+          <%= select_tag "mapping[#{field}]",
+                options_for_select([ [ "Don't import", "" ] ] + columns, @chore_import.column_for(field)),
+                id: "mapping_#{field}", class: select_class %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="mt-6 flex items-center gap-3">
+      <%= submit_tag "Preview import", name: nil,
+            class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer" %>
+    </div>
+  <% end %>
+
+  <h2 class="mt-8 text-sm font-semibold text-gray-900 dark:text-white">The first rows of the file</h2>
+  <div class="mt-2 overflow-x-auto rounded-lg inset-ring inset-ring-gray-900/5 dark:inset-ring-white/10">
+    <table id="chore_import_sample" class="min-w-full divide-y divide-gray-200 dark:divide-white/10 text-sm">
+      <thead class="bg-gray-50 dark:bg-white/5">
+        <tr>
+          <% sheet.headers.each do |header| %>
+            <th scope="col" class="px-3 py-2 text-left font-semibold text-gray-900 dark:text-white whitespace-nowrap"><%= header %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100 dark:divide-white/5 bg-white dark:bg-transparent">
+        <% sheet.rows.first(3).each do |row| %>
+          <tr>
+            <% row.each do |cell| %>
+              <td class="px-3 py-2 text-gray-700 dark:text-gray-300 max-w-xs truncate"><%= cell %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
