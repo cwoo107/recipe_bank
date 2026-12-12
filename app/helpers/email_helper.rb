@@ -25,6 +25,12 @@ module EmailHelper
     content_tag(:p, text || capture(&block), style: "margin:0 0 16px;font-family:#{SANS};font-size:15px;line-height:1.6;color:#{INK};")
   end
 
+  # Text someone typed (a support message), kept as they wrote it: escaped,
+  # with their paragraphs and line breaks.
+  def email_user_text(text)
+    simple_format(h(text), { style: "margin:0 0 16px;font-family:#{SANS};font-size:15px;line-height:1.6;color:#{INK};" }, sanitize: false)
+  end
+
   # Small print under the main content.
   def email_note(text = nil, &block)
     content_tag(:p, text || capture(&block), style: "margin:0 0 12px;font-family:#{SANS};font-size:13px;line-height:1.5;color:#{MUTED};")

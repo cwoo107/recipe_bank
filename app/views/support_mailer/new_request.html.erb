@@ -1,0 +1,30 @@
+<% support = @support_request %>
+<% content_for :preheader, support.topic_label %>
+<%= email_heading support.subject %>
+
+<%= email_note do %>
+  <strong><%= support.topic_label %></strong> from <%= support.email %> —
+  <%= support.user ? "signed in" : "not signed in" %><% if support.household %>, <%= support.household.display_name %><% end %>.
+  Reply to this email to answer them.
+<% end %>
+
+<%= email_user_text support.message %>
+
+<% if support.what_they_were_doing.present? %>
+  <%= email_note "What they were doing" %>
+  <%= email_user_text support.what_they_were_doing %>
+<% end %>
+
+<% if support.what_they_expected.present? %>
+  <%= email_note "What they expected to happen" %>
+  <%= email_user_text support.what_they_expected %>
+<% end %>
+
+<%= email_note do %>
+  Page: <%= support.page_path || "—" %><br>
+  From: <%= support.source_label %><br>
+  Browser: <%= support.user_agent || "—" %><br>
+  Sent: <%= l support.created_at, format: :long %>
+<% end %>
+
+<%= email_button "Open in the admin inbox", @admin_url %>

@@ -90,6 +90,36 @@ class AccountDeletionTest < ActionDispatch::IntegrationTest
     assert_equal [ User.deleted_users.id ], AdminAction.pluck(:admin_id).uniq
   end
 
+  test "support requests are kept, detached from the deleted account and household" do
+    @alice.update!(app_admin: true)
+    alices = SupportRequest.create!(user: @alice, household: @household, email: "alice@example.com",
+                                    topic: "help", subject: "A question", message: "How do I add a member?")
+    bobs = SupportRequest.create!(user: @bob, household: @household, email: "bob@example.com", topic: "bug",
+                                  subject: "A bug", message: "Something broke today.", resolved_at: Time.current, resolved_by: @alice)
+    sign_in @alice
+
+    assert_difference -> { User.count } => -1, -> { SupportRequest.count } => 0 do
+      delete_account
+    end
+    alices.reload
+    assert_equal [ nil, nil, "alice@example.com" ], [ alices.user, alices.household, alices.email ]
+    bobs.reload
+    assert_equal [ @bob, nil, nil ], [ bobs.user, bobs.household, bobs.resolved_by ]
+    assert bobs.resolved?
+  end
+
+  test "the AI ledger is kept for cost accounting, detached from the deleted account and household" do
+    alices = AiUsage.create!(household: @household, user: @alice, feature: "recipe_import", model: "claude-haiku-5-5", cost_micros: 1_500)
+    bobs   = AiUsage.create!(household: @household, user: @bob, feature: "receipt_scan", model: "claude-haiku-5-5", cost_micros: 900)
+    sign_in @alice
+
+    assert_difference -> { User.count } => -1, -> { AiUsage.count } => 0 do
+      delete_account
+    end
+    assert_equal [ nil, nil, 1_500 ], [ alices.reload.household_id, alices.user_id, alices.cost_micros ]
+    assert_equal [ nil, @bob.id ], [ bobs.reload.household_id, bobs.user_id ]
+  end
+
   test "the placeholder is made once, comped, and can't sign in" do
     placeholder = User.deleted_users
     assert_equal placeholder, User.deleted_users

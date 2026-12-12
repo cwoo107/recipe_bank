@@ -8,6 +8,7 @@ class HouseholdsController < ApplicationController
   before_action :set_household,            only: %i[show edit update adjust_servings destroy]
   before_action :require_household_admin!, only: %i[edit update adjust_servings]
   before_action :require_owner!,           only: :destroy
+  before_action :set_ai_allowance,         only: %i[show update]
 
   def show
     @members = @household.people
@@ -60,6 +61,16 @@ class HouseholdsController < ApplicationController
   end
 
   private
+
+  # For the household page's "AI allowance" line: admins only, and only when
+  # there's an allowance.
+  def set_ai_allowance
+    return unless @household.admin?(current_user)
+
+    budget = AiBudget.for(household: @household)
+    @ai_allowance_used = budget.percent_used
+    @ai_allowance_resets_on = budget.resets_at.utc.to_date
+  end
 
   def set_household
     @household = current_household

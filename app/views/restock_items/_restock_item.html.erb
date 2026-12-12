@@ -35,18 +35,30 @@
   <div class="relative z-10 pointer-events-none">
     <p class="font-semibold text-gray-900 dark:text-white leading-snug"><%= item.name %></p>
 
-    <div>
-      <% if item.stocked_badge? %>
+    <div class="flex flex-wrap items-center gap-1">
+      <%# RestockItem#status_badge: a stale item's flag (below) stands in
+          for Needs Check. %>
+      <% case item.status_badge %>
+      <% when :stocked %>
         <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-sage-100 text-sage-800 dark:bg-sage-900/30 dark:text-sage-300">
           Stocked
         </span>
-      <% elsif item.restock_badge? %>
+      <% when :restock %>
         <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-dusty-rose-100 text-dusty-rose-800 dark:bg-dusty-rose-900/30 dark:text-dusty-rose-300">
           Restock
         </span>
-      <% else %>
+      <% when :needs_check %>
         <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-honey-100 text-honey-800 dark:bg-honey-900/30 dark:text-honey-300">
           Needs Check
+        </span>
+      <% end %>
+
+      <%# Last bought RestockItem::STALE_AFTER or more ago — a nudge to look.
+          Buying it again or marking it Restock clears it; a check-in doesn't. %>
+      <% if item.stale? %>
+        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-terracotta-100 text-terracotta-800 dark:bg-terracotta-900/30 dark:text-terracotta-300"
+              title="<%= restock_stale_flag_title(item) %>">
+          <%= restock_stale_flag(item) %>
         </span>
       <% end %>
     </div>
@@ -60,7 +72,7 @@
 
     <% if item.last_restocked %>
       <p class="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
-        Last restocked <%= item.last_restocked.strftime(item.last_restocked.year == Date.current.year ? "%b %-d" : "%b %-d, %Y") %>
+        Last restocked <%= restock_card_date(item.last_restocked) %>
       </p>
     <% end %>
 

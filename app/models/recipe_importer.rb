@@ -53,7 +53,7 @@ class RecipeImporter
       file_io.define_singleton_method(:content_type) { content_type }
       file_io.define_singleton_method(:rewind) { seek(0) }
 
-      scraped_data = RecipeFileExtractor.new(file_io).extract
+      scraped_data = RecipeFileExtractor.new(file_io, budget: ai_budget).extract
 
       Rails.logger.info "=== FILE EXTRACTED DATA ==="
       Rails.logger.info "Title: #{scraped_data[:title]}"
@@ -139,6 +139,12 @@ class RecipeImporter
     parsed[:name].to_s.match?(/[[:alpha:]]/)
   end
 
+  # What the user is told when the AI allowance is used up, here or before
+  # an import starts (RecipeImportsController).
+  def self.limit_message(limit)
+    "#{limit.user_message} Recipes can still be added by hand."
+  end
+
   def self.deserialize_results(raw)
     rows = Array(raw).select { |row| row.is_a?(Hash) }
     by_id = Ingredient.where(id: rows.filter_map { |row| row['match_id'] }).index_by(&:id)
@@ -160,9 +166,15 @@ class RecipeImporter
 
   # Marks the import failed on the step it was on (for the progress list).
   # Claude being unavailable is shown as the import being unavailable; the
-  # API's own error is kept for admins (error_detail).
+  # API's own error is kept for admins (error_detail). A used-up AI
+  # allowance says so, and when it resets.
   def record_failure(error)
-    message = error.is_a?(ClaudeUnavailableError) ? ClaudeUnavailableError.user_message("Recipe import") : error.message
+    message =
+      case error
+      when ClaudeUnavailableError then ClaudeUnavailableError.user_message("Recipe import")
+      when AiBudget::LimitReached then self.class.limit_message(error)
+      else error.message
+      end
     @job.update!(
       failed_step: @job.status,
       status: :failed,
@@ -248,7 +260,7 @@ class RecipeImporter
   # the user confirms the strongest proposal we can make. Runs before the
   # confirmation gate — afterwards the user's decisions are final.
   def resolve_matches_with_ai(matched_results)
-    ai = IngredientAssistant.new
+    ai = IngredientAssistant.new(budget: ai_budget, feature: :recipe_import)
     own_matcher   = IngredientMatcher.new(household_ingredients)
     other_matcher = IngredientMatcher.new(other_ingredients)
 
@@ -304,7 +316,7 @@ class RecipeImporter
   # Post-confirmation work: every ingredient needs a family, and the ones the
   # user left unconfirmed are about to be created, so they need nutrition too.
   def classify_and_estimate_nutrition(matched_results)
-    ai = IngredientAssistant.new
+    ai = IngredientAssistant.new(budget: ai_budget, feature: :recipe_import)
 
     # Get all ingredients that need families (both matched and unmatched)
     all_ingredients = matched_results.map { |r| r[:parsed] }
@@ -419,6 +431,11 @@ class RecipeImporter
 
   def household
     @household ||= @job.user.household
+  end
+
+  # Every AI call an import makes comes out of its household's allowance.
+  def ai_budget
+    @ai_budget ||= AiBudget.for(household:, user: @job.user)
   end
 
   def household_ingredients

@@ -21,9 +21,11 @@ class RecipeFileExtractor
 
   include ClaudeFileContent
 
-  def initialize(file)
+  # budget: whose AI allowance the call comes out of (AiBudget).
+  def initialize(file, budget:)
     @file = file
     @content_type = file.content_type
+    @budget = budget
   end
 
   def extract
@@ -38,20 +40,22 @@ class RecipeFileExtractor
   # The JSON text of Claude's answer. Raises (the import shows it as failed)
   # when there isn't one — an API error, a refusal, or a reply cut short.
   def call_claude
-    response = Anthropic::Client.new(timeout: 120).messages.create(
-      model:         MODEL,
-      max_tokens:    16_000,
-      output_config: { effort: :medium, format_: { type: :json_schema, schema: RECIPE_SCHEMA } },
-      messages:      [
-        {
-          role:    'user',
-          content: [
-            file_content_block,
-            { type: 'text', text: extraction_prompt }
-          ]
-        }
-      ]
-    )
+    response = @budget.spend(feature: :recipe_import, model: MODEL) do
+      Anthropic::Client.new(timeout: 120).messages.create(
+        model:         MODEL,
+        max_tokens:    16_000,
+        output_config: { effort: :medium, format_: { type: :json_schema, schema: RECIPE_SCHEMA } },
+        messages:      [
+          {
+            role:    "user",
+            content: [
+              file_content_block,
+              { type: "text", text: extraction_prompt }
+            ]
+          }
+        ]
+      )
+    end
 
     unless response.stop_reason == :end_turn
       raise "Claude couldn't read the recipe (stop_reason #{response.stop_reason}#{" — #{response.stop_details&.category}" if response.stop_reason == :refusal})"

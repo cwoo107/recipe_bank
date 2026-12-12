@@ -8,6 +8,10 @@ class RecipeImportsController < ApplicationController
              by: -> { current_household.id },
              with: -> { redirect_to new_recipe_import_path, alert: "That's a lot of imports at once — please try again in a little while." }
 
+  # Nothing is stored or queued once the household's monthly AI allowance
+  # (or the app's) is used up (AiBudget).
+  before_action :require_ai_allowance!, only: %i[create create_from_file]
+
   # Imports run on Sidekiq (ProcessRecipeImportJob), and the progress page
   # streams their updates as Turbo broadcasts over Redis.
 
@@ -17,6 +21,7 @@ class RecipeImportsController < ApplicationController
 
   def new
     @import_job = RecipeImportJob.new
+    @ai_limit = ai_budget.limit_reached
   end
 
   def create
@@ -120,5 +125,20 @@ class RecipeImportsController < ApplicationController
       format.turbo_stream { render turbo_stream: turbo_stream.replace(@import_job) }
       format.html { redirect_to recipe_import_path(@import_job) }
     end
+  end
+
+  private
+
+  def ai_budget
+    @ai_budget ||= AiBudget.for(household: current_household, user: current_user)
+  end
+
+  # A file import always reads the file with Claude; a URL import only uses
+  # it when IngredientAssistant does (INGREDIENT_AI=claude).
+  def require_ai_allowance!
+    return if action_name == "create" && !IngredientAssistant.new.claude?
+    return unless (limit = ai_budget.limit_reached)
+
+    redirect_to new_recipe_import_path, alert: RecipeImporter.limit_message(limit), status: :see_other
   end
 end

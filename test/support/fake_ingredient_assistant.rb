@@ -2,6 +2,8 @@
 # deterministic. Answers have the same shape the real client returns;
 # resolve_ingredients declines to add any matches of its own.
 class FakeIngredientAssistant
+  def available? = true
+
   def resolve_ingredients(_entries) = []
 
   def classify_ingredient_families(ingredients)

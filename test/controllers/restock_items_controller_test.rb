@@ -128,4 +128,170 @@ class RestockItemsControllerTest < ActionDispatch::IntegrationTest
       end
     end
   end
+
+  # ── Stale flag: not restocked (bought) for RestockItem::STALE_AFTER ──
+
+  def make_stale(item, last_restocked: 4.months.ago.to_date)
+    item.update!(stocked: true, restock: false, last_restocked:, created_at: 1.year.ago)
+    item
+  end
+
+  test "the checklist flags stale items only, with a summary linking to them" do
+    make_stale(@item)
+    never = make_stale(households(:one).restock_items.create!(user: users(:one), name: "Rice", restock_category: restock_categories(:kitchen_one)),
+                       last_restocked: nil)
+    checked = make_stale(households(:one).restock_items.create!(user: users(:one), name: "Flour", restock_category: restock_categories(:kitchen_one)),
+                         last_restocked: nil)
+    checked.update!(last_date_checked_stocked: 1.year.ago)
+    rechecked = make_stale(households(:one).restock_items.create!(user: users(:one), name: "Sugar", restock_category: restock_categories(:kitchen_one)))
+    rechecked.update!(last_date_checked_stocked: 2.days.ago)
+    fresh = households(:one).restock_items.create!(user: users(:one), name: "Salt", restock_category: restock_categories(:kitchen_one),
+                                                   stocked: true, last_restocked: Date.current, created_at: 1.year.ago)
+
+    get restock_items_url
+
+    bought = 4.months.ago.to_date
+    days = (Date.current - bought).to_i
+    assert_select "#restock_item_#{@item.id} span[title=?]", "Last restocked #{bought.strftime(bought.year == Date.current.year ? '%b %-d' : '%b %-d, %Y')}",
+                  text: "Last restocked #{days} days ago"
+    assert_select "#restock_item_#{rechecked.id} span", text: "Last restocked #{days} days ago"
+    assert_select "#restock_item_#{never.id}", text: /days ago/, count: 0
+    assert_select "#restock_item_#{checked.id}", text: /days ago/, count: 0
+    assert_select "span", text: /Last checked|Not checked in/, count: 0
+    assert_select "#restock_item_#{@item.id}", text: /Check:|not restocked yet/, count: 0
+    assert_select "#restock_item_#{fresh.id}", text: /days ago/, count: 0
+    assert_select "#restock_stale_summary a[href=?]", restock_items_path(stale: 1),
+                  text: /2 items haven't been restocked in 90\+ days/
+  end
+
+  test "a stale item's flag stands in for Needs Check; Stocked keeps its badge beside it" do
+    make_stale(@item)
+    @item.update!(stocked: false)
+    plain = households(:one).restock_items.create!(user: users(:one), name: "Rice", restock_category: restock_categories(:kitchen_one))
+    stocked = make_stale(households(:one).restock_items.create!(user: users(:one), name: "Flour", restock_category: restock_categories(:kitchen_one)))
+    stocked.update!(last_date_checked_stocked: Time.current)
+
+    get restock_items_url
+
+    assert_select "#restock_item_#{@item.id}", text: /Last restocked \d+ days ago/
+    assert_select "#restock_item_#{@item.id}", text: /Needs Check/, count: 0
+    assert_select "#restock_item_#{plain.id}", text: /Needs Check/
+    assert_select "#restock_item_#{stocked.id} span", text: "Stocked"
+    assert_select "#restock_item_#{stocked.id}", text: /Last restocked \d+ days ago/
+    assert_select "#restock_item_#{stocked.id}", text: /Needs Check/, count: 0
+  end
+
+  test "once the flag clears, the card's normal badge comes back" do
+    make_stale(@item)
+    @item.update!(stocked: false)
+    @item.update!(last_restocked: Date.current - 10)
+
+    get restock_items_url
+
+    assert_select "#restock_item_#{@item.id}", text: /Needs Check/
+    assert_select "#restock_item_#{@item.id}", text: /days ago/, count: 0
+  end
+
+  test "no summary when nothing is stale" do
+    get restock_items_url
+
+    assert_select "#restock_stale_summary", text: /restocked in/, count: 0
+    assert_select "#restock_item_#{@item.id}", text: /days ago/, count: 0
+  end
+
+  test "the summary is singular for one item" do
+    make_stale(@item)
+
+    get restock_items_url
+
+    assert_select "#restock_stale_summary a", text: /1 item hasn't been restocked in 90\+ days/
+  end
+
+  test "?stale=1 shows just the stale items, without drag-and-drop" do
+    make_stale(@item)
+    fresh = households(:one).restock_items.create!(user: users(:one), name: "Salt", restock_category: restock_categories(:kitchen_one))
+    never = make_stale(households(:one).restock_items.create!(user: users(:one), name: "Rice", restock_category: restock_categories(:kitchen_one)),
+                       last_restocked: nil)
+
+    get restock_items_url(stale: 1)
+
+    assert_select "#restock_item_#{@item.id}"
+    assert_select "#restock_item_#{fresh.id}", count: 0
+    assert_select "#restock_item_#{never.id}", count: 0
+    assert_select "#restock_category_#{restock_categories(:kitchen_one).id}", count: 0
+    assert_select "#restock_stale_summary", text: /Showing 1 item not restocked in 90\+ days\./
+    assert_select "#restock_stale_summary a[href=?]", restock_items_path, text: "Show all items"
+    assert_select "[data-controller=kanban]", count: 0
+    assert_select "[data-controller=reorder]", count: 0
+  end
+
+  test "?stale=1 with nothing stale still offers the way back" do
+    get restock_items_url(stale: 1)
+
+    assert_select "#restock_stale_summary", text: /Showing 0 items/
+    assert_select "#restock_stale_summary a[href=?]", restock_items_path
+  end
+
+  test "checking a stale item in keeps its flag in the re-rendered card" do
+    make_stale(@item)
+    days = (Date.current - 4.months.ago.to_date).to_i
+
+    patch mark_stocked_restock_item_url(@item), as: :turbo_stream
+
+    assert_select "turbo-stream[action=replace][target=restock_item_#{@item.id}]"
+    assert_match "Last restocked #{days} days ago", response.body
+    assert @item.reload.stale?
+    assert_match(%r{<span[^>]*>\s*Stocked\s*</span>}, response.body)
+    assert_no_match(/Needs Check/, response.body)
+  end
+
+  test "ticking a stale item off the shopping list clears its flag" do
+    make_stale(@item)
+    @item.update!(restock: true, stocked: false)
+
+    patch mark_stocked_restock_item_url(@item, context: "shopping", date: Date.current.iso8601), as: :turbo_stream
+
+    assert_response :success
+    assert_equal Date.current, @item.reload.last_restocked
+    assert_not @item.stale?
+    assert_no_match(/Last restocked \d+ days? ago/, response.body)
+  end
+
+  test "marking a stale item Restock clears its flag in the re-rendered card" do
+    make_stale(@item)
+
+    patch mark_restock_restock_item_url(@item), as: :turbo_stream
+
+    assert_select "turbo-stream[action=replace][target=restock_item_#{@item.id}]"
+    assert_no_match(/Last restocked \d+ days? ago/, response.body)
+    assert_match(%r{<span[^>]*>\s*Restock\s*</span>}, response.body)
+    assert_not @item.reload.stale?
+  end
+
+  test "deciding staleness doesn't query per item" do
+    count_queries = lambda do
+      queries = 0
+      callback = ->(*, payload) { queries += 1 if payload[:sql].include?(%("restock_items")) }
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { get restock_items_url }
+      queries
+    end
+
+    make_stale(@item)
+    with_one = count_queries.call
+    5.times { |i| make_stale(households(:one).restock_items.create!(user: users(:one), name: "Item #{i}", restock_category: @category)) }
+
+    assert_equal with_one, count_queries.call
+    assert_select "#restock_stale_summary", text: /6 items/
+  end
+
+  test "limited members see the flags but still can't act on them" do
+    make_stale(@item)
+    sign_in users(:two) # bob, a limited member of household :one
+
+    get restock_items_url
+
+    assert_select "#restock_item_#{@item.id}", text: /Last restocked \d+ days ago/
+    assert_select "#restock_item_#{@item.id} form", count: 0
+    assert_select "#restock_stale_summary a[href=?]", restock_items_path(stale: 1)
+  end
 end

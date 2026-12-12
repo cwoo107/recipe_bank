@@ -1,4 +1,6 @@
-<%# locals: (category:) %>
+<%# locals: (category:, items: category.restock_items.ordered, sortable: household_admin?) %>
+<%# items / sortable: the checklist's stale filter passes just those items,
+    with drag-and-drop off (restock_items/index). %>
 
 <div id="restock_category_<%= category.id %>" data-reorder-id="<%= category.id %>"
      class="flex flex-col rounded-lg border border-gray-200 dark:border-white/10 bg-[var(--ivory)] dark:bg-[#1a1f16] overflow-hidden">
@@ -72,13 +74,13 @@
   <%# Sortable card list — drag-and-drop is admin-only %>
   <div id="restock_items_<%= category.id %>"
        class="flex flex-col gap-2 p-3 min-h-40 flex-1"
-       <%= 'data-controller=kanban' if household_admin? %>
+       <%= 'data-controller=kanban' if sortable %>
        data-kanban-url-value="<%= reorder_restock_items_path %>"
        data-kanban-move-url-value="<%= move_restock_item_path(":id") %>"
        data-kanban-param-value="restock_category_id"
        data-column="<%= category.id %>"
        data-empty-text="Nothing to restock here">
-    <% category.restock_items.ordered.each do |item| %>
+    <% items.each do |item| %>
       <%= render "restock_items/restock_item", item: item %>
     <% end %>
 

@@ -92,4 +92,83 @@ class RestockItemTest < ActiveSupport::TestCase
     item.mark_restock!
     assert_equal Date.current, item.reload.last_restocked, "marking it Restock again keeps the date"
   end
+
+  # ── Stale: last bought (last_restocked) STALE_AFTER or more ago ──
+
+  def stale_item(**attributes)
+    households(:one).restock_items.create!(user: users(:one), name: "Coffee", restock_category: restock_categories(:kitchen_one),
+                                           stocked: true, **attributes)
+  end
+
+  # The predicate and the scope must agree on every item.
+  def assert_stale(item, expected = true)
+    item.reload
+    assert_equal expected, item.stale?, "stale? for #{item.attributes.slice('stocked', 'restock', 'last_restocked', 'last_date_checked_stocked', 'created_at')}"
+    assert_equal expected, RestockItem.stale.exists?(item.id), "stale scope for the same item"
+  end
+
+  def assert_not_stale(item) = assert_stale(item, false)
+
+  test "an item bought 90 or more days ago is stale; 89 days ago is not" do
+    assert_stale     stale_item(last_restocked: Date.current - 90, created_at: 1.year.ago)
+    assert_stale     stale_item(last_restocked: Date.current - 200, created_at: 1.year.ago)
+    assert_not_stale stale_item(last_restocked: Date.current - 89, created_at: 1.year.ago)
+  end
+
+  test "an item never bought is never stale, however old it or its last check-in" do
+    assert_not_stale stale_item(stocked: false)
+    assert_not_stale stale_item(stocked: false, created_at: 2.years.ago)
+    assert_not_stale stale_item(last_date_checked_stocked: 1.year.ago, created_at: 2.years.ago)
+    assert_not_stale stale_item(last_date_checked_stocked: 3.days.ago, created_at: 2.years.ago)
+  end
+
+  test "a recent check-in doesn't clear it" do
+    assert_stale stale_item(last_restocked: Date.current - 200, last_date_checked_stocked: 3.days.ago, created_at: 1.year.ago)
+    assert_stale stale_item(last_restocked: Date.current - 90, last_date_checked_stocked: Time.current, created_at: 1.year.ago)
+  end
+
+  test "an item already marked Restock is never stale" do
+    assert_not_stale stale_item(stocked: false, restock: true, last_restocked: Date.current - 365, created_at: 2.years.ago)
+  end
+
+  test "ticking it off the shopping list or marking it Restock clears it; checking it in doesn't" do
+    checked = stale_item(last_restocked: Date.current - 365, created_at: 2.years.ago)
+    checked.mark_stocked!
+    assert_stale checked
+
+    bought = stale_item(last_restocked: Date.current - 365, created_at: 2.years.ago)
+    bought.mark_stocked!(restocked: true)
+    assert_not_stale bought
+
+    restocked = stale_item(last_restocked: Date.current - 365, created_at: 2.years.ago)
+    restocked.mark_restock!
+    assert_not_stale restocked
+  end
+
+  test "days are the household's, not UTC's" do
+    Time.use_zone("Pacific/Honolulu") do
+      # 8pm on Dec 1 in Honolulu is already Dec 2 in UTC.
+      travel_to Time.zone.local(2026, 12, 1, 20) do
+        assert_stale     stale_item(last_restocked: Date.new(2026, 9, 2), created_at: 1.year.ago)
+        assert_not_stale stale_item(last_restocked: Date.new(2026, 9, 3), created_at: 1.year.ago)
+        assert_equal 90, stale_item(last_restocked: Date.new(2026, 9, 2)).days_since_restocked
+      end
+    end
+  end
+
+  test "status_badge: a stale item's flag takes the place of Needs Check, not of Stocked" do
+    assert_equal :stale,       stale_item(stocked: false, last_restocked: Date.current - 120).status_badge
+    assert_equal :stale,       stale_item(last_restocked: Date.current - 120, last_date_checked_stocked: 2.weeks.ago).status_badge
+    assert_equal :stocked,     stale_item(last_restocked: Date.current - 120, last_date_checked_stocked: Time.current).status_badge
+    assert_equal :needs_check, stale_item(stocked: false, last_restocked: Date.current - 89).status_badge
+    assert_equal :needs_check, stale_item(stocked: false).status_badge
+    assert_equal :stocked,     stale_item(last_date_checked_stocked: Time.current).status_badge
+    assert_equal :restock,     stale_item(stocked: false, restock: true, last_date_checked_restocked: Time.current).status_badge
+  end
+
+  test "days_since_restocked counts whole days since the purchase date, nil without one" do
+    assert_equal 120, stale_item(last_restocked: Date.current - 120).days_since_restocked
+    assert_equal 0, stale_item(last_restocked: Date.current).days_since_restocked
+    assert_nil stale_item(last_date_checked_stocked: 95.days.ago).days_since_restocked
+  end
 end

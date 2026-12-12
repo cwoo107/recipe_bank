@@ -9,6 +9,10 @@ class ReceiptScansController < ApplicationController
              by: -> { current_household.id },
              with: -> { redirect_to new_receipt_scan_path, alert: "That's a lot of receipts at once — please try again in a little while." }
 
+  # Nothing is stored or queued once the household's monthly AI allowance
+  # (or the app's) is used up (AiBudget).
+  before_action :require_ai_allowance!, only: :create
+
   # Receipts are read on Sidekiq (ProcessReceiptScanJob), and the scan page
   # streams its progress as Turbo broadcasts over Redis.
 
@@ -19,6 +23,7 @@ class ReceiptScansController < ApplicationController
   # Starts on the week the grocery list was showing (?date=).
   def new
     @date = week_from(params[:date])
+    @ai_limit = ai_budget.limit_reached
   end
 
   def create
@@ -84,6 +89,16 @@ class ReceiptScansController < ApplicationController
   end
 
   private
+
+  def ai_budget
+    AiBudget.for(household: current_household, user: current_user)
+  end
+
+  def require_ai_allowance!
+    return unless (limit = ai_budget.limit_reached)
+
+    redirect_to new_receipt_scan_path(date: week_from(params[:week_of])), alert: ReceiptScanner.limit_message(limit), status: :see_other
+  end
 
   def set_receipt_scan
     @receipt_scan = current_household.receipt_scans.find(params[:id])

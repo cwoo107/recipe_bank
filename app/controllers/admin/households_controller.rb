@@ -27,6 +27,9 @@ class Admin::HouseholdsController < Admin::BaseController
     @recipe_count = Recipe.for_household(@household).count
     @usage = Household::Usage.new(@household).rows
     @calendar_sources = @household.calendar_sources.includes(:user).order(:position)
+    @ai_budget = AiBudget.for(household: @household)
+    @ai_allowance = Household::AiAllowance.new(@household)
+    @ai_months = AiUsageReport.household_months(@household)
     @actions   = AdminAction.where(household: @household).includes(:admin, :user).order(created_at: :desc)
   end
 end

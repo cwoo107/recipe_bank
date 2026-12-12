@@ -18,7 +18,7 @@ class ProcessRecipeImportJobTest < ActiveJob::TestCase
   test "the file stage reads the upload off the import, then clears it" do
     job = @user.recipe_import_jobs.create!(status: :pending, source_file: "%PDF fake", source_content_type: "application/pdf")
     seen = nil
-    extractor = ->(io) { seen = [ io.read, io.content_type ]; FakeExtractor.new(SCRAPED) }
+    extractor = ->(io, **) { seen = [ io.read, io.content_type ]; FakeExtractor.new(SCRAPED) }
 
     RecipeFileExtractor.stub(:new, extractor) do
       IngredientAssistant.stub(:new, FakeIngredientAssistant.new) do

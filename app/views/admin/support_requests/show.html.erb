@@ -1,0 +1,89 @@
+<% support_request = @support_request %>
+<% content_for :title, "Admin · #{support_request.subject}" %>
+<% term = "text-sm/6 text-gray-600 dark:text-gray-400" %>
+<% value = "mt-1 text-sm/6 font-medium text-gray-900 break-words dark:text-white" %>
+<% card = "mt-8 overflow-hidden rounded-xl border border-sage-100 bg-white shadow-sm dark:border-white/10 dark:bg-[#1a1f16]" %>
+<% card_heading = "text-xs font-semibold uppercase tracking-widest text-sage-400 dark:text-gray-400" %>
+<% primary = "rounded-md bg-[#5f734c] px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] cursor-pointer dark:bg-[#7a8f62] dark:hover:bg-[#5f734c]" %>
+<% secondary = "rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 cursor-pointer dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20" %>
+<% link_class = "text-[#5f734c] hover:underline dark:text-[#7a8f62]" %>
+<% user_text = "whitespace-pre-line break-words text-sm/6 text-gray-900 dark:text-gray-100" %>
+
+<div class="mx-auto max-w-6xl">
+  <%= link_to "← All support requests", admin_support_requests_path, class: "text-sm #{link_class}" %>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <h1 class="font-serif text-4xl text-sage-900 break-words dark:text-[#e8ede3]"><%= support_request.subject %></h1>
+    <%= support_request_status_badge(support_request) %>
+  </div>
+  <p class="mt-1 text-sm text-olive-500 dark:text-gray-400">
+    <%= support_request.topic_label %> · from <%= support_request.email %> · <%= l support_request.created_at, format: :long %>
+  </p>
+
+  <div id="admin_support_actions" class="mt-6 flex flex-wrap items-center gap-3">
+    <%= mail_to support_request.email, "Reply by email", subject: "Re: #{support_request.mail_subject}", class: primary %>
+    <% if support_request.resolved? %>
+      <%= button_to "Reopen", admin_support_request_resolution_path(support_request), method: :delete, class: secondary %>
+      <span class="text-sm text-olive-500 dark:text-gray-400">
+        Resolved <%= l support_request.resolved_at, format: :long %>
+        by <%= support_request.resolved_by&.email || "a deleted admin" %>
+      </span>
+    <% else %>
+      <%= button_to "Mark resolved", admin_support_request_resolution_path(support_request), class: secondary %>
+    <% end %>
+  </div>
+
+  <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
+    <div id="admin_support_message" class="overflow-hidden rounded-xl border border-sage-100 bg-white shadow-sm lg:col-span-2 dark:border-white/10 dark:bg-[#1a1f16]">
+      <div class="px-5 py-4"><h2 class="<%= card_heading %>">Message</h2></div>
+      <div class="space-y-6 border-t border-sage-100 px-5 py-6 sm:px-8 dark:border-white/10">
+        <p class="<%= user_text %>"><%= support_request.message %></p>
+        <% if support_request.what_they_were_doing.present? %>
+          <div>
+            <h3 class="<%= term %>">What they were doing</h3>
+            <p class="mt-1 <%= user_text %>"><%= support_request.what_they_were_doing %></p>
+          </div>
+        <% end %>
+        <% if support_request.what_they_expected.present? %>
+          <div>
+            <h3 class="<%= term %>">What they expected to happen</h3>
+            <p class="mt-1 <%= user_text %>"><%= support_request.what_they_expected %></p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div id="admin_support_details" class="overflow-hidden rounded-xl border border-sage-100 bg-white shadow-sm dark:border-white/10 dark:bg-[#1a1f16]">
+      <div class="px-5 py-4"><h2 class="<%= card_heading %>">Details</h2></div>
+      <dl class="space-y-4 border-t border-sage-100 px-5 py-6 sm:px-8 dark:border-white/10">
+        <div>
+          <dt class="<%= term %>">Account</dt>
+          <dd class="<%= value %>">
+            <%= support_request.user ? link_to(support_request.user.email, admin_user_path(support_request.user), class: link_class) : "Not signed in (or account since deleted)" %>
+          </dd>
+        </div>
+        <div>
+          <dt class="<%= term %>">Household</dt>
+          <dd class="<%= value %>">
+            <%= support_request.household ? link_to(support_request.household.family_name, admin_household_path(support_request.household), class: link_class) : "—" %>
+          </dd>
+        </div>
+        <div>
+          <dt class="<%= term %>">Reply to</dt>
+          <dd class="<%= value %>"><%= support_request.email %></dd>
+        </div>
+        <div>
+          <dt class="<%= term %>">Sent from page</dt>
+          <dd class="<%= value %>"><%= support_request.page_path || "—" %></dd>
+        </div>
+        <div>
+          <dt class="<%= term %>">Sent from</dt>
+          <dd class="<%= value %>"><%= support_request.source_label %></dd>
+        </div>
+        <div>
+          <dt class="<%= term %>">Browser</dt>
+          <dd class="<%= value %> font-normal text-gray-600 dark:text-gray-300"><%= support_request.user_agent || "—" %></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</div>

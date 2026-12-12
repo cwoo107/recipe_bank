@@ -17,7 +17,8 @@ class ReceiptScanner
     file_io = StringIO.new(file_data)
     file_io.define_singleton_method(:content_type) { content_type }
 
-    result = ReceiptExtractor.new(file_io, candidates: candidates).extract
+    result = ReceiptExtractor.new(file_io, candidates: candidates,
+                                           budget: AiBudget.for(household:, user: @scan.user)).extract
     raise "We couldn't find any items on that receipt — try a clearer photo." if result[:items].empty?
 
     @scan.update!(status: :matching_items)
@@ -33,10 +34,18 @@ class ReceiptScanner
 
     if e.is_a?(ClaudeUnavailableError)
       @scan.update!(status: :failed, error_message: ClaudeUnavailableError.user_message("Receipt upload"), error_detail: e.message)
+    elsif e.is_a?(AiBudget::LimitReached)
+      @scan.update!(status: :failed, error_message: self.class.limit_message(e))
     else
       @scan.update!(status: :failed, error_message: e.message)
     end
     raise
+  end
+
+  # What the user is told when the AI allowance is used up, here or before
+  # a scan starts (ReceiptScansController).
+  def self.limit_message(limit)
+    "#{limit.user_message} Your grocery list can still be checked off by hand."
   end
 
   private

@@ -4,8 +4,16 @@ class RestockItemsController < ApplicationController
   before_action :require_household_admin!, except: :index
   before_action :set_restock_item, only: %i[edit update destroy mark_stocked mark_restock]
 
+  # ?stale=1 narrows the checklist to the items not restocked in a long time
+  # (RestockItem::STALE_AFTER), linked from the summary line at the top.
   def index
     @categories = current_household.restock_categories.ordered
+    @stale_count = current_household.restock_items.stale.count
+
+    if params[:stale].present?
+      @stale_items = current_household.restock_items.stale.ordered.includes(:stores).group_by(&:restock_category_id)
+      @categories = @categories.where(id: @stale_items.keys)
+    end
   end
 
   def new

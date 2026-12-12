@@ -302,4 +302,17 @@ class PlanWeekControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", text: /Next week's thing/, count: 0
     assert_select "a[href=?]", week_calendars_path(date: @this_week), text: "Go to Calendar"
   end
+
+  test "the restock step flags stale items like the checklist does" do
+    stale = restock_items(:one)
+    stale.update!(stocked: true, last_restocked: 4.months.ago.to_date, created_at: 1.year.ago)
+    fresh = households(:one).restock_items.create!(user: users(:one), name: "Salt", restock_category: restock_categories(:kitchen_one))
+
+    get plan_week_step_url(section: "restock", week: @this_week)
+
+    assert_select "#restock_item_#{stale.id} span", text: "Last restocked #{(Date.current - 4.months.ago.to_date).to_i} days ago"
+    assert_select "#restock_item_#{stale.id}", text: /Needs Check/, count: 0
+    assert_select "#restock_item_#{fresh.id}", text: /days ago/, count: 0
+    assert_select "#restock_item_#{fresh.id}", text: /Needs Check/
+  end
 end

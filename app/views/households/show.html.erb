@@ -101,6 +101,17 @@
       <%= render "households/referrals", household: @household %>
     <% end %>
 
+    <%# Admins only, and only when the household has a monthly AI
+        allowance (AiBudget) — roughly how much is used, never amounts. %>
+    <% if @ai_allowance_used %>
+      <div id="ai_allowance" class="rounded-xl border border-sage-100 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#1a1f16]">
+        <h2 class="text-sm font-semibold text-gray-900 dark:text-white">AI allowance</h2>
+        <p class="mt-1 text-sm text-olive-500 dark:text-gray-400">
+          About <%= @ai_allowance_used %>% of this month's allowance is used. It resets on <%= @ai_allowance_resets_on.strftime("%B %-d") %>.
+        </p>
+      </div>
+    <% end %>
+
     <% if @household.owner?(current_user) %>
     <%= recipe_export %>
 

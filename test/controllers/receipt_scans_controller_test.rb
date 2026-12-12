@@ -207,7 +207,7 @@ class ReceiptScansControllerTest < ActionDispatch::IntegrationTest
 
     fake = Minitest::Mock.new
     fake.expect(:extract, extracted)
-    ReceiptExtractor.stub(:new, ->(_file, candidates:) {
+    ReceiptExtractor.stub(:new, ->(_file, candidates:, **) {
       assert_includes candidates.map { |c| c[:id] }, @milk.id
       assert_not_includes candidates.map { |c| c[:id] }, theirs.id
       fake

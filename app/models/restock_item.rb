@@ -14,7 +14,15 @@ class RestockItem < ApplicationRecord
 
   validates :name, presence: true
 
+  # How long after it was last bought (last_restocked) the checklist flags an
+  # item. Check-ins don't count: only buying it again clears the flag.
+  STALE_AFTER = 90.days
+
   scope :ordered, -> { order(:position) }
+
+  # The database version of #stale? — keep the two in step. Dates are the
+  # household's (Time.zone, set per request), like Date.current elsewhere here.
+  scope :stale, -> { where(restock: false, last_restocked: ..(Date.current - STALE_AFTER)) }
 
   # The restock shopping list: everything marked Restock, grouped by store —
   # items at no store last, as "Any store" — then by restock category in
@@ -114,10 +122,35 @@ class RestockItem < ApplicationRecord
     restock? && within_current_week?(last_date_checked_restocked)
   end
 
+  # The card's status badge: :stocked or :restock while that check is fresh,
+  # otherwise :needs_check — except a stale item, whose stale flag takes the
+  # place of Needs Check (:stale shows no status badge, just the flag). A
+  # stale item checked in as stocked this week keeps Stocked beside the flag.
+  def status_badge
+    if stocked_badge? then :stocked
+    elsif restock_badge? then :restock
+    elsif stale? then :stale
+    else :needs_check
+    end
+  end
+
   # True once either check-in has happened this week — used to hide the
   # quick check-in buttons on the card (they stay available in the edit form).
   def checked_this_week?
     stocked_badge? || restock_badge?
+  end
+
+  # Whole days since it was last bought, to Date.current (the same "today" as
+  # #stale?). Nil when it has never been bought.
+  def days_since_restocked
+    (Date.current - last_restocked).to_i if last_restocked
+  end
+
+  # Last bought STALE_AFTER or more ago — worth a look. Never bought means
+  # never flagged, and items already marked Restock are being dealt with.
+  # See the stale scope.
+  def stale?
+    !restock? && last_restocked.present? && last_restocked <= Date.current - STALE_AFTER
   end
 
   private

@@ -1,6 +1,14 @@
 <div class="max-w-2xl mx-auto p-6">
   <h1 class="text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] mb-6">Import Recipe</h1>
 
+  <%# The household's (or the app's) monthly AI allowance is used up —
+      submitting would be refused (AiBudget). %>
+  <% if @ai_limit %>
+    <p id="ai_limit_notice" role="status" class="mb-6 rounded-lg border border-dusty-rose-200 bg-dusty-rose-50 px-4 py-3 text-sm text-dusty-rose-800 dark:border-dusty-rose-800/40 dark:bg-dusty-rose-900/20 dark:text-dusty-rose-200">
+      <%= RecipeImporter.limit_message(@ai_limit) %>
+    </p>
+  <% end %>
+
   <%# Tabs %>
   <div data-controller="tabs" class="mb-6">
     <div class="flex border-b border-gray-200 dark:border-white/10">

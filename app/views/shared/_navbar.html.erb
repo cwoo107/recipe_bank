@@ -56,6 +56,8 @@
                           class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-white/5" %>
               <%= link_to "Account settings", edit_user_registration_path,
                           class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-white/5" %>
+              <%= link_to "Help & support", new_support_request_path,
+                          class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-white/5" %>
               <% if true_user.app_admin? %>
                 <%= link_to "Admin", admin_root_path,
                             class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-white/5" %>
@@ -120,6 +122,8 @@
         <%= link_to "Manage Household", household_path,
                     class: "block border-l-4 border-transparent py-2 pl-3 pr-4 text-base font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50 dark:text-gray-300" %>
         <%= link_to "Account settings", edit_user_registration_path,
+                    class: "block border-l-4 border-transparent py-2 pl-3 pr-4 text-base font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50 dark:text-gray-300" %>
+        <%= link_to "Help & support", new_support_request_path,
                     class: "block border-l-4 border-transparent py-2 pl-3 pr-4 text-base font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50 dark:text-gray-300" %>
         <% if true_user.app_admin? %>
           <%= link_to "Admin", admin_root_path,

@@ -1,0 +1,30 @@
+<% content_for :title, "Message sent — HomemakersHaven" %>
+
+<div class="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-0">
+  <div id="support_sent" class="rounded-2xl bg-white px-6 py-8 shadow-sm inset-ring inset-ring-gray-900/5 sm:px-8 dark:bg-[#242b1e] dark:inset-ring-white/10">
+    <h1 class="font-serif text-4xl text-sage-900 dark:text-[#e8ede3]">Your message was sent</h1>
+    <p class="mt-4 text-base text-gray-600 dark:text-gray-400">
+      Thank you for writing in. A person on our team will read it, and we'll reply by email
+      <% if @email.present? %>
+        to <strong class="font-semibold text-gray-900 dark:text-white"><%= @email %></strong>.
+      <% else %>
+        to the address you gave.
+      <% end %>
+    </p>
+    <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">
+      If you think of something to add, send another message or email <%= support_email_link %>.
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-4">
+      <% if user_signed_in? %>
+        <%= link_to "Back to the dashboard", dashboard_path,
+                    class: "rounded-md bg-[#5f734c] px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c]" %>
+      <% else %>
+        <%= link_to "Back to the home page", root_path,
+                    class: "rounded-md bg-[#5f734c] px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c]" %>
+      <% end %>
+      <%= link_to "Send another message", new_support_request_path,
+                  class: "rounded-md px-3.5 py-2 text-sm font-semibold text-[#5f734c] hover:underline dark:text-[#7a8f62]" %>
+    </div>
+  </div>
+</div>

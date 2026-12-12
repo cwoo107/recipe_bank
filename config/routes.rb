@@ -14,6 +14,12 @@ Rails.application.routes.draw do
   resources :launch_subscribers, only: :create, path: "launch-list"
   get  "launch-list/unsubscribe/:token", to: "launch_subscribers#unsubscribe", as: :unsubscribe_launch_list
 
+  # Help & support (questions, bug reports, feature requests): the form is
+  # /support itself, then /support/sent.
+  resources :support_requests, only: %i[new create], path: "support", path_names: { new: "" } do
+    get :sent, on: :collection
+  end
+
   root 'static_pages#home'
 
   get "dashboard", to: "dashboard#show", as: :dashboard
@@ -235,7 +241,11 @@ Rails.application.routes.draw do
     resources :households, only: %i[index show] do
       resource :trial_extension, only: :create
       resource :comp, only: %i[create destroy]
+      resource :ai_allowance, only: :update
     end
+    # AI usage this month (or ?month=YYYY-MM) and the monthly limits.
+    resource :ai_usage, only: :show, controller: "ai_usage"
+    resource :ai_limits, only: :update
     # "View as" (read-only) — started from a user's page, stopped from the
     # banner shown on every page meanwhile. See Impersonation.
     resources :users, only: %i[index show] do
@@ -246,6 +256,10 @@ Rails.application.routes.draw do
     resources :featured_recipes, only: %i[index create destroy]
     resources :beta_invites,     only: %i[index create destroy]
     resources :launch_subscribers, only: :index
+    # The support form's inbox; a resolution marks one resolved (delete reopens it).
+    resources :support_requests, only: %i[index show] do
+      resource :resolution, only: %i[create destroy], controller: "support_request_resolutions"
+    end
     # The Chore Chart's template library. :id is the template's key.
     resources :chore_templates, except: :show do
       post :reorder, on: :collection

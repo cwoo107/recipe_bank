@@ -5,14 +5,25 @@
 # Only blanks are filled — anything the user actually typed is left alone —
 # and IngredientAssistant falls back to family-based estimates when the model
 # can't answer (no API key, an outage), so this is always safe to run.
+#
+# Once the household's monthly AI allowance (or the app's) is used up, it
+# doesn't run at all — the ingredient stays as it was saved, rather than
+# getting the offline guesses — and isn't retried: it's a nicety, and the
+# allowance won't come back before the month does.
 class IngredientEnrichmentJob < ApplicationJob
   queue_as :default
+
+  discard_on AiBudget::LimitReached do |job, error|
+    Rails.logger.info "IngredientEnrichmentJob #{job.arguments.inspect} skipped: #{error.message}"
+  end
 
   def perform(ingredient_id)
     ingredient = Ingredient.find_by(id: ingredient_id)
     return unless ingredient
 
-    ai = IngredientAssistant.new
+    ai = IngredientAssistant.new(budget: AiBudget.for(household: ingredient.household, user: ingredient.created_by),
+                                 feature: :ingredient_enrichment)
+    return unless ai.available?
 
     ingredient.update!(family: guessed_family(ai, ingredient)) if ingredient.family.blank?
 

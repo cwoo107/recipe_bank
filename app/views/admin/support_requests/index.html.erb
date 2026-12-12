@@ -1,0 +1,66 @@
+<% content_for :title, "Admin · Support" %>
+<% label_class = "block text-sm/6 font-medium text-gray-900 dark:text-white" %>
+
+<div class="mx-auto max-w-6xl">
+  <p class="text-xs font-semibold uppercase tracking-widest text-sage-400 dark:text-gray-400">Admin</p>
+  <h1 class="mt-1 font-serif text-4xl text-sage-900 dark:text-[#e8ede3]">Support</h1>
+  <p class="mt-1 text-sm text-olive-500 dark:text-gray-400">
+    Messages from the Help &amp; support form. Each one was also emailed to <%= MarketingHelper::SUPPORT_EMAIL %>; reply from there.
+  </p>
+
+  <%= form_with url: admin_support_requests_path, method: :get, class: "mt-8 flex flex-col gap-4 sm:flex-row sm:items-end" do %>
+    <div class="sm:w-48">
+      <%= label_tag :status, "Status", class: label_class %>
+      <div class="mt-2">
+        <%= select_tag :status, options_for_select(Admin::SupportRequestsController::STATUSES.invert, @status), class: settings_select_classes %>
+      </div>
+    </div>
+    <div class="sm:w-64">
+      <%= label_tag :topic, "Topic", class: label_class %>
+      <div class="mt-2">
+        <%= select_tag :topic, options_for_select(SupportRequest::TOPICS.invert, @topic), include_blank: "Any topic", class: settings_select_classes %>
+      </div>
+    </div>
+    <%= submit_tag "Filter", name: nil,
+          class: "rounded-md bg-[#5f734c] px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] cursor-pointer dark:bg-[#7a8f62] dark:hover:bg-[#5f734c]" %>
+  <% end %>
+
+  <% if @support_requests.any? %>
+    <div class="mt-6 overflow-x-auto rounded-xl border border-sage-100 bg-white shadow-sm dark:border-white/10 dark:bg-[#1a1f16]">
+      <table id="admin_support_requests" class="min-w-full divide-y divide-sage-100 text-sm dark:divide-white/10">
+        <thead>
+          <tr class="text-left text-xs font-semibold uppercase tracking-wider text-sage-400 dark:text-gray-400">
+            <th class="px-5 py-3">Subject</th>
+            <th class="px-5 py-3">Topic</th>
+            <th class="px-5 py-3">From</th>
+            <th class="px-5 py-3">Household</th>
+            <th class="px-5 py-3">Received</th>
+            <th class="px-5 py-3">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-sage-100 dark:divide-white/10">
+          <% @support_requests.each do |support_request| %>
+            <tr class="hover:bg-sage-50/50 dark:hover:bg-white/5">
+              <td class="px-5 py-3 font-medium text-gray-900 dark:text-white">
+                <%= link_to support_request.subject, admin_support_request_path(support_request), class: "hover:underline" %>
+              </td>
+              <td class="px-5 py-3 text-gray-600 dark:text-gray-300"><%= support_request.topic_label %></td>
+              <td class="px-5 py-3 text-gray-600 dark:text-gray-300">
+                <%= support_request.user ? link_to(support_request.email, admin_user_path(support_request.user), class: "hover:underline") : support_request.email %>
+              </td>
+              <td class="px-5 py-3 text-gray-600 dark:text-gray-300">
+                <%= support_request.household ? link_to(support_request.household.family_name, admin_household_path(support_request.household), class: "hover:underline") : "—" %>
+              </td>
+              <td class="px-5 py-3 text-gray-600 dark:text-gray-300"><%= l support_request.created_at, format: :short %></td>
+              <td class="px-5 py-3"><%= support_request_status_badge(support_request) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <%= render "shared/pagination", pagy: @pagy, item_name: "requests" %>
+  <% else %>
+    <p class="mt-8 text-sm italic text-gray-400 dark:text-gray-500">No support requests match.</p>
+  <% end %>
+</div>

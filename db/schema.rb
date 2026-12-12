@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_181118) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_203210) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -61,6 +61,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_181118) do
     t.index ["admin_id"], name: "index_admin_actions_on_admin_id"
     t.index ["household_id"], name: "index_admin_actions_on_household_id"
     t.index ["user_id"], name: "index_admin_actions_on_user_id"
+  end
+
+  create_table "ai_limits", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "default_household_allowance_micros"
+    t.bigint "monthly_ceiling_micros"
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "ai_usages", force: :cascade do |t|
+    t.integer "cache_creation_input_tokens", default: 0, null: false
+    t.integer "cache_read_input_tokens", default: 0, null: false
+    t.bigint "cost_micros"
+    t.datetime "created_at", null: false
+    t.string "feature", null: false
+    t.integer "household_id"
+    t.integer "input_tokens", default: 0, null: false
+    t.string "model", null: false
+    t.integer "output_tokens", default: 0, null: false
+    t.integer "user_id"
+    t.index ["created_at"], name: "index_ai_usages_on_created_at"
+    t.index ["household_id", "created_at"], name: "index_ai_usages_on_household_id_and_created_at"
+    t.index ["user_id"], name: "index_ai_usages_on_user_id"
   end
 
   create_table "beta_invites", force: :cascade do |t|
@@ -255,6 +278,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_181118) do
   end
 
   create_table "households", force: :cascade do |t|
+    t.bigint "ai_allowance_micros"
+    t.boolean "ai_allowance_unlimited", default: false, null: false
     t.datetime "cancels_at"
     t.datetime "comped_until"
     t.datetime "created_at", null: false
@@ -599,6 +624,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_181118) do
     t.index ["event_id"], name: "index_stripe_events_on_event_id", unique: true
   end
 
+  create_table "support_requests", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.integer "household_id"
+    t.text "message", null: false
+    t.string "page_path"
+    t.datetime "resolved_at"
+    t.integer "resolved_by_id"
+    t.string "source", default: "web", null: false
+    t.string "subject", null: false
+    t.string "topic", null: false
+    t.datetime "updated_at", null: false
+    t.string "user_agent"
+    t.integer "user_id"
+    t.text "what_they_expected"
+    t.text "what_they_were_doing"
+    t.index ["household_id"], name: "index_support_requests_on_household_id"
+    t.index ["resolved_at", "created_at"], name: "index_support_requests_on_resolved_at_and_created_at"
+    t.index ["resolved_by_id"], name: "index_support_requests_on_resolved_by_id"
+    t.index ["user_id"], name: "index_support_requests_on_user_id"
+  end
+
   create_table "tags", force: :cascade do |t|
     t.string "color"
     t.datetime "created_at", null: false
@@ -737,6 +784,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_181118) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "admin_actions", "households", on_delete: :nullify
   add_foreign_key "admin_actions", "users", column: "admin_id"
+  add_foreign_key "ai_usages", "households", on_delete: :nullify
+  add_foreign_key "ai_usages", "users", on_delete: :nullify
   add_foreign_key "beta_invites", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "beta_invites", "users", column: "redeemed_by_id", on_delete: :nullify
   add_foreign_key "calendar_events", "calendar_sources"
@@ -804,6 +853,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_181118) do
   add_foreign_key "restock_items", "users"
   add_foreign_key "steps", "recipes"
   add_foreign_key "stores", "households"
+  add_foreign_key "support_requests", "households", on_delete: :nullify
+  add_foreign_key "support_requests", "users", column: "resolved_by_id", on_delete: :nullify
+  add_foreign_key "support_requests", "users", on_delete: :nullify
   add_foreign_key "tags", "households"
   add_foreign_key "tags", "users"
   add_foreign_key "todo_taggings", "todo_tags"

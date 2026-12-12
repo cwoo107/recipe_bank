@@ -9,6 +9,14 @@
     and offer to update any prices that have changed.
   </p>
 
+  <%# The household's (or the app's) monthly AI allowance is used up —
+      submitting would be refused (AiBudget). %>
+  <% if @ai_limit %>
+    <p id="ai_limit_notice" role="status" class="mt-6 rounded-lg border border-dusty-rose-200 bg-dusty-rose-50 px-4 py-3 text-sm text-dusty-rose-800 dark:border-dusty-rose-800/40 dark:bg-dusty-rose-900/20 dark:text-dusty-rose-200">
+      <%= ReceiptScanner.limit_message(@ai_limit) %>
+    </p>
+  <% end %>
+
   <div class="mt-6">
     <%= render "receipt_scans/week_nav", date: @date %>
   </div>

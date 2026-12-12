@@ -16,7 +16,12 @@ require "httparty"
 # rough nutrition by family, "create it" for matching — used whenever the
 # AI can't answer: Ollama unreachable, no ANTHROPIC_API_KEY, an API error,
 # a refused request (Haiku has no server-side refusal fallback) or a reply
-# cut short. Imports never fail because the AI did.
+# cut short. Imports never fail because the AI did — except when the
+# household's monthly AI allowance (or the app's) runs out mid-import:
+# AiBudget::LimitReached isn't caught here, so the import stops and says so.
+#
+# Claude calls are metered (AiBudget): budget: says who they're for (an
+# unattributed one for staff work and rake tasks), feature: what for.
 class IngredientAssistant
   PROVIDERS = %w[ollama claude].freeze
 
@@ -54,13 +59,24 @@ class IngredientAssistant
     additionalProperties: false
   }.freeze
 
-  def initialize(provider: ENV["INGREDIENT_AI"], client: nil, ollama_model: ENV["OLLAMA_MODEL"])
+  def initialize(provider: ENV["INGREDIENT_AI"], client: nil, ollama_model: ENV["OLLAMA_MODEL"],
+                 budget: AiBudget.for(household: nil), feature: :ingredient_enrichment)
     @provider     = PROVIDERS.include?(provider.to_s) ? provider.to_s : "ollama"
     @client       = client
     @ollama_model = ollama_model.presence || "llama2"
+    @budget       = budget
+    @feature      = feature
   end
 
   attr_reader :provider
+
+  def claude? = provider == "claude"
+
+  # Whether a request would get the AI: Ollama isn't metered; Claude is,
+  # and is out of reach once the monthly allowance is used up.
+  def available?
+    !claude? || @budget.available?
+  end
 
   def estimate_nutrition_facts(ingredients)
     Rails.logger.info "=== ESTIMATING NUTRITION FOR #{ingredients.length} INGREDIENTS ==="
@@ -98,7 +114,7 @@ class IngredientAssistant
   # The answer's items (string keys), or nil when there's no answer to use —
   # the caller falls back.
   def ask(prompt, schema, task:, timeout:)
-    provider == "claude" ? ask_claude(prompt, schema, task:) : ask_ollama(prompt, task:, timeout:)
+    claude? ? ask_claude(prompt, schema, task:) : ask_ollama(prompt, task:, timeout:)
   end
 
   # Ollama's /api/generate in JSON mode, as the app has always used it. Its
@@ -130,12 +146,14 @@ class IngredientAssistant
   def ask_claude(prompt, schema, task:)
     return nil unless client
 
-    response = client.messages.create(
-      model: MODEL,
-      max_tokens: MAX_TOKENS,
-      output_config: { effort: EFFORT, format_: { type: :json_schema, schema: } },
-      messages: [ { role: "user", content: prompt } ]
-    )
+    response = @budget.spend(feature: @feature, model: MODEL) do
+      client.messages.create(
+        model: MODEL,
+        max_tokens: MAX_TOKENS,
+        output_config: { effort: EFFORT, format_: { type: :json_schema, schema: } },
+        messages: [ { role: "user", content: prompt } ]
+      )
+    end
 
     unless response.stop_reason == :end_turn
       Rails.logger.warn "Claude #{task}: no usable answer (stop_reason #{response.stop_reason}#{" — #{response.stop_details&.category}" if response.stop_reason == :refusal}); using fallback"
@@ -159,7 +177,7 @@ class IngredientAssistant
   # How each prompt asks for its answer: Ollama with its original wording
   # (a bare JSON array); Claude for the items array its schema describes.
   def output_instruction
-    if provider == "claude"
+    if claude?
       "Answer with an items array — one entry per ingredient, in the order listed — each shaped like:"
     else
       "Respond with ONLY valid JSON array (no markdown, no explanation):"

@@ -1,0 +1,24 @@
+<% support = @support_request -%>
+<%= support.subject %>
+
+<%= support.topic_label %> from <%= support.email %> — <%= support.user ? "signed in" : "not signed in" %><%= ", #{support.household.display_name}" if support.household %>.
+Reply to this email to answer them.
+
+<%= support.message %>
+<% if support.what_they_were_doing.present? -%>
+
+What they were doing:
+<%= support.what_they_were_doing %>
+<% end -%>
+<% if support.what_they_expected.present? -%>
+
+What they expected to happen:
+<%= support.what_they_expected %>
+<% end -%>
+
+Page: <%= support.page_path || "—" %>
+From: <%= support.source_label %>
+Browser: <%= support.user_agent || "—" %>
+Sent: <%= l support.created_at, format: :long %>
+
+Admin inbox: <%= @admin_url %>

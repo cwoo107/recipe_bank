@@ -1,0 +1,110 @@
+<% content_for :title, "Help & support — HomemakersHaven" %>
+<% content_for :description, "Ask a question, get help with billing, report a bug or suggest a feature. We reply by email." %>
+<% support_request = @support_request %>
+<% label_class = "block text-sm/6 font-medium text-gray-900 dark:text-white" %>
+<% hint_class = "mt-1 text-xs text-gray-500 dark:text-gray-400" %>
+
+<div class="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-0">
+  <h1 class="font-serif text-4xl text-sage-900 dark:text-[#e8ede3]">Help &amp; support</h1>
+  <p class="mt-3 text-base text-gray-600 dark:text-gray-400">
+    Use this form to ask a question, sort out something with your plan, tell us about a bug, or suggest a feature.
+    It goes to a person on our team, and we'll reply by email. You can also write to <%= support_email_link %> directly.
+  </p>
+
+  <% if support_request.errors.any? %>
+    <div id="support_request_errors" class="mt-8 rounded-lg border border-dusty-rose-200 bg-dusty-rose-50 px-4 py-3 dark:border-dusty-rose-800 dark:bg-dusty-rose-900/20">
+      <p class="text-sm font-medium text-dusty-rose-700 dark:text-dusty-rose-300">Please fix the following and send it again:</p>
+      <ul class="ml-4 mt-1 list-disc space-y-0.5 text-sm text-dusty-rose-600 dark:text-dusty-rose-400">
+        <% support_request.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with model: support_request, url: support_requests_path, id: "support_form",
+                class: "mt-8 space-y-6 rounded-2xl bg-white px-6 py-8 shadow-sm inset-ring inset-ring-gray-900/5 sm:px-8 dark:bg-[#242b1e] dark:inset-ring-white/10",
+                data: { controller: "support-form" } do |f| %>
+    <fieldset>
+      <legend class="<%= label_class %>">What's it about?</legend>
+      <div class="mt-3 space-y-2">
+        <% SupportRequest::TOPICS.each do |key, label| %>
+          <label class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-900 inset-ring inset-ring-gray-300 hover:bg-gray-50 has-checked:bg-[#f6f8f4] has-checked:inset-ring-[#5f734c] dark:text-gray-200 dark:inset-ring-white/10 dark:hover:bg-white/5 dark:has-checked:bg-white/10 dark:has-checked:inset-ring-[#7a8f62]">
+            <%= f.radio_button :topic, key, required: true, data: { action: "support-form#toggle" },
+                               class: "size-4 accent-[#5f734c] dark:accent-[#7a8f62]" %>
+            <span><%= label %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div>
+      <%= f.label :email, "Your email", class: label_class %>
+      <div class="mt-2">
+        <% if user_signed_in? %>
+          <%= text_field_tag :account_email, current_user.email, id: "support_request_email", disabled: true,
+                             class: "#{settings_input_classes} cursor-not-allowed bg-gray-50 text-gray-600 dark:text-gray-300" %>
+          <p class="<%= hint_class %>">The email on your account. We'll reply here.</p>
+        <% else %>
+          <%= f.email_field :email, required: true, autocomplete: "email", maxlength: SupportRequest::EMAIL_MAX_LENGTH,
+                            class: settings_input_classes %>
+          <p class="<%= hint_class %>">We'll reply to this address.</p>
+        <% end %>
+      </div>
+    </div>
+
+    <div>
+      <%= f.label :subject, class: label_class %>
+      <div class="mt-2">
+        <%= f.text_field :subject, required: true, maxlength: SupportRequest::SUBJECT_MAX_LENGTH,
+                         placeholder: "A few words about it", class: settings_input_classes %>
+      </div>
+    </div>
+
+    <div>
+      <%= f.label :message, class: label_class %>
+      <div class="mt-2">
+        <%= f.text_area :message, required: true, rows: 6,
+                        minlength: SupportRequest::MESSAGE_MIN_LENGTH, maxlength: SupportRequest::MESSAGE_MAX_LENGTH,
+                        class: settings_input_classes %>
+      </div>
+      <p class="<%= hint_class %>">The more detail, the quicker we can help.</p>
+    </div>
+
+    <%# Asked only for bugs; hidden for other topics when JavaScript runs. %>
+    <div id="support_bug_fields" class="space-y-6" data-support-form-target="bugFields">
+      <div>
+        <%= f.label :what_they_were_doing, "For bugs: what were you doing when it happened? (optional)", class: label_class %>
+        <div class="mt-2">
+          <%= f.text_area :what_they_were_doing, rows: 3, maxlength: SupportRequest::BUG_DETAIL_MAX_LENGTH,
+                          placeholder: "e.g. Adding a recipe to Tuesday's dinner", class: settings_input_classes %>
+        </div>
+      </div>
+      <div>
+        <%= f.label :what_they_expected, "For bugs: what did you expect to happen? (optional)", class: label_class %>
+        <div class="mt-2">
+          <%= f.text_area :what_they_expected, rows: 3, maxlength: SupportRequest::BUG_DETAIL_MAX_LENGTH,
+                          class: settings_input_classes %>
+        </div>
+      </div>
+    </div>
+
+    <%= f.hidden_field :page_path %>
+
+    <% unless user_signed_in? %>
+      <%# Honeypot: hidden from people, filled in by bots (see SupportRequestsController::HONEYPOT). %>
+      <div class="hidden" aria-hidden="true">
+        <%= label_tag SupportRequestsController::HONEYPOT, "Leave this empty" %>
+        <%= text_field_tag SupportRequestsController::HONEYPOT, nil, tabindex: -1, autocomplete: "off" %>
+      </div>
+    <% end %>
+
+    <div class="flex items-center justify-end gap-x-4 border-t border-gray-100 pt-6 dark:border-white/10">
+      <% if impersonating? %>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Read-only while viewing as <%= current_user.email %>.</p>
+      <% end %>
+      <%= f.submit "Send message", disabled: impersonating?,
+                   class: "rounded-md bg-[#5f734c] px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#7a8f62] dark:hover:bg-[#5f734c]" %>
+    </div>
+  <% end %>
+</div>

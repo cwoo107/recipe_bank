@@ -61,16 +61,23 @@
     <% end %>
   </div>
 
+  <%= render "restock_items/stale_summary", count: @stale_count, filtered: !@stale_items.nil? %>
+
   <%# Restock lists — admins can drag them into a new order by their
-      headers (reorder_controller.js). %>
+      headers (reorder_controller.js). Not while narrowed to stale items:
+      reordering part of a list would muddle the hidden items' positions. %>
   <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
-       <%= tag.attributes(data: household_admin? ? { controller: "reorder", reorder_url_value: reorder_restock_categories_path } : {}) %>>
+       <%= tag.attributes(data: household_admin? && !@stale_items ? { controller: "reorder", reorder_url_value: reorder_restock_categories_path } : {}) %>>
     <% @categories.each do |category| %>
-      <%= render "restock_items/column", category: category %>
+      <% if @stale_items %>
+        <%= render "restock_items/column", category: category, items: @stale_items[category.id], sortable: false %>
+      <% else %>
+        <%= render "restock_items/column", category: category %>
+      <% end %>
     <% end %>
 
     <%# Add a restock category — takes the grid slot the Misc Supplies default used to occupy %>
-    <% if household_admin? %>
+    <% if household_admin? && !@stale_items %>
     <div id="add_restock_category_tile"
          class="flex items-center justify-center min-h-40 rounded-lg border-2 border-dashed border-gray-200 dark:border-white/10">
       <div data-controller="dialog" data-action="click->dialog#backdropClose">

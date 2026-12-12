@@ -34,6 +34,9 @@ class Household < ApplicationRecord
   validates :todo_time_period, inclusion: { in: %w[week day] }
   validates :week_start_day, inclusion: { in: 0..6 }
   validates :family_size, numericality: { only_integer: true, greater_than: 0 }
+  # Its own monthly AI allowance in micro-dollars, overriding the default
+  # (AiLimit); set by app admins. See AiBudget.
+  validates :ai_allowance_micros, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   # The Homemaker Mission Statement: why the household does all this — read
   # at the start of each "Plan your week" (Dashboard::MissionSection).
   MISSION_STATEMENT_MAX_LENGTH = 1000
