@@ -46,6 +46,7 @@
 </head>
 
 <body class="min-h-screen bg-[#faf9f7] dark:bg-[#1a1f16] antialiased">
+<%= native_identity_tag current_user&.id %>
 <%= render 'shared/impersonation_banner' %>
 <% if devise_controller? %>
   <%= native_form_tag %>
@@ -56,7 +57,7 @@
 <div id="flash"></div>
 <%= render 'shared/flash' if notice.present? || alert.present? %>
 
-<main>
+<main class="native-inset">
   <%= yield %>
 </main>
 

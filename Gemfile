@@ -94,7 +94,7 @@ gem 'devise'
 gem 'icalendar'
 # gem 'microsoft_graph'
 
-gem "ruby_native", "~> 0.15.3"
+gem "ruby_native", "~> 0.21.4"
 
 gem "icalendar-recurrence", "~> 1.2"
 
@@ -113,3 +113,5 @@ gem "omniauth-rails_csrf_protection", "~> 2.0"
 gem "csv"
 gem "roo", "~> 3.0"
 gem "caxlsx", "~> 4.2"
+
+gem "herb", "~> 0.11.3", group: :development

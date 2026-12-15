@@ -112,11 +112,15 @@ tabs:
     auto_route: false
   - title: Meals
     path: /meals
-    icon: fork.knife
+    icons:
+      ios: fork.knife
+      android: restaurant
     auto_route: false
   - title: Shopping
     path: /grocery_list
-    icon: cart
+    icons:
+      ios: cart
+      android: shopping_cart
     auto_route: false
   - title: Recipes
     path: /recipes
@@ -124,7 +128,9 @@ tabs:
     auto_route: false
   - title: Calendar
     path: /calendar
-    icon: calendar
+    icons:
+      ios: calendar
+      android: calendar_today
     auto_route: false
 
   # Per-tab options (add to any tab above):
@@ -193,3 +199,6 @@ auth:
   oauth_paths:
     - /users/auth/google_oauth2
     - /users/auth/apple
+
+ruby_native:
+  app_id: app_cjbsdola

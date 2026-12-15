@@ -1,0 +1,54 @@
+# The App Store and Google Play listing. Saving it to Ruby Native
+# (`bundle exec ruby_native listing push`) only stores a draft; nothing reaches
+# a store until `listing publish`.
+name: HomemakersHaven
+subtitle: Meals, groceries, and chores
+android:
+  subtitle: Plan your family's meals, groceries, chores, to-dos, and calendar together.
+primary_category: Lifestyle
+secondary_category: Food & Drink
+keywords: family,planner,recipe,shopping,list,calendar,household,todo,menu,weekly,pantry,restock,home,dinner
+privacy_policy_url: https://thehomemakershaven.com/privacy
+support_url: https://thehomemakershaven.com/support
+support_email: support@thehomemakershaven.com
+website: https://thehomemakershaven.com
+copyright: 2026 Canvas and Code LLC
+# Who App Review contacts with questions. Never shown on the store, but Apple
+# requires it before review. Fill in and uncomment (keep the phone in quotes).
+# review_contact:
+#   first_name:
+#   last_name:
+#   email:
+#   phone: "+1 555 555 0100"
+# whats_new is left out on purpose: Apple refuses it on a first version.
+description: |
+  HomemakersHaven is a home management system built by a homemaker, for homemakers. Give us your mental load, so you can spend more time doing what you love with the people you love.
+
+  PLAN YOUR WEEK
+  Sit down once and walk through everything your household needs for the days ahead, one step at a time: the calendar, meals, restock list, groceries, chores, and to-dos. If you get interrupted halfway, you can come back later and pick up on the step you were on.
+
+  MEAL PLANNING
+  Add recipes from your recipe bank to breakfast, lunch, dinner, snacks, and desserts for the week. Calories, protein, and estimated cost update as you go, so you have an idea of what the week will cost before you get to the store.
+
+  GROCERY LISTS
+  Your grocery list is generated from the meals you've planned, so you're not realizing halfway through making dinner that you forgot an ingredient. It's organized by category, which means no more walking back and forth from aisle to aisle. When you're home, take a photo of your receipt and we'll check off what you bought.
+
+  RECIPE BANK
+  Stop digging for the recipe you saved months ago. Write a recipe from scratch, import it from a website, upload a PDF, or take a photo of a cookbook page, then organize your family's favorites into collections. Photos, PDFs, and receipts are read using AI, and you can look over the ingredient matches before they're saved.
+
+  CHORE CHART
+  Start from ready-made lists of chores and adjust them to fit your home. Assign each chore to someone in the household, set how often it repeats, and check them off as the week goes on.
+
+  TO-DO LISTS
+  Choose the most important things to get done this week and set aside the time you actually have for them, so you can see when you've planned more than will fit.
+
+  RESTOCK LIST
+  Keep track of the staples your home always needs, mark what's running low, and shop for them store by store.
+
+  SHARED CALENDAR
+  Bring in the calendars your family already uses, including Google, Apple, and Outlook, and see everyone's week together by month, week, or day.
+
+  Invite your whole household, and everyone shares the same meal plan, grocery list, recipes, chores, to-dos, and calendar.
+
+  Terms of Service: https://thehomemakershaven.com/terms
+  Privacy Policy: https://thehomemakershaven.com/privacy
