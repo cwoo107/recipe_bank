@@ -13,7 +13,7 @@ class LaunchSubscribersController < ApplicationController
     subscriber.unsubscribed_at = nil
 
     if subscriber.save
-      redirect_to root_path(anchor: "launch-list"), notice: "You're on the list! We'll email you when we launch — and your first three months are on us."
+      redirect_to root_path(anchor: "launch-list"), notice: "You're on the list! We'll email you when we launch, and you'll get three free months."
     else
       redirect_to root_path(anchor: "launch-list"), alert: "Please enter a valid email address."
     end
