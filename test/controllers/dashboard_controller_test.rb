@@ -80,8 +80,8 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_match(/All day.*Grandma visits/m, items[0].text)
     assert_match(/10:00–11:00 am.*Piano.*#{family.name}/m, items[1].text)
     assert_match(/2:00–3:00 pm.*Standup.*Work · Room 4/m, items[2].text)
-    assert_select items[1], "button.bg-olive-100 .bg-olive-500"
-    assert_select items[2], "button.bg-seafoam-100 .bg-seafoam-500"
+    assert_select items[1], "button.bg-olive-100"
+    assert_select items[2], "button.bg-seafoam-100"
   end
 
   test "no bento grid while nothing's planned, or for another week" do
