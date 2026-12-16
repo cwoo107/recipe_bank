@@ -107,15 +107,17 @@ tabs:
   # https://rubynative.com/docs/icons
   # auto_route: false on every tab below is deliberate. The default
   # (path-prefix matching) switches tabs for *any* link that lands under a
-  # tab's path — and /recipes, /meals, /grocery_list, /calendar cover most
-  # of the app's real content (recipe detail pages, meal detail pages,
-  # individual grocery lists, calendar_sources/calendar_events also match
-  # /calendar since matching is a bare string prefix, not a path segment).
+  # tab's path — and /meals, /grocery_list, /weekly_chores, /todos cover much
+  # of the app's real content (meal detail pages, individual grocery lists,
+  # to-do pages; grocery_lists also matches /grocery_list since matching is a
+  # bare string prefix, not a path segment).
   # That turned nearly every in-app link into a lateral tab switch instead
   # of a push within the current tab — no transition, and it silently
   # stacks screens on whichever tab you land on, so "back" never goes where
   # you expect. With auto_route: false, only tapping a tab icon switches
   # tabs; every other link/form pushes normally in the current tab's stack.
+  # Recipes and Calendar, along with everything else without a tab, are in the
+  # bar's "More" menu (app/views/shared/_native_navbar.html.erb).
   - title: Dashboard
     path: /dashboard
     icon: house
@@ -132,15 +134,17 @@ tabs:
       ios: cart
       android: shopping_cart
     auto_route: false
-  - title: Recipes
-    path: /recipes
-    icon: book
-    auto_route: false
-  - title: Calendar
-    path: /calendar/day
+  - title: Chores
+    path: /weekly_chores
     icons:
-      ios: calendar
-      android: calendar_today
+      ios: list.bullet.clipboard
+      android: assignment
+    auto_route: false
+  - title: To-Dos
+    path: /todos
+    icons:
+      ios: checklist
+      android: task_alt
     auto_route: false
 
   # Per-tab options (add to any tab above):

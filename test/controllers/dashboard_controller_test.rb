@@ -57,6 +57,33 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Today's chores", "Up next", "Today's menu" ], headings & [ "Today's chores", "Up next", "Today's menu" ]
   end
 
+  test "narrower screens list today's events, all-day first then by time, in their calendar's color" do
+    household = households(:one)
+    noon   = Time.zone.now.noon
+    family = calendar_sources(:one)
+    work   = household.calendar_sources.create!(user: users(:one), name: "Work", provider: "ical", color: "seafoam",
+                                                ical_url: "https://example.com/work.ics")
+    add = ->(source, title, starts_at, ends_at, **attrs) do
+      household.calendar_events.create!(calendar_source: source, user: users(:one), title:, starts_at:, ends_at:, **attrs)
+    end
+    add.(work, "Standup", noon + 2.hours, noon + 3.hours, location: "Room 4")
+    add.(family, "Piano", noon - 2.hours, noon - 1.hour)
+    add.(family, "Grandma visits", noon.beginning_of_day, noon.beginning_of_day + 1.day, all_day: true)
+    add.(family, "Tomorrow's thing", noon + 1.day, noon + 25.hours)
+    household.meals.create!(user: users(:one), recipe: recipes(:one), meal_name: "Dinner", date: Date.current, servings: 4)
+
+    sign_in users(:one)
+    get dashboard_url
+
+    items = css_select(".lg\\:hidden > #todays_events > li")
+    assert_equal 3, items.size
+    assert_match(/All day.*Grandma visits/m, items[0].text)
+    assert_match(/10:00–11:00 am.*Piano.*#{family.name}/m, items[1].text)
+    assert_match(/2:00–3:00 pm.*Standup.*Work · Room 4/m, items[2].text)
+    assert_select items[1], "button.bg-olive-100 .bg-olive-500"
+    assert_select items[2], "button.bg-seafoam-100 .bg-seafoam-500"
+  end
+
   test "no bento grid while nothing's planned, or for another week" do
     sign_in users(:three) # household :two has nothing this week
     todos(:two).update!(status: "todo")

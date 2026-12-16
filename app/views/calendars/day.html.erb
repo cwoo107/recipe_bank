@@ -1,5 +1,5 @@
 <% content_for :title, "Calendar — #{@date.strftime("%A, %B %-d, %Y")}" %>
-<%# The app's tab opens here. Its bar title carries the date, so the big
+<%# The app's More menu opens the calendar here. Its bar title carries the date, so the big
     heading is hidden there; the arrows stay, full width. %>
 <%= render "calendars/native_chrome", current: :day, title: calendar_day_title(@date),
            print_url: week_section_pdf_path("calendar", @date),

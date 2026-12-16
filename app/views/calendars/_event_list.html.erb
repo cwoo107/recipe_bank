@@ -1,0 +1,37 @@
+<%# locals: (events:, id:, empty_text: "Nothing scheduled.") %>
+<%# A day's events as a list, like the printed calendar's (WeekPlanPdf): the
+    time on the left, then a card tinted in its calendar's color with the
+    calendar's name and the place. The dashboard's calendar on narrower
+    screens (dashboard/_bento). Events show in the order given. %>
+<% if events.any? %>
+  <ul id="<%= id %>" class="flex flex-col gap-2">
+    <% events.each do |event| %>
+      <li class="flex items-start gap-3">
+        <span class="w-24 shrink-0 pt-2 text-xs text-gray-500 dark:text-gray-400"><%= event.time_range %></span>
+        <%# In the app the card is a link to the event's page (calendar_event_opener) — no dialog or hover card. %>
+        <%= tag.div data: calendar_event_chip_data, class: "min-w-0 flex-1" do %>
+          <% unless native_app? %>
+            <dialog data-dialog-target="dialog"
+                    class="dark:bg-[#1a1f16] w-11/12 sm:w-[480px] rounded-xl p-0 shadow-2xl backdrop:bg-black/50 overflow-hidden">
+              <%= turbo_frame_tag "calendar_event_#{event.id}", src: calendar_event_path(event), loading: "lazy" %>
+              <div class="px-6 py-4">
+                <button type="button" data-action="dialog#close"
+                        class="rounded-lg px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/20
+                               text-sm font-medium text-gray-700 dark:text-white transition">Close</button>
+              </div>
+            </dialog>
+          <% end %>
+          <%= calendar_event_opener event, tooltip_id: "event_list_tooltip_#{event.id}",
+                class: "relative block w-full overflow-hidden rounded-lg py-2 pl-4 pr-3 text-left #{event_card_classes(event)}" do %>
+            <span class="absolute inset-y-0 left-0 w-1.5 <%= event.source_color_classes[:dot] %>" aria-hidden="true"></span>
+            <span class="block text-sm font-semibold break-words"><%= event.title %></span>
+            <span class="block text-xs break-words opacity-80"><%= [ event.source_name, event.location.presence ].compact.join(" · ") %></span>
+          <% end %>
+          <%= render "calendars/event_tooltip", event: event, id: "event_list_tooltip_#{event.id}" unless native_app? %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="text-sm text-gray-400 dark:text-gray-600 italic"><%= empty_text %></p>
+<% end %>

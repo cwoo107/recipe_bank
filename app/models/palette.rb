@@ -5,7 +5,7 @@ module Palette
   NAMES = %w[olive seafoam honey mist mauve dusty-rose].freeze
 
   # For a person: a dot (pickers, member list), a pill (their name on to-do
-  # cards), and a card tint (chore cards on the Chore Chart, which are
+  # cards; also calendar events in a day's list), and a card tint (chore cards on the Chore Chart, which are
   # colored by assignee instead of carrying a name pill — see
   # weekly_chores/_assignee_key). The card uses the 300 shade, like the meal
   # planner's cards (MealsHelper#meal_color_classes), so people are easy to

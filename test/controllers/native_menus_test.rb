@@ -20,6 +20,22 @@ class NativeMenusTest < ActionDispatch::IntegrationTest
     assert_select "[data-native-button][data-native-title='More'] [data-native-menu-item][data-native-title='Sign Out']"
   end
 
+  test "the tabs all load, and the sections without one are in the More menu" do
+    tabs = YAML.load_file(Rails.root.join("config/ruby_native.yml"))["tabs"]
+    assert_equal [ "Dashboard", "Meals", "Shopping", "Chores", "To-Dos" ], tabs.pluck("title")
+
+    tabs.each do |tab|
+      get tab["path"], headers: NATIVE
+      assert_response :success, tab["title"]
+    end
+
+    { "Recipes" => recipes_path, "Calendar" => day_calendars_path, "Restock Checklist" => restock_items_path }.each do |title, path|
+      assert_select "[data-native-title='More'] [data-native-menu-item][data-native-title=?][data-native-href=?]", title, path
+    end
+    assert_select "[data-native-title='More'] [data-native-menu-item][data-native-title='Chore Chart']", 0
+    assert_select "[data-native-title='More'] [data-native-menu-item][data-native-title='To-Do List']", 0
+  end
+
   test "a page with no actions of its own has only the More menu" do
     get household_path, headers: NATIVE
 

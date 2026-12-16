@@ -3,8 +3,8 @@
     "Plan your week" takes the big tile; down the right, today's chores (the
     chore chart's own cards, so they can be ticked off here) and the next two
     to-dos; across the bottom, today's breakfast, lunch and dinner. Narrower
-    screens stack it all in that order, with the calendar showing just today
-    (the Calendar's Day view) and the meals one under another. %>
+    screens stack it all in that order, with the calendar a list of today's
+    events (calendars/_event_list) and the meals one under another. %>
 <% empty    = "text-sm text-gray-400 dark:text-gray-600 italic" %>
 
 <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -19,8 +19,7 @@
                    events_by_day: @calendar_section.events_by_day, all_day_events: @calendar_section.all_day_events, height: 480 %>
       </div>
       <div class="lg:hidden">
-        <%= render "calendars/day_grid", date: Date.current, all_day_events: @todays_all_day_events,
-                   timed_events: @todays_timed_events, height: 420 %>
+        <%= render "calendars/event_list", id: "todays_events", events: @todays_events, empty_text: "Nothing on the calendar today." %>
       </div>
     <% else %>
       <p class="<%= empty %>">No calendar connected yet. Connect Google, Outlook, or an iCal feed to see the week's events here.</p>

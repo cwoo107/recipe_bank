@@ -5,6 +5,12 @@ module CalendarsHelper
     "#{colors[:bg]} #{colors[:ring]} #{colors[:text]}"
   end
 
+  # An event's card in a day's list (calendars/_event_list): the soft tint of
+  # its calendar's color, as on the printed calendar (WeekPlanPdf#event_card).
+  def event_card_classes(event)
+    Palette.person_classes(event.calendar_source.color)[:pill]
+  end
+
   # The "when" line on an event's hover tooltip (calendars/_event_tooltip):
   # "Tue, Nov 3 · 9:15–10:00 am", "Tue, Nov 3 · All day", or a range for
   # events over several days. All-day events from feeds end at midnight the

@@ -28,11 +28,11 @@ class NativeCalendarDashboardTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the calendar tab opens on the day view, which renders without a redirect" do
-    tab = YAML.load_file(Rails.root.join("config/ruby_native.yml")).dig("tabs").find { |t| t["title"] == "Calendar" }
-    assert_equal "/calendar/day", tab["path"]
+  test "the More menu opens the calendar on the day view, which renders without a redirect" do
+    get dashboard_path, headers: NATIVE
+    assert_select "[data-native-button][data-native-title='More'] [data-native-menu-item][data-native-title='Calendar'][data-native-href=?]", day_calendars_path
 
-    get tab["path"], headers: NATIVE
+    get day_calendars_path, headers: NATIVE
     assert_response :success
   end
 
@@ -185,6 +185,16 @@ class NativeCalendarDashboardTest < ActionDispatch::IntegrationTest
 
     assert_select "#dashboard_todo_#{todo.id} a[data-tap-edit-target='edit'][href=?]", edit_todo_path(todo)
     assert_select "#dashboard_todo_#{todo.id} dialog", 0
+  end
+
+  test "today's events list links to each event's page in the app" do
+    event = households(:one).calendar_events.create!(calendar_source: @source, user: users(:one), title: "Piano",
+                                                     starts_at: Time.zone.now.noon, ends_at: Time.zone.now.noon + 1.hour)
+    households(:one).meals.create!(user: users(:one), recipe: recipes(:one), meal_name: "Dinner", date: Date.current, servings: 4)
+    get dashboard_path, headers: NATIVE
+
+    assert_select "#todays_events a[href=?]", calendar_event_path(event), text: /Piano/
+    assert_select "#todays_events dialog", 0
   end
 
   # --- Plan your week ---

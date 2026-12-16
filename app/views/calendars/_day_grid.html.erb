@@ -1,7 +1,6 @@
-<%# locals: (date:, all_day_events:, timed_events:, height: 640) %>
+<%# locals: (date:, all_day_events:, timed_events:) %>
 <%# A day's events — all-day ones in a strip on top, then an hour per row
-    from 4 AM with timed events laid over it. The Calendar's Day view, and
-    the dashboard's calendar on phones (dashboard/_bento). %>
+    from 4 AM with timed events laid over it: the Calendar's Day view. %>
 <%# All-day events %>
 <% if all_day_events.any? %>
   <div class="mb-4 rounded-lg border border-gray-200 dark:border-white/10
@@ -21,7 +20,7 @@
 
 <div class="rounded-lg border border-gray-200 dark:border-white/10
       bg-[var(--ivory)] dark:bg-[#1a1f16] overflow-hidden">
-  <div class="relative overflow-y-auto" style="height: <%= height %>px;">
+  <div class="relative overflow-y-auto" style="height: 640px;">
     <%# Hour grid %>
     <div class="grid" style="grid-template-columns: 4.5rem 1fr; grid-template-rows: repeat(<%= rows %>, <%= hour_h %>rem);">
       <% rows.times do |i| %>

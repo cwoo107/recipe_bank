@@ -46,8 +46,8 @@
         The leading slot belongs to the Back button on a pushed screen, so
         this menu shows on each tab's first screen (and in modals). %>
     <% navbar.button "More", icon: "line.3.horizontal", icons: { android: "menu" }, position: :leading do |menu| %>
-      <% menu.item "Chore Chart", href: weekly_chores_path, icon: "list.bullet.clipboard", icons: { android: "assignment" } %>
-      <% menu.item "To-Do List", href: todos_path, icon: "checklist", icons: { android: "task_alt" } %>
+      <% menu.item "Recipes", href: recipes_path, icon: "book", icons: { android: "menu_book" } %>
+      <% menu.item "Calendar", href: day_calendars_path, icon: "calendar", icons: { android: "calendar_today" } %>
       <% menu.item "Restock Checklist", href: restock_items_path, icon: "cart.badge.plus", icons: { android: "inventory_2" } %>
       <% menu.item "Manage Household", href: household_path, icon: "person.2", icons: { android: "group" } %>
       <% menu.item "Account Settings", href: edit_user_registration_path, icon: "gearshape", icons: { android: "settings" } %>

@@ -49,11 +49,10 @@ class DashboardController < ApplicationController
     today = Date.current
     section = ->(klass) { @sections.find { |s| s.key == klass::KEY } }
     @calendar_section = section.(Dashboard::CalendarSection)
-    # Today's events for the calendar on phones, which shows the day — loaded
-    # as the Calendar's Day view does.
-    todays_events     = current_household.calendar_events.visible.in_range(today.beginning_of_day, today.end_of_day)
-                                         .includes(:calendar_source).chronological.to_a
-    @todays_all_day_events, @todays_timed_events = todays_events.partition(&:all_day?)
+    # Today's events for the calendar on narrower screens, a list of the day:
+    # all-day ones first, then by start time.
+    @todays_events    = current_household.calendar_events.visible.in_range(today.beginning_of_day, today.end_of_day)
+                                         .includes(:calendar_source).chronological.partition(&:all_day?).flatten
     @todays_chores    = section.(Dashboard::ChoresSection).chores_this_week.select { |chore| chore.scheduled_date == today }
     # In the order "Plan your week" set for working through them.
     @up_next_todos    = Todo.up_next(current_household)
