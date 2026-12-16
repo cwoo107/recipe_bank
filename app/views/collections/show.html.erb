@@ -1,13 +1,13 @@
 <%# On the web this page swaps into the "collection" frame on the collections
     list, and its links that leave it use turbo: false. In the app it's a
-    screen of its own: the title, Edit and Delete are in the bar (Delete
+    screen of its own: Edit and Delete are in the bar's Actions menu (Delete
     clicks the hidden web button), Back replaces "Back to collections", and
     links that leave the page are Turbo visits to _top (turbo: false can't
     be routed natively), as is Delete, so the app can pop the screen. %>
 <% leave_page = native_app? ? { turbo_frame: "_top" } : { turbo: false } %>
 <% native_title @collection.title %>
 <% if @collection.owned_by?(current_user) %>
-  <% native_button "Edit", href: edit_collection_path(@collection) %>
+  <% native_menu_item "Edit collection", href: edit_collection_path(@collection), icons: { ios: "pencil", android: "edit" } %>
   <% native_menu_item "Delete collection", click: "#delete-collection", icons: { ios: "trash", android: "delete" }, destructive: true %>
 <% end %>
 <%= turbo_frame_tag "collection" do %>

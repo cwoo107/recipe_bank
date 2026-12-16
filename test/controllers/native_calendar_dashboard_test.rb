@@ -15,6 +15,19 @@ class NativeCalendarDashboardTest < ActionDispatch::IntegrationTest
 
   # --- Calendar ---
 
+  test "the calendar's previous / next match the other screens' buttons in the app only" do
+    { day_calendars_path => "Day", week_calendars_path => "Week", month_calendars_path(year: 2026, month: 12) => "Month" }.each do |path, unit|
+      get path, headers: NATIVE
+      assert_response :success
+      [ "Previous", "Next" ].each do |label|
+        assert_select "a.bg-\\[\\#5f734c\\][data-turbo-action='replace'] span", text: "#{label} #{unit}", count: 1
+      end
+
+      get path
+      assert_select "a span", text: "Previous #{unit}", count: 0
+    end
+  end
+
   test "the calendar tab opens on the day view, which renders without a redirect" do
     tab = YAML.load_file(Rails.root.join("config/ruby_native.yml")).dig("tabs").find { |t| t["title"] == "Calendar" }
     assert_equal "/calendar/day", tab["path"]

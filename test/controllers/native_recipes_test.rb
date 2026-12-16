@@ -183,7 +183,7 @@ class NativeRecipesTest < ActionDispatch::IntegrationTest
     get collection_path(collection), headers: NATIVE
 
     assert_select "[data-page-title='#{collection.title}']"
-    assert_select "[data-native-button][data-native-title='Edit'][data-native-href='#{edit_collection_path(collection)}']"
+    assert_select "[data-native-button][data-native-title='Actions'] [data-native-menu-item][data-native-title='Edit collection'][data-native-href='#{edit_collection_path(collection)}']"
     assert_select "[data-native-menu-item][data-native-click='#delete-collection']"
     assert_select "button#delete-collection[data-turbo-frame='_top']"
     assert_select "button", text: /Back to collections/, count: 0
@@ -214,7 +214,7 @@ class NativeRecipesTest < ActionDispatch::IntegrationTest
     get collection_path(collections(:one)), headers: NATIVE
 
     assert_select "[data-page-title='#{collections(:one).title}']"
-    assert_select "[data-native-button][data-native-title='Edit']", 0
+    assert_select "[data-native-href='#{edit_collection_path(collections(:one))}']", 0
     assert_select "[data-native-menu-item][data-native-click='#delete-collection']", 0
   end
 
@@ -236,7 +236,7 @@ class NativeRecipesTest < ActionDispatch::IntegrationTest
     get ingredient_path(ingredient), headers: NATIVE
 
     assert_select "[data-page-title='#{ingredient.ingredient}']"
-    assert_select "[data-native-button][data-native-title='Edit'][data-native-href='#{edit_ingredient_path(ingredient)}']"
+    assert_select "[data-native-button][data-native-title='Actions'] [data-native-menu-item][data-native-title='Edit ingredient'][data-native-href='#{edit_ingredient_path(ingredient)}']"
     assert_select "[data-native-menu-item][data-native-click='#delete-ingredient']"
     assert_select "a[href='#{edit_ingredient_nutrition_fact_path(ingredient, ingredient.nutrition_fact)}'][data-turbo-frame='_top']"
     assert_select "[data-turbo='false']", 0

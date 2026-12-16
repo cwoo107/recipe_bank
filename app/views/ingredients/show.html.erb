@@ -2,11 +2,11 @@
     ingredients list, and its links leave that frame with turbo: false. The
     app opens it as a screen of its own, where links that leave the page are
     Turbo visits to _top instead (turbo: false can't be routed natively), the
-    bar has Back, and Edit / Delete live in the bar. %>
+    bar has Back, and Edit / Delete live in its Actions menu. %>
 <% leave_page = native_app? ? { turbo_frame: "_top" } : { turbo: false } %>
 <% native_title @ingredient.ingredient %>
 <% if @ingredient.editable_by?(current_user) %>
-  <% native_button "Edit", href: edit_ingredient_path(@ingredient) %>
+  <% native_menu_item "Edit ingredient", href: edit_ingredient_path(@ingredient), icons: { ios: "pencil", android: "edit" } %>
   <% native_menu_item "Delete ingredient", click: "#delete-ingredient", icons: { ios: "trash", android: "delete" }, destructive: true %>
 <% end %>
 <%= turbo_frame_tag "ingredient" do %>

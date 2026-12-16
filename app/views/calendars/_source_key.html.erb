@@ -1,0 +1,18 @@
+<%# The key for the calendar's colors: events are tinted by the calendar they
+    come from (CalendarsHelper#event_chip_classes). Styled like the Chore
+    Chart's (weekly_chores/_assignee_key). Only where the sidebar, which lists
+    the calendars itself, is hidden. Hidden calendars have no events showing,
+    so they're left out. Locals: sources. %>
+<% shown = sources.select(&:visible?) %>
+<% if shown.any? %>
+  <div id="calendar_source_key" aria-label="Which calendar each color belongs to"
+       class="lg:hidden mb-4 rounded-lg border border-gray-200 dark:border-white/10 bg-[var(--ivory)] dark:bg-[#1a1f16] px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-gray-600 dark:text-gray-300">
+    <span class="font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Key</span>
+    <% shown.each do |source| %>
+      <span class="inline-flex min-w-0 items-center gap-1.5">
+        <span class="inline-block size-3.5 shrink-0 rounded ring-1 ring-inset <%= source.color_classes[:bg] %> <%= source.color_classes[:ring] %>" aria-hidden="true"></span>
+        <span class="truncate"><%= source.name %></span>
+      </span>
+    <% end %>
+  </div>
+<% end %>
