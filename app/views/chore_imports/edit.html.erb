@@ -1,13 +1,19 @@
 <%= native_form_tag %>
 <% content_for :title, "Import chores: match columns" %>
+<%# Step 2 stays in the app's import modal (URL ends in /edit), with
+    Preview in the bar; the modal's Back is "Start again". %>
+<% native_title "Match columns" %>
+<% native_submit_button "Preview" %>
 <% sheet = @chore_import.sheet %>
 <% select_class = "block w-full rounded-md border border-gray-300 dark:border-white/20 bg-white dark:bg-[#242b1e] px-2.5 py-1.5 text-sm text-gray-900 dark:text-white focus:border-[#5f734c] focus:ring-2 focus:ring-[#5f734c]/20 focus:outline-none" %>
 <% columns = sheet.headers.each_with_index.map { |header, index| [ header, index ] } %>
 
 <div class="max-w-4xl mx-auto p-6">
+  <% unless native_app? %>
   <%= link_to "← Start again", new_chore_import_path,
               class: "text-sm font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]" %>
-  <h1 class="mt-2 text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3]">Match Columns</h1>
+  <% end %>
+  <h1 class="mt-2 text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden">Match Columns</h1>
   <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
     For each chore field, pick the column in <span class="font-medium text-gray-700 dark:text-gray-300"><%= @chore_import.source_filename %></span>
     that it comes from. We've guessed from the headers; anything left on "Don't import" is left blank.
@@ -36,7 +42,7 @@
       <% end %>
     </div>
 
-    <div class="mt-6 flex items-center gap-3">
+    <div class="mt-6 flex items-center gap-3 native-hidden">
       <%= submit_tag "Preview import", name: nil,
             class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer" %>
     </div>

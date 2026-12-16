@@ -1,10 +1,22 @@
 <% content_for :title, "Meals" %>
+<%# The app's bar: secondary actions live in it and "Add a meal" is a floating
+    button opening the form as a native modal. The web controls below stay in
+    the DOM (native-hidden) for the bar to click. %>
+<% compact = current_user.compact_meals_view? %>
+<% native_menu_item "Week stats", click: "#week-stats-toggle", icons: { ios: "chart.bar", android: "bar_chart" } %>
+<% native_menu_item compact ? "Detailed cards" : "Compact cards", click: "#compact-meals-toggle",
+                    icons: { ios: compact ? "rectangle.grid.1x2" : "list.bullet", android: compact ? "view_agenda" : "view_list" } %>
+<% native_menu_item "Print meal plan", href: week_section_pdf_path("meals", @date), icons: { ios: "printer", android: "print" } %>
+<% if household_admin? %>
+  <% native_menu_item "Recurring meals", href: recurring_meals_path, icons: { ios: "repeat", android: "repeat" } %>
+  <% native_fab icons: { ios: "plus", android: "add" }, title: "Add meal", href: new_meal_path(week: @date), color: :tint %>
+<% end %>
 
 <%# meal-board: drag a meal to another day or meal type (admins only). %>
 <div class="w-full"
      data-controller="meal-calendar week-stats <%= 'meal-board' if household_admin? %>">
   <%= render "meals/move_dialog" if household_admin? %>
-  <div class="sm:flex sm:items-center sm:justify-between">
+  <div class="sm:flex sm:items-center sm:justify-between native-hidden">
     <div>
       <h1 class="text-5xl  tracking-tight text-olive-800 dark:text-[#e8ede3]">
         <span class="text-[#5f734c]" style="font-family: 'Instrument Serif', serif;">Meal<span class="text-olive-800 dark:text-[#e8ede3]">Planning</span></span>
@@ -13,11 +25,11 @@
         <p class="text-sm text-gray-700 dark:text-gray-400">Meal plan for the week of <%= @date.strftime("%b %d, %Y") %>.</p>
 
         <%# Compact view toggle — flips the same user setting found on Account settings %>
-        <% compact = current_user.compact_meals_view? %>
         <%= button_to preferences_path,
               method: :patch,
               params: { user: { compact_meals_view: !compact } },
               form_class: "inline-flex",
+              id: "compact-meals-toggle",
               role: "switch",
               aria: { checked: compact },
               title: compact ? "Show detailed meal cards" : "Show compact meal cards",
@@ -31,7 +43,9 @@
     </div>
     <div class="mt-4 sm:ml-16 sm:mt-0">
       <div data-controller="dialog" data-action="click->dialog#backdropClose">
-        <% if household_admin? %>
+        <%# Not in the app, where Add meal is a native modal (and this frame
+            would load on every visit for nothing). %>
+        <% if household_admin? && !native_app? %>
         <dialog data-dialog-target="dialog" data-meal-calendar-target="dialog" class="dark:bg-[#1a1f16] w-11/12 sm:w-1/2 rounded-lg p-6 shadow-xl backdrop:bg-black/50">
           <%= turbo_frame_tag 'new_meal', src: new_meal_path(week: @date), data: { 'meal-calendar-target': 'frame' } do %>
           <% end %>
@@ -47,7 +61,7 @@
           Add a meal
         </button>
         <% end %>
-        <button type="button"
+        <button type="button" id="week-stats-toggle"
                 data-action="click->week-stats#toggle"
                 class="inline-flex items-center gap-x-2 rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20">
           <svg viewBox="0 0 20 20" fill="currentColor" class="-ml-0.5 size-5">
@@ -83,6 +97,7 @@
     <%# Week navigation %>
     <div class="flex items-center justify-between mb-4 gap-2">
       <%= link_to meals_path(date: @date - 1.week),
+                  data: native_haptic_data(:selection, **native_replace_data),
                   class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]" do %>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="-ml-0.5 size-5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
@@ -96,6 +111,7 @@
       </span>
 
       <%= link_to meals_path(date: @date + 1.week),
+                  data: native_haptic_data(:selection, **native_replace_data),
                   class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]" do %>
         <span class="hidden sm:inline">Next Week</span>
         <span class="sm:hidden">Next</span>

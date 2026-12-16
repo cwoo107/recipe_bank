@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" <%= tag.attributes data: { theme: current_theme }, class: ("dark" if current_theme == "dark") %>>
 <head>
-  <title><%= content_for(:title) || "RecipeBank" %></title>
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title><%= content_for(:title) || "HomemakersHaven" %></title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover<%= ",maximum-scale=1" if native_app? %>">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="application-name" content="RecipeBank">
   <meta name="mobile-web-app-capable" content="yes">
@@ -52,7 +52,8 @@
 
 <div id="flash"></div>
 <%= render 'shared/flash' if notice.present? || alert.present? %>
-<main class="w-full flex-1 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 native-inset-bottom">
+<main class="w-full flex-1 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 native-inset-bottom in-data-native-app:pt-3">
+  <%= render 'shared/native_page_title' if user_signed_in? %>
   <%= yield %>
 </main>
 <%= render 'shared/app_footer' if user_signed_in? && !native_app? && !content_for?(:navbar) %>

@@ -80,9 +80,11 @@
                   focus:outline-none focus:ring-2 focus:ring-[#5f734c] dark:focus:ring-[#7a8f62] resize-none" %>
   </div>
 
-  <div class="flex items-center justify-between pt-1">
+  <%# In the app the bar's Save clicks this (native_submit_button) and the
+      modal's close button cancels. %>
+  <div class="flex items-center justify-between pt-1 native-hidden">
     <div class="flex gap-2">
-      <%= f.submit event.new_record? ? "Create Event" : "Save Event",
+      <%= f.submit event.new_record? ? "Create Event" : "Save Event", id: "calendar-event-submit",
             class: "rounded-lg bg-[#5f734c] px-5 py-2.5 text-sm font-semibold text-white shadow-xs
                     hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer transition" %>
       <%= link_to "Cancel", return_to,

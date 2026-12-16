@@ -1,0 +1,11 @@
+<%# locals: (current:) %>
+<%# The app's switcher between the Recipes tab's three lists — the native
+    counterpart of the web's Recipes / Collections / Ingredients tab row.
+    Each is its own page (the web loads the other two into frames on the
+    recipes page), so the app's segments visit them, replacing the screen,
+    and a reload or a modal closing over one keeps you on the same list.
+    Rendered by recipes/index, collections/index and ingredients/index. %>
+<% native_segment "Recipes", href: recipes_path, selected: current == :recipes %>
+<% native_segment "Collections", href: collections_path, selected: current == :collections %>
+<% native_segment "Ingredients", href: ingredients_path, selected: current == :ingredients %>
+<% native_menu_item "Recipe tags", href: tags_path, icons: { ios: "tag", android: "sell" } %>

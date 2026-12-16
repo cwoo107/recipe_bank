@@ -1,12 +1,18 @@
 <%= native_form_tag %>
 <% content_for :title, "Help & support — HomemakersHaven" %>
 <% content_for :description, "Ask a question, get help with billing, report a bug or suggest a feature. We reply by email." %>
+<%# The app's bar (signed in, where this page uses the app layout): a short
+    title and Send, which clicks the form's (native-hidden) web button. %>
+<% native_title "Help & Support" %>
+<% native_submit_button "Send", click: "#support_form [type='submit']" %>
+<%# Signed out, the marketing layout draws no such bar, so nothing hides. %>
+<% native_hide = ("native-hidden" if user_signed_in?) %>
 <% support_request = @support_request %>
 <% label_class = "block text-sm/6 font-medium text-gray-900 dark:text-white" %>
 <% hint_class = "mt-1 text-xs text-gray-500 dark:text-gray-400" %>
 
 <div class="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-0">
-  <h1 class="font-serif text-4xl text-sage-900 dark:text-[#e8ede3]">Help &amp; support</h1>
+  <h1 class="font-serif text-4xl text-sage-900 dark:text-[#e8ede3] <%= native_hide %>">Help &amp; support</h1>
   <p class="mt-3 text-base text-gray-600 dark:text-gray-400">
     Use this form to ask a question, sort out something with your plan, tell us about a bug, or suggest a feature.
     It goes to a person on our team, and we'll reply by email. You can also write to <%= support_email_link %> directly.
@@ -100,7 +106,8 @@
       </div>
     <% end %>
 
-    <div class="flex items-center justify-end gap-x-4 border-t border-gray-100 pt-6 dark:border-white/10">
+    <%# Kept visible while impersonating, for the read-only note. %>
+    <div class="flex items-center justify-end gap-x-4 border-t border-gray-100 pt-6 dark:border-white/10 <%= native_hide unless impersonating? %>">
       <% if impersonating? %>
         <p class="text-sm text-gray-500 dark:text-gray-400">Read-only while viewing as <%= current_user.email %>.</p>
       <% end %>

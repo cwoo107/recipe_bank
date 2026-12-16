@@ -1,8 +1,12 @@
 <%= native_form_tag %>
 <% content_for :title, "New event" %>
+<%# A native modal in the app (URL ends in /new); Save in the bar clicks the form's
+    hidden submit. %>
+<% native_title "New event" %>
+<% native_submit_button "Save", click: "#calendar-event-submit" if @sources.any? %>
 
 <div class="max-w-lg mx-auto">
-  <h1 class="mb-6 text-4xl tracking-tight text-olive-800 dark:text-[#e8ede3]" style="font-family: 'Instrument Serif', serif;">New event</h1>
+  <h1 class="mb-6 text-4xl tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden" style="font-family: 'Instrument Serif', serif;">New event</h1>
 
   <% if @sources.empty? %>
     <p class="text-sm text-gray-600 dark:text-gray-400">

@@ -1,8 +1,12 @@
 <%= native_form_tag %>
 <% content_for :title, "Edit event" %>
+<%# A native modal in the app (URL ends in /edit); Save in the bar clicks the form's
+    hidden submit (by id: the Delete button below is a second form). %>
+<% native_title "Edit event" %>
+<% native_submit_button "Save", click: "#calendar-event-submit" if @sources.any? %>
 
 <div class="max-w-lg mx-auto">
-  <h1 class="mb-6 text-4xl tracking-tight text-olive-800 dark:text-[#e8ede3]" style="font-family: 'Instrument Serif', serif;">Edit event</h1>
+  <h1 class="mb-6 text-4xl tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden" style="font-family: 'Instrument Serif', serif;">Edit event</h1>
 
   <% if @sources.empty? %>
     <p class="text-sm text-gray-600 dark:text-gray-400">
@@ -15,7 +19,7 @@
     <div class="mt-6 border-t border-gray-100 dark:border-white/10 pt-4">
       <%= button_to "Delete event", calendar_event_path(@event), method: :delete,
             class: "text-sm text-dusty-rose-600 dark:text-dusty-rose-400 hover:text-dusty-rose-800 dark:hover:text-dusty-rose-200 transition cursor-pointer",
-            data: { turbo_confirm: "Delete this event?" } %>
+            data: native_haptic_data(:warning, turbo_confirm: "Delete this event?") %>
     </div>
   <% end %>
 </div>

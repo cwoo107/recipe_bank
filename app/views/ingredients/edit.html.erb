@@ -1,7 +1,13 @@
 <%= native_form_tag %>
-<%= turbo_frame_tag "ingredient" do %>
-  <div class="mx-auto max-w-2xl py-8">
-    <h2 class="text-2xl font-bold text-olive-800 dark:text-[#e8ede3] mb-6">Edit Ingredient</h2>
+<%# On the web this swaps into the "ingredient" frame on the ingredients list
+    or page. In the app it's a native modal (URL ends in /edit): Save in the
+    bar, and the frame targets _top so saving is a whole-page submit the app
+    can close the modal on (IngredientsController#update). %>
+<% native_title "Edit ingredient" %>
+<% native_submit_button "Save" %>
+<%= turbo_frame_tag "ingredient", target: ("_top" if native_app?) do %>
+  <div class="mx-auto max-w-2xl py-8 in-data-native-app:py-0">
+    <h2 class="text-2xl font-bold text-olive-800 dark:text-[#e8ede3] mb-6 native-hidden">Edit Ingredient</h2>
 
     <div class="bg-white dark:bg-white/5 rounded-2xl shadow-sm inset-ring inset-ring-gray-900/5 dark:inset-ring-white/10 px-8 py-10">
       <%= form_with model: @ingredient, class: "space-y-5" do |f| %>
@@ -60,17 +66,20 @@
           </div>
         </div>
 
-        <div class="flex gap-3 pt-2">
+        <div class="flex gap-3 pt-2 native-hidden">
           <%= f.submit "Update Ingredient",
                 class: "flex-1 rounded-lg px-4 py-2.5 bg-[#5f734c] hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] text-white font-semibold text-sm transition-colors cursor-pointer" %>
         </div>
       <% end %>
     </div>
 
+    <%# The modal has its own close in the app. %>
+    <% unless native_app? %>
     <div class="mt-4 text-center">
       <%= link_to "← Cancel", ingredient_path(@ingredient),
             data: { turbo_frame: "ingredient" },
             class: "text-sm font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]" %>
     </div>
+    <% end %>
   </div>
 <% end %>

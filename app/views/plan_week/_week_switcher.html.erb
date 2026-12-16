@@ -26,6 +26,7 @@
           <%= link_to plan_week_path(week: week),
                       "aria-current": selected ? "true" : nil,
                       title: "#{WeeklyPlan.week_range_label(week)}#{' — planned' if planned}",
+                      data: native_haptic_data(:selection, **native_replace_data),
                       class: [
                         "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium",
                         selected ? "bg-[#5f734c] text-white dark:bg-[#7a8f62]"

@@ -1,4 +1,8 @@
 <%= native_form_tag %>
-<%= turbo_frame_tag "new_restock_category" do %>
+<% content_for :title, "New restock category" %>
+<%# A native modal in the app (URL ends in /new) — see restock_items/new. %>
+<% native_title "Add list" %>
+<% native_submit_button "Save" %>
+<%= turbo_frame_tag "new_restock_category", target: ("_top" if native_app?) do %>
   <%= render "form", restock_category: @restock_category %>
 <% end %>

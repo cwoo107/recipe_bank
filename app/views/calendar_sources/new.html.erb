@@ -1,10 +1,13 @@
 <%= native_form_tag %>
 <%# calendar_sources/new.html.erb %>
 <% content_for :title, "Add Calendar" %>
+<%# A native modal in the app (URL ends in /new). %>
+<% native_title "Add calendar" %>
+<% native_submit_button "Connect", click: "#calendar-source-submit" %>
 
 <div class="max-w-lg mx-auto">
   <div class="mb-6">
-    <h1 class="text-4xl tracking-tight text-olive-800 dark:text-[#e8ede3]" style="font-family: 'Instrument Serif', serif;">
+    <h1 class="text-4xl tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden" style="font-family: 'Instrument Serif', serif;">
       <span class="text-[#5f734c]">Connect</span> Calendar
     </h1>
     <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Link a calendar to see all your events in one place.</p>

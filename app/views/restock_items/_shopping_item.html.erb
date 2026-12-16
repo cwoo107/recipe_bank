@@ -37,6 +37,7 @@
     <%= button_to bought ? mark_restock_restock_item_path(item) : mark_stocked_restock_item_path(item),
           method: :patch, params: { context: "shopping", date: date&.to_s, **(bought ? { previous_restocked: previous_restocked.to_s } : {}) },
           form_class: "w-full",
+          data: native_haptic_data(:selection),
           class: "flex w-full items-center gap-3 rounded px-2 py-2.5 text-left hover:bg-[#faf9f7] dark:hover:bg-[#1a1f16] cursor-pointer",
           aria: { pressed: bought, label: bought ? "Untick #{item.name}" : "Tick off #{item.name}" } do %>
       <%= row %>

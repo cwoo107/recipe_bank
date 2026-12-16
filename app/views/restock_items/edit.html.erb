@@ -1,4 +1,9 @@
 <%= native_form_tag %>
-<%= turbo_frame_tag "edit_restock_item_#{@restock_item.id}" do %>
+<% content_for :title, "Edit restock item" %>
+<%# A native modal in the app (URL ends in /edit), opened by tapping a card.
+    The check-in and Delete below are forms too, hence the submit's id. %>
+<% native_title "Edit item" %>
+<% native_submit_button "Save", click: "##{dom_id(@restock_item, :submit)}" %>
+<%= turbo_frame_tag "edit_restock_item_#{@restock_item.id}", target: ("_top" if native_app?) do %>
   <%= render "form", restock_item: @restock_item %>
 <% end %>

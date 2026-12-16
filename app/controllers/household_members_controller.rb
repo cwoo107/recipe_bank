@@ -35,7 +35,9 @@ class HouseholdMembersController < ApplicationController
       # Listing someone beyond the family size bumps it (Household#grow_family_size_to_fit_members!).
       family_size_after = current_household.reload.family_size
       offer_family_size_adjustment(family_size_before, family_size_after) if family_size_after != family_size_before
-      redirect_to household_path
+      # In the app the form is a native modal: close it and reload the
+      # household page under it.
+      native_refresh_or_redirect_to household_path
     else
       @email = invite_params[:email]
       render :new, status: :unprocessable_entity
@@ -53,7 +55,7 @@ class HouseholdMembersController < ApplicationController
 
     if saved
       notice = "#{@member.name} can now sign in — we emailed #{email} a link to set their password." if giving_login
-      redirect_to household_path, notice:, status: :see_other
+      native_refresh_or_redirect_to household_path, notice:, status: :see_other
     else
       @email = email
       render :edit, status: :unprocessable_entity
@@ -64,7 +66,7 @@ class HouseholdMembersController < ApplicationController
   def update_password
     user = @member.user
     if user.update(params.expect(user: [ :password, :password_confirmation ]))
-      redirect_to household_path, notice: "#{@member.name}'s password was changed.", status: :see_other
+      native_refresh_or_redirect_to household_path, notice: "#{@member.name}'s password was changed.", status: :see_other
     else
       @password_errors = user.errors.full_messages
       render :edit, status: :unprocessable_entity
@@ -74,7 +76,7 @@ class HouseholdMembersController < ApplicationController
   # Or emails them a link to choose a new one themselves.
   def send_password_reset
     @member.user.send_reset_password_instructions
-    redirect_to household_path, notice: "We emailed #{@member.user.email} a link to reset their password.", status: :see_other
+    native_refresh_or_redirect_to household_path, notice: "We emailed #{@member.user.email} a link to reset their password.", status: :see_other
   end
 
   def destroy
@@ -83,7 +85,7 @@ class HouseholdMembersController < ApplicationController
     end
 
     current_household.remove_member!(@member)
-    redirect_to household_path, notice: "#{@member.name} was removed.", status: :see_other
+    native_refresh_or_redirect_to household_path, notice: "#{@member.name} was removed.", status: :see_other
   end
 
   private

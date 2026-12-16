@@ -27,7 +27,7 @@
   </details>
 
   <div class="mt-6">
-    <%= button_to "Mark as read", plan_week_step_path(section: section.key, week: section.week_start), method: :patch, params: { status: "done" },
+    <%= button_to "Mark as read", plan_week_step_path(section: section.key, week: section.week_start), method: :patch, params: { status: "done" }, form: { data: native_replace_data },
                   class: primary %>
   </div>
 <% else %>

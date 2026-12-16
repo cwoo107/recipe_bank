@@ -1,12 +1,17 @@
 <%= native_form_tag %>
 <% content_for :title, "Import chores: preview" %>
+<%# In the app the preview is a pushed screen (the modal closes on the way
+    here); the bar has Back, so the in-page back and Cancel links go. %>
+<% native_title "Preview import" %>
 <% th = "px-3 py-2 text-left font-semibold text-gray-900 dark:text-white whitespace-nowrap" %>
 <% td = "px-3 py-2 text-gray-700 dark:text-gray-300 align-top" %>
 
 <div class="max-w-5xl mx-auto p-6">
+  <% unless native_app? %>
   <%= link_to "← Back to matching columns", edit_chore_import_path(@chore_import),
               class: "text-sm font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]" %>
-  <h1 class="mt-2 text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3]">Preview Import</h1>
+  <% end %>
+  <h1 class="mt-2 text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden">Preview Import</h1>
   <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
     <%= pluralize(@to_add.size, "chore") %> will be added<% if @skipped.any? %> and <%= @skipped.size %> skipped<% end %>.
     Nothing already on your chart is changed. A frequency we don't recognise is added as Weekly, and a name we can't find
@@ -17,11 +22,13 @@
   <div class="mt-6 flex flex-wrap items-center gap-3">
     <% if @to_add.any? %>
       <%= button_to "Import #{pluralize(@to_add.size, 'chore')}", chore_import_confirmation_path(@chore_import),
-            form: { data: { turbo: false } },
+            form: { data: ({ turbo: false } unless native_app?) },
             class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer" %>
     <% end %>
+    <% unless native_app? %>
     <%= link_to "Cancel", weekly_chores_path(view: "table"),
           class: "text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white" %>
+    <% end %>
   </div>
 
   <% if @to_add.any? %>

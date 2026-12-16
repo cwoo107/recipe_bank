@@ -1,10 +1,18 @@
 <%= native_form_tag %>
-<%= turbo_frame_tag "new_restock_item" do %>
+<% content_for :title, "New restock item" %>
+<%# A native modal in the app (URL ends in /new) — the FAB and each list's
+    quick add link here. Save in the bar clicks the hidden web submit; the
+    frame targets _top so the save is a real page submission the app can
+    close the modal on. %>
+<% native_title "Add item" %>
+<% native_submit_button "Save", click: "##{dom_id(@restock_item, :submit)}" %>
+<%= turbo_frame_tag "new_restock_item", target: ("_top" if native_app?) do %>
   <%= render "form", restock_item: @restock_item %>
 <% end %>
 
-<%# Also render in per-list turbo frames if restock_category_id param present %>
-<% if params[:restock_category_id].present? %>
+<%# Also render in per-list turbo frames if restock_category_id param present
+    (the web's quick-add dialogs; the app shows just the one form). %>
+<% if params[:restock_category_id].present? && !native_app? %>
   <%= turbo_frame_tag "new_restock_item_#{params[:restock_category_id]}" do %>
     <%= render "form", restock_item: @restock_item %>
   <% end %>

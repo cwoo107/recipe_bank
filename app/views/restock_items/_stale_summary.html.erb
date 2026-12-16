@@ -6,12 +6,12 @@
   <% if filtered %>
     <p class="mb-6 text-sm text-gray-700 dark:text-gray-400">
       Showing <%= pluralize(count, "item") %> not restocked in <%= RestockItem::STALE_AFTER.in_days.to_i %>+ days.
-      <%= link_to "Show all items", restock_items_path,
+      <%= link_to "Show all items", restock_items_path, data: native_replace_data,
                   class: "font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]" %>
     </p>
   <% elsif count.positive? %>
     <p class="mb-6 text-sm text-gray-700 dark:text-gray-400">
-      <%= link_to restock_items_path(stale: 1),
+      <%= link_to restock_items_path(stale: 1), data: native_replace_data,
                   class: "font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]" do %>
         <%= pluralize(count, "item") %> <%= count == 1 ? "hasn't" : "haven't" %> been restocked in <%= RestockItem::STALE_AFTER.in_days.to_i %>+ days
       <% end %>

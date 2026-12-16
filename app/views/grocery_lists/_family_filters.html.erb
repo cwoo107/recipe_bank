@@ -6,7 +6,8 @@
     (GroceryList.broadcast_family_filters). %>
 <div id="grocery_family_filters" class="contents">
   <% Ingredient::FAMILIES.each_key.select { |family| families.include?(family) }.each do |family| %>
-    <%= link_to grocery_lists_path(filter: family, date: date) do %>
+    <%# Swaps the screen in the app rather than stacking one per filter. %>
+    <%= link_to grocery_lists_path(filter: family, date: date), data: native_replace_data do %>
       <%= ingredient_family_tag(family) %>
     <% end %>
   <% end %>

@@ -123,8 +123,15 @@
   </div>
 
   <%# ── Submit ── %>
-  <div class="flex items-center gap-3 pt-2">
-    <%= f.submit source.new_record? ? "Connect Calendar" : "Save Changes", data: { turbo: false },
+  <%# On the website this posts without Turbo, so saving an edit gets the HTML
+      redirect back to the calendar rather than update.turbo_stream's refresh
+      of this form. In the app the page is a native modal, and a non-Turbo
+      submission would load the calendar inside it, so there Turbo submits
+      and the controller closes the modal (native_refresh_or_redirect_to).
+      The bar's Save clicks this button; the modal's close button cancels. %>
+  <div class="flex items-center gap-3 pt-2 native-hidden">
+    <%= f.submit source.new_record? ? "Connect Calendar" : "Save Changes", id: "calendar-source-submit",
+          data: { turbo: (false unless native_app?) },
           class: "rounded-lg bg-[#5f734c] px-5 py-2.5 text-sm font-semibold text-white shadow-xs
                   hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer transition" %>
     <%= link_to "Cancel", calendars_path,

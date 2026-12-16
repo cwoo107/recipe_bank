@@ -46,7 +46,9 @@ class RestockMatchesController < ApplicationController
     linked = suggestions.count { |suggestion| confirmed.include?(suggestion.key) }
     notice = linked.zero? ? "Got it — none of those are on your restock list." :
                             "Linked #{helpers.pluralize(linked, 'grocery item')} to your restock list."
-    redirect_to grocery_lists_path(date: @date), notice:, status: :see_other
+    # In the app this form is a native modal over the list: close it and
+    # reload the list, where the notice shows as a toast.
+    native_refresh_or_redirect_to grocery_lists_path(date: @date), notice:, status: :see_other
   end
 
   private

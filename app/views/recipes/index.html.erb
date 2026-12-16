@@ -1,4 +1,13 @@
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<%# The app's bar: the Recipes / Collections / Ingredients switcher, "New
+    recipe" as a floating button and importing in the More menu (both open
+    as native modals). The web heading, tab row and buttons are hidden there. %>
+<% native_title "Recipes" %>
+<%= render "recipes/native_sections", current: :recipes %>
+<% if household_admin? %>
+  <% native_menu_item "Import a recipe", href: new_recipe_import_path, icons: { ios: "square.and.arrow.down", android: "download" } %>
+  <% native_fab icons: { ios: "plus", android: "add" }, title: "New recipe", href: new_recipe_path, color: :tint %>
+<% end %>
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 native-hidden">
   <div>
     <h1 class="text-5xl  tracking-tight text-olive-800 dark:text-[#e8ede3]">
       <span class="text-[#5f734c]" style="font-family: 'Instrument Serif', serif;"> Recipe<span class="text-olive-800 dark:text-[#e8ede3]">Bank</span></span>
@@ -6,7 +15,7 @@
   </div>
 </div>
 <div data-controller="tabs" class="mb-6">
-  <div class="flex border-b border-gray-200 dark:border-white/10">
+  <div class="flex border-b border-gray-200 dark:border-white/10 native-hidden">
     <button type="button"
             data-tabs-target="tab"
             data-action="click->tabs#show"
@@ -38,10 +47,10 @@
       Recipe tags
     </button>
   </div>
-  <div id="recipes-panel" data-tabs-target="panel" class="mt-6">
+  <div id="recipes-panel" data-tabs-target="panel" class="mt-6 in-data-native-app:mt-0">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 native-hidden">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-8 text-[#5f734c] dark:text-[#7a8f62]">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
           </svg>
@@ -54,7 +63,7 @@
         </p>
       </div>
       <% if household_admin? %>
-      <div class="flex flex-row sm:flex-col gap-2">
+      <div class="flex flex-row sm:flex-col gap-2 native-hidden">
         <%= link_to new_recipe_import_path,
                     class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]" do %>
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="-ml-0.5 size-5">
@@ -75,11 +84,14 @@
       <% end %>
     </div>
 
-    <%# Scope: the household's own recipes (default) or the public pool %>
+    <%# Scope: the household's own recipes (default) or the public pool.
+        In the app switching (or filtering by tag below) swaps this screen
+        rather than stacking another. %>
     <div class="mt-6 inline-flex rounded-lg bg-gray-100 p-1 dark:bg-white/5">
       <% [["household", "Our Recipes"], ["public", "Browse Public"]].each do |value, label| %>
         <% active = @scope == value %>
         <%= link_to label, recipes_list_path(scope: value),
+                    data: native_haptic_data(:selection, **native_replace_data),
                     class: "rounded-md px-3.5 py-1.5 text-sm font-medium transition #{active ? 'bg-white text-[#5f734c] shadow-xs dark:bg-white/10 dark:text-[#7a8f62]' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}" %>
       <% end %>
     </div>
@@ -88,7 +100,7 @@
       <%# Tag filters %>
       <div class="my-2 flex flex-wrap gap-2">
         <% current_household.tags.ordered.each do |tag| %>
-          <%= link_to recipes_list_path(query: tag.tag) do %>
+          <%= link_to recipes_list_path(query: tag.tag), data: native_haptic_data(:selection, **native_replace_data) do %>
         <span class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium inset-ring inset-ring-gray-900/10 dark:inset-ring-white/10"
               style="background-color: <%= tag.color %>20; color: <%= tag.color %>;">
           <%= tag.tag %>
@@ -96,7 +108,7 @@
           <% end %>
         <% end %>
         <% if params[:query].present? %>
-          <%= link_to recipes_list_path(query: nil) do %>
+          <%= link_to recipes_list_path(query: nil), data: native_haptic_data(:selection, **native_replace_data) do %>
         <span class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium inset-ring inset-ring-gray-900/10 dark:inset-ring-white/10">
           clear filter
         </span>
@@ -183,13 +195,25 @@
                   <div class="px-2 py-0.5"><%= render 'recipes/save_button', recipe: recipe, saved: @saved_source_ids.include?(recipe.id) %></div>
                 <% else %>
                   <%= render 'collections/collection_button', recipe: recipe %>
-                  <%= render 'recipes/duplicate_button', recipe: recipe, style: :link, class_name: action, form_class: "flex" %>
+                  <%# In the app, Copy / Edit / Delete are in the row's native
+                      "•••" menu, which clicks these (hidden) controls. %>
+                  <%= render 'recipes/duplicate_button', recipe: recipe, style: :link, class_name: action, form_class: "flex native-hidden", id: dom_id(recipe, :copy) %>
                   <% if household_admin? && recipe.owned_by?(current_user) %>
-                    <%= link_to "Edit", edit_recipe_path(recipe), class: "#{action} text-[#5f734c] dark:text-[#7a8f62]" %>
+                    <%= link_to "Edit", edit_recipe_path(recipe), class: "#{action} text-[#5f734c] dark:text-[#7a8f62] native-hidden" %>
                     <%= button_to "Delete", recipe_path(recipe), method: :delete,
-                                  form_class: "flex",
-                                  data: { turbo_confirm: "Delete \"#{recipe.title}\"?" },
+                                  id: dom_id(recipe, :delete),
+                                  form_class: "flex native-hidden",
+                                  data: native_haptic_data(:warning, turbo_confirm: "Delete \"#{recipe.title}\"?"),
                                   class: "#{action} text-dusty-rose-600 dark:text-dusty-rose-400" %>
+                  <% end %>
+                  <% if household_admin? %>
+                    <%= native_row_menu(recipe, label: "Actions for #{recipe.title}", class: "ml-auto") do |menu| %>
+                      <% menu.item "Make a copy", click: "##{dom_id(recipe, :copy)}", icons: { ios: "doc.on.doc", android: "content_copy" } %>
+                      <% if recipe.owned_by?(current_user) %>
+                        <% menu.item "Edit", href: edit_recipe_path(recipe), icons: { ios: "pencil", android: "edit" } %>
+                        <% menu.item "Delete", click: "##{dom_id(recipe, :delete)}", icons: { ios: "trash", android: "delete" }, destructive: true %>
+                      <% end %>
+                    <% end %>
                   <% end %>
                 <% end %>
               </div>
@@ -285,7 +309,7 @@
           <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">No public recipes found</h3>
           <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Try a different search, or head back to your own recipes.</p>
           <div class="mt-6">
-            <%= link_to "Our Recipes", recipes_path,
+            <%= link_to "Our Recipes", recipes_path, data: native_replace_data,
                         class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]" %>
           </div>
         <% else %>
@@ -296,7 +320,7 @@
             <%= link_to "New Recipe", new_recipe_path,
                         class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]" %>
             <% end %>
-            <%= link_to "Browse Public Recipes", recipes_list_path(scope: "public"),
+            <%= link_to "Browse Public Recipes", recipes_list_path(scope: "public"), data: native_replace_data,
                         class: "inline-flex items-center gap-x-2 rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring-white/5 dark:hover:bg-white/20" %>
           </div>
         <% end %>
@@ -305,6 +329,9 @@
     <% end %>
   </div>
 
+  <%# The app's segments visit these lists as pages of their own, so it
+      doesn't load them here. %>
+  <% unless native_app? %>
   <div id="collections-panel" data-tabs-target="panel" class="mt-6 hidden">
     <%= turbo_frame_tag "collections-index", src: collections_path, lazy: true %>
   </div>
@@ -318,4 +345,5 @@
         Turbo takes only the contents of the frame tags/index sends back, not its target. %>
     <%= turbo_frame_tag "tags-index", src: tags_path, lazy: true, target: "_top" %>
   </div>
+  <% end %>
 </div>

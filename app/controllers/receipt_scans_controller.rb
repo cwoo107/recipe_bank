@@ -85,7 +85,9 @@ class ReceiptScansController < ApplicationController
     notice = "Checked off #{helpers.pluralize(result[:checked], 'item')} for the week of #{@receipt_scan.week_of.strftime('%b %d')}."
     notice += " Updated #{helpers.pluralize(result[:prices], 'price')}." if result[:prices].positive?
 
-    redirect_to grocery_lists_path(date: @receipt_scan.week_of), notice: notice, status: :see_other
+    # In the app the scan's page was pushed over the list (the upload modal
+    # closed onto it): pop back to the list, which reloads with the toast.
+    native_recede_or_redirect_to grocery_lists_path(date: @receipt_scan.week_of), notice: notice, status: :see_other
   end
 
   private

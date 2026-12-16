@@ -1,7 +1,10 @@
 <%= native_form_tag %>
-<%= turbo_frame_tag "recurring_meals_list" do %>
+<%# A native modal in the app (URL ends in /edit) — see meals/new. %>
+<% native_title "Edit recurring meal" %>
+<% native_submit_button "Save" %>
+<%= turbo_frame_tag "recurring_meals_list", target: ("_top" if native_app?) do %>
   <div class="space-y-4">
-    <h2 class="text-xl font-semibold text-olive-800 dark:text-[#e8ede3]" style="font-family: 'Instrument Serif', serif">
+    <h2 class="native-hidden text-xl font-semibold text-olive-800 dark:text-[#e8ede3]" style="font-family: 'Instrument Serif', serif">
       Edit recurring meal
     </h2>
 

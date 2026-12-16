@@ -22,7 +22,7 @@
   <meta name="twitter:description" content="<%= page_description %>">
   <meta name="twitter:image" content="<%= page_image %>">
 
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover<%= ",maximum-scale=1" if native_app? %>">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="application-name" content="HomemakersHaven">
   <meta name="mobile-web-app-capable" content="yes">
@@ -50,7 +50,14 @@
 <%= render 'shared/impersonation_banner' %>
 <% if devise_controller? %>
   <%= native_form_tag %>
-  <%= native_navbar_tag(content_for(:title) || "HomemakersHaven") %>
+  <% if user_signed_in? %>
+    <%# Account settings: the app's usual bar and tabs, so the page's own
+        title and Save button (NativeHelper) show up. %>
+    <%= native_tabs_tag %>
+    <%= render 'shared/native_navbar' %>
+  <% else %>
+    <%= native_navbar_tag(content_for(:title) || "HomemakersHaven") %>
+  <% end %>
 <% end %>
 <%= render 'static_pages/navbar' unless native_app? %>
 
@@ -58,6 +65,9 @@
 <%= render 'shared/flash' if notice.present? || alert.present? %>
 
 <main class="native-inset">
+  <% if devise_controller? && user_signed_in? %>
+    <div class="px-4 pt-3"><%= render 'shared/native_page_title' %></div>
+  <% end %>
   <%= yield %>
 </main>
 

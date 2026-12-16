@@ -12,7 +12,9 @@ class CalendarSourcesController < ApplicationController
     @source = current_household.calendar_sources.build(source_params)
     @source.user = current_user
     if @source.save
-      redirect_to calendars_path, notice: "#{@source.name} connected."
+      # In the app the form is a native modal: close it and reload the
+      # calendar underneath.
+      native_refresh_or_redirect_to calendars_path, notice: "#{@source.name} connected."
     else
       render :new, status: :unprocessable_entity
     end
@@ -23,8 +25,9 @@ class CalendarSourcesController < ApplicationController
   def update
     if @source.update(source_params)
       respond_to do |format|
-        format.html { redirect_to calendars_path, notice: "Calendar updated." }
-        format.turbo_stream
+        format.html { native_refresh_or_redirect_to calendars_path, notice: "Calendar updated." }
+        # A stream can't close the app's modal (see NativeNavigation).
+        format.turbo_stream unless native_app?
       end
     else
       render :edit, status: :unprocessable_entity
@@ -33,7 +36,7 @@ class CalendarSourcesController < ApplicationController
 
   def destroy
     @source.destroy
-    redirect_to calendars_path, notice: "Calendar removed."
+    native_refresh_or_redirect_to calendars_path, notice: "Calendar removed."
   end
 
   def toggle_visible

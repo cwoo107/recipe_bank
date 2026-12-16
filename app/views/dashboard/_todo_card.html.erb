@@ -3,7 +3,8 @@
     (weekly_chores/_weekly_chore): the assignee's color, and a checkbox that
     fades the card out and marks it done (up_next_todo_controller.js) —
     TodosController#move then brings in the next one, faded in (fade_in).
-    Clicking the card opens its edit dialog (tap_edit_controller.js). %>
+    Clicking the card opens its edit dialog (tap_edit_controller.js) — in
+    the app, the to-do's edit page instead, which opens as a native modal. %>
 <% movable  = todo_movable?(todo) %>
 <% editable = todo_editable?(todo) %>
 <div id="dashboard_todo_<%= todo.id %>"
@@ -12,7 +13,9 @@
      title="<%= chore_card_assignee_label(todo.assignee) %>"
      class="group relative rounded-md border <%= chore_card_color_classes(todo.assignee) %> p-2 shadow-sm hover:shadow-md transition-[opacity,box-shadow] duration-300 <%= 'starting:opacity-0' if fade_in %> <%= 'cursor-pointer' if editable %> has-[[data-tap-edit-target]:focus-visible]:ring-2 has-[[data-tap-edit-target]:focus-visible]:ring-[#5f734c]">
 
-  <% if editable %>
+  <% if editable && native_app? %>
+    <%= link_to "Edit task", edit_todo_path(todo), class: "sr-only", data: { tap_edit_target: "edit" } %>
+  <% elsif editable %>
     <div class="contents" data-controller="dialog" data-action="click->dialog#backdropClose">
       <dialog data-dialog-target="dialog" class="dark:bg-[#1a1f16] w-11/12 sm:w-1/2 rounded-lg p-6 shadow-xl backdrop:bg-black/50">
         <%= render "shared/dialog_close_x" %>

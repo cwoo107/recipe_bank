@@ -1,11 +1,20 @@
 <% content_for :title, "Dashboard" %>
+<%# "ThisWeek" / "NextWeek" / "LastWeek" — or "Week of Oct 26" further out. %>
+<% offset = (@week_start - Date.current.beginning_of_week).to_i / 7 %>
+<% lead, rest = { 0 => %w[This Week], 1 => %w[Next Week], -1 => %w[Last Week] }.fetch(offset) { [ "Week", " of #{@week_start.strftime('%b %-d')}" ] } %>
+<%# The app's bar: Print and Plan next week are menu items (the web buttons'
+    row is hidden there, along with the big heading — the week shows between
+    the arrows instead, which swap the screen rather than stack weeks). %>
+<% native_menu_item(@this_week ? "Print this week's plan" : "Print plan for week of #{@week_start.strftime('%b %-d')}",
+                    href: new_week_print_path(week: @week_start), icons: { ios: "printer", android: "print" }) %>
+<% if household_admin? && !@nothing_planned %>
+  <% native_menu_item "Plan #{WeeklyPlan.week_label(@next_week_to_plan).downcase_first}", href: plan_week_path(week: @next_week_to_plan),
+                      icons: { ios: "checklist", android: "checklist" } %>
+<% end %>
 
 <div class="w-full">
-  <div class="sm:flex sm:items-center sm:justify-between mb-8">
+  <div class="sm:flex sm:items-center sm:justify-between mb-8 native-hidden">
     <div>
-      <%# "ThisWeek" / "NextWeek" / "LastWeek" — or "Week of Oct 26" further out. %>
-      <% offset = (@week_start - Date.current.beginning_of_week).to_i / 7 %>
-      <% lead, rest = { 0 => %w[This Week], 1 => %w[Next Week], -1 => %w[Last Week] }.fetch(offset) { [ "Week", " of #{@week_start.strftime('%b %-d')}" ] } %>
       <h1 class="text-5xl tracking-tight text-olive-800 dark:text-[#e8ede3]">
         <span class="text-[#5f734c]" style="font-family: 'Instrument Serif', serif;"><%= lead %><span class="text-olive-800 dark:text-[#e8ede3]"><%= rest %></span></span>
       </h1>
@@ -31,7 +40,7 @@
   <%# Week navigation — the same as the meal planner's; the whole page follows. %>
   <% nav = "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]" %>
   <div class="mb-8 flex items-center justify-between gap-2">
-    <%= link_to dashboard_path(date: (@week_start - 1.week).iso8601), class: nav do %>
+    <%= link_to dashboard_path(date: (@week_start - 1.week).iso8601), class: nav, data: native_haptic_data(:selection, **native_replace_data) do %>
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="-ml-0.5 size-5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
       </svg>
@@ -39,11 +48,13 @@
       <span class="sm:hidden">Prev</span>
     <% end %>
 
-    <span class="text-sm font-medium text-gray-700 dark:text-gray-300 sm:hidden">
+    <%# In the app, at every width, this stands in for the hidden heading. %>
+    <span class="text-sm font-medium text-gray-700 dark:text-gray-300 <%= 'sm:hidden' unless native_app? %>">
+      <% if native_app? && offset.between?(-1, 1) %><%= "#{lead} #{rest.downcase}" %> · <% end %>
       <%= @week_start.strftime("%b %d") %> – <%= (@week_start + 6.days).strftime("%b %d") %>
     </span>
 
-    <%= link_to dashboard_path(date: (@week_start + 1.week).iso8601), class: nav do %>
+    <%= link_to dashboard_path(date: (@week_start + 1.week).iso8601), class: nav, data: native_haptic_data(:selection, **native_replace_data) do %>
       <span class="hidden sm:inline">Next Week</span>
       <span class="sm:hidden">Next</span>
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="-ml-0.5 size-5">

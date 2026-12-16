@@ -1,8 +1,14 @@
 <%= native_form_tag %>
+<% content_for :title, "Edit #{@member.name}" %>
+<%# On the web this swaps into the household page's members frame; in the app
+    it's a native modal (URL ends in /edit). The page can also hold the
+    password forms, so the bar's Save names the member form by its action. %>
+<% native_title "Edit member" %>
+<% native_submit_button "Save", click: "main form[action='#{household_member_path(@member)}'] [type='submit']" %>
 <%= turbo_frame_tag "household_members" do %>
   <div class="overflow-hidden rounded-xl border border-sage-100 bg-white shadow-sm p-6 dark:border-white/10 dark:bg-[#1a1f16]">
-    <p class="text-xs font-semibold uppercase tracking-widest text-sage-400 dark:text-gray-400">Household</p>
-    <h2 class="mt-1 font-serif text-2xl text-sage-900 dark:text-[#e8ede3]">Edit <%= @member.name %></h2>
+    <p class="text-xs font-semibold uppercase tracking-widest text-sage-400 dark:text-gray-400 native-hidden">Household</p>
+    <h2 class="mt-1 font-serif text-2xl text-sage-900 dark:text-[#e8ede3] native-hidden">Edit <%= @member.name %></h2>
 
     <div class="mt-6">
       <%= render "form", member: @member %>

@@ -41,6 +41,13 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   protected
 
+  # Saved from Account settings in the app: reload that screen in place (where
+  # Devise's "updated" notice shows as a toast) rather than push the dashboard
+  # on top of it. The website goes where Devise sends it, as before.
+  def after_update_path_for(resource)
+    native_app? ? turbo_refresh_historical_location_url : super
+  end
+
   # Accounts made with Google / Apple have a random password they've never
   # seen, so until they choose one (which clears awaiting_first_password)
   # changes don't ask for the current one.

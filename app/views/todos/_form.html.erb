@@ -3,12 +3,16 @@
 <%# A new-task form is left standing by the create stream, so it blanks
     itself once saved — the dialog stays up for the next task in a row,
     without the last one still sitting in the fields. %>
+<%# The heading and web Save hide in the app only on the full-page form (a
+    native modal, where the bar has the title and Save) — not where the form
+    loads into a web dialog's frame, like the dashboard's Up next. %>
+<% in_native_modal = native_app? && !turbo_frame_request? %>
 <%= form_with model: todo,
       data: { controller: "dialog-form",
               dialog_form_clear_on_success_value: todo.new_record?,
               action: "turbo:submit-end->dialog-form#submitEnd" } do |f| %>
 
-  <div class="mb-5">
+  <div class="mb-5 <%= 'native-hidden' if in_native_modal %>">
     <h3 class="text-2xl font-semibold text-olive-800 dark:text-[#e8ede3]"
         style="font-family: 'Instrument Serif', serif;">
       <%= todo.new_record? ? "New task" : "Edit task" %>
@@ -141,7 +145,8 @@
     <% end %>
   </div>
 
-  <div class="flex gap-3">
+  <%# In the app's modal the navbar's Save clicks this (native_submit_button). %>
+  <div class="flex gap-3 <%= 'native-hidden' if in_native_modal %>">
     <%= f.submit todo.new_record? ? "Create task" : "Save changes",
           class: "inline-flex items-center rounded-md bg-[#5f734c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer transition-colors" %>
   </div>

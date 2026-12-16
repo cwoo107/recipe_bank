@@ -1,8 +1,12 @@
 <%= native_form_tag %>
 <% content_for :title, "New Chore" %>
+<%# A native modal in the app (URL ends in /new): Save in the bar clicks the
+    form's hidden web submit. %>
+<% native_title "New chore" %>
+<% native_submit_button "Save" %>
 
 <div class="w-full max-w-2xl mx-auto">
-  <h1 class="text-3xl text-olive-800 dark:text-[#e8ede3] mb-6" style="font-family: 'Instrument Serif', serif;">New chore</h1>
+  <h1 class="text-3xl text-olive-800 dark:text-[#e8ede3] mb-6 native-hidden" style="font-family: 'Instrument Serif', serif;">New chore</h1>
 
   <div class="rounded-lg border border-gray-200 dark:border-white/10 bg-[var(--ivory)] dark:bg-[#1a1f16] p-4 sm:p-6">
     <%= render "form", chore: @chore %>

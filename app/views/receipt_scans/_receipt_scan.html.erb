@@ -20,7 +20,7 @@
   <% end %>
 
   <% if receipt_scan.awaiting_confirmation? %>
-    <%= render "receipt_scans/review", receipt_scan: receipt_scan %>
+    <%= render "receipt_scans/review", receipt_scan: receipt_scan, bar_submit: local_assigns[:bar_submit] %>
   <% end %>
 
   <% if receipt_scan.applied? %>

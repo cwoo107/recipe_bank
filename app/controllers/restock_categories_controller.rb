@@ -13,8 +13,10 @@ class RestockCategoriesController < ApplicationController
 
     if @restock_category.save
       respond_to do |format|
-        format.turbo_stream
-        format.html { redirect_to restock_items_path }
+        # The web dialog adds the list in place; the app's form is a native
+        # modal that has to close (see NativeNavigation).
+        format.turbo_stream unless native_app?
+        format.html { native_refresh_or_redirect_to restock_items_path }
       end
     else
       render :new, status: :unprocessable_entity
@@ -41,8 +43,8 @@ class RestockCategoriesController < ApplicationController
   def update
     if @restock_category.update(restock_category_params)
       respond_to do |format|
-        format.turbo_stream
-        format.html { redirect_to restock_items_path }
+        format.turbo_stream unless native_app?
+        format.html { native_refresh_or_redirect_to restock_items_path }
       end
     else
       render :edit, status: :unprocessable_entity

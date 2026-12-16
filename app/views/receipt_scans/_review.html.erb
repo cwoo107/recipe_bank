@@ -1,4 +1,5 @@
-<%# Locals: receipt_scan (required) — waiting on the user. Ticked lines are
+<%# Locals: receipt_scan (required) — waiting on the user. bar_submit: the
+    app's bar has a "Check off" button that clicks this one (hidden). Ticked lines are
     checked off the week's list; ticked prices replace the ingredient's.
     Unmatched lines change nothing. %>
 <% items = receipt_scan.line_items %>
@@ -110,8 +111,8 @@
       <% end %>
     </ul>
 
-    <div class="mt-5 flex items-center gap-3 border-t border-gray-200 pt-4 dark:border-white/10">
-      <%= submit_tag "Check off for week of #{receipt_scan.week_of.strftime('%b %d')}",
+    <div class="mt-5 flex items-center gap-3 border-t border-gray-200 pt-4 dark:border-white/10 <%= 'native-hidden' if local_assigns[:bar_submit] %>">
+      <%= submit_tag "Check off for week of #{receipt_scan.week_of.strftime('%b %d')}", id: "apply-receipt",
                      class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer" %>
     </div>
   <% end %>

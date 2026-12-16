@@ -76,7 +76,8 @@
 
   <%= form.hidden_field :manually_adjusted, value: true %>
 
-  <div class="inline">
+  <%# In the app the navbar's Save clicks this (native_submit_button). %>
+  <div class="inline native-hidden">
     <%= form.submit "Add to list", class: "rounded-lg px-6 py-2.5 bg-[#5f734c] hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] text-white font-medium cursor-pointer transition shadow-sm" %>
   </div>
 <% end %>

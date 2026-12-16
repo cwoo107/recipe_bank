@@ -1,7 +1,12 @@
 <% flash_notice = local_assigns[:notice] || notice %>
 <% flash_alert = local_assigns[:alert] || alert %>
 
-<% if flash_notice.present? %>
+<%# In the app a notice confirms something that already happened, so it
+    shows as a native toast over the chrome; alerts explain the page they
+    are on, so they stay web banners. (https://rubynative.com/docs/toasts) %>
+<% if flash_notice.present? && native_app? %>
+  <%= native_toast_tag flash_notice %>
+<% elsif flash_notice.present? %>
   <div class="fixed right-4 top-20 z-50 animate-fade-in transition-all duration-300"
        data-controller="flash"
        data-flash-delay-value="3000">

@@ -35,7 +35,10 @@ class PlanWeekController < ApplicationController
     else
       notice = completion_notice # before the stamp — it asks whether this is a first finish
       @weekly_plan.update!(currently_planning: false, planning_completed_at: Time.current)
-      redirect_to dashboard_path, notice: notice
+      # In the app the planner is a single screen (its steps replace one
+      # another), so finishing goes back from it to where planning started
+      # — usually the dashboard — rather than stacking a second dashboard.
+      native_recede_or_redirect_to dashboard_path, notice: notice
     end
   end
 

@@ -1,7 +1,11 @@
+<%# On the web this loads into an event chip's dialog (its turbo-frame); in
+    the app, where chips link here, it's a pushed screen of its own. %>
+<% content_for :title, @event.title %>
+<% native_title "Event" %>
 <turbo-frame id="calendar_event_<%= @event.id %>">
   <div class="h-2 <%= @event.calendar_source.color_classes[:bg] %>"></div>
 
-  <div class="px-6 pt-5 pb-2 overflow-y-auto" style="max-height: 70vh;">
+  <div class="px-6 pt-5 pb-2 overflow-y-auto" style="<%= 'max-height: 70vh;' unless native_app? %>">
     <div class="flex items-start justify-between gap-4 mb-4">
       <div class="flex items-start gap-3 min-w-0">
         <span class="mt-1 size-3 rounded-full shrink-0 <%= @event.calendar_source.color_classes[:dot] %>"></span>
@@ -10,8 +14,9 @@
           <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5"><%= @event.source_name %></p>
         </div>
       </div>
+      <%# The app's screen has Back instead. %>
       <button type="button" data-action="dialog#close" aria-label="Close"
-              class="shrink-0 text-gray-300 hover:text-gray-600 dark:text-gray-600 dark:hover:text-gray-300 transition">
+              class="native-hidden shrink-0 text-gray-300 hover:text-gray-600 dark:text-gray-600 dark:hover:text-gray-300 transition">
         <svg class="size-5" viewBox="0 0 20 20" fill="currentColor">
           <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"/>
         </svg>
@@ -79,7 +84,7 @@
         <%= button_to "Delete", calendar_event_path(@event), method: :delete,
               form: { data: { turbo_frame: "_top" } },
               class: "text-sm text-dusty-rose-600 dark:text-dusty-rose-400 hover:text-dusty-rose-800 transition cursor-pointer",
-              data: { turbo_confirm: "Delete this event?" } %>
+              data: native_haptic_data(:warning, turbo_confirm: "Delete this event?") %>
       <% end %>
     </div>
 </turbo-frame>

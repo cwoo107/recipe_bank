@@ -6,9 +6,11 @@
 <% week_button = ->(week, &content) do
      if scan
        button_to receipt_scan_path(scan), method: :patch, params: { receipt_scan: { week_of: week } },
-                 form: { data: { turbo_frame: "_top" } }, class: button_class, &content
+                 form: { data: { turbo_frame: "_top" } }, data: native_haptic_data(:selection), class: button_class, &content
      else
-       link_to new_receipt_scan_path(date: week), class: button_class, &content
+       # Swaps the screen in the app rather than stacking one per week.
+       link_to new_receipt_scan_path(date: week), data: native_haptic_data(:selection, **native_replace_data),
+               class: button_class, &content
      end
    end %>
 

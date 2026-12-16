@@ -14,6 +14,8 @@ export default class extends Controller {
     static targets = ["form", "checkbox"]
 
     complete() {
+        // A tick in the iOS / Android app (no-op on the website).
+        window.RubyNative?.haptic("selection")
         this.checkboxTarget.disabled = true
         this.element.classList.add("opacity-0")
         setTimeout(() => this.formTarget.requestSubmit(), FADE_MS)

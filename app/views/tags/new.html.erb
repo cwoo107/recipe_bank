@@ -1,5 +1,11 @@
 <%= native_form_tag %>
+<%# A native modal in the app (URL ends in /new): Save in the bar clicks the
+    form's hidden submit; saving closes it and reloads the screen it was
+    opened from — the tags list or a recipe (TagsController#create). %>
+<% native_title "New tag" %>
+<% native_submit_button "Save" %>
 <div class="mx-auto max-w-2xl">
+  <% unless native_app? %>
   <div class="mb-8">
     <%= link_to tags_path, class: "inline-flex items-center gap-x-1.5 text-sm font-semibold text-gray-900 hover:text-[#5f734c] dark:text-white dark:hover:text-[#7a8f62]" do %>
       <svg viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true">
@@ -8,9 +14,10 @@
       Back to tags
     <% end %>
   </div>
+  <% end %>
 
   <div>
-    <h1 class="text-5xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3]">New Tag</h1>
+    <h1 class="text-5xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden">New Tag</h1>
     <p class="mt-2 text-sm text-gray-700 dark:text-gray-400">
       Create a new tag to organize your recipes.
     </p>

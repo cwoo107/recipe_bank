@@ -69,8 +69,10 @@ class MealsController < ApplicationController
 
         # Saved from the Edit modal on the meals page: refresh that page in
         # place so the card (and week stats) pick up the change.
-        format.turbo_stream { render turbo_stream: turbo_stream.refresh } if turbo_frame_request?
-        format.html { redirect_to @meal, notice: "Meal was successfully updated.", status: :see_other }
+        format.turbo_stream { render turbo_stream: turbo_stream.refresh } if turbo_frame_request? && !native_app?
+        # In the app the Edit form is a native modal: close it and reload the
+        # screen it was opened from.
+        format.html { native_refresh_or_redirect_to @meal, notice: "Meal was successfully updated.", status: :see_other }
         format.json { render :show, status: :ok, location: @meal }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -118,7 +120,7 @@ class MealsController < ApplicationController
     @meal.broadcast_remove_to(household, "meals")
 
     respond_to do |format|
-      format.html { redirect_to meals_path(date: week_start), notice: "Meal was successfully removed." }
+      format.html { finish_meal_removal(meals_path(date: week_start)) }
       format.json { head :no_content }
     end
   end
@@ -144,9 +146,11 @@ class MealsController < ApplicationController
     respond_to do |format|
       if @meal.save
         @adjusted_meals = drop_confirmed_shared_servings([ [ @meal, @meal.eater_ids ] ])
-        format.html { redirect_to meals_path, notice: "Meal was successfully added." }
+        format.html { native_refresh_or_redirect_to meals_path, notice: "Meal was successfully added." }
         format.json { render :show, status: :created, location: @meal }
-        format.turbo_stream
+        # The web dialog on the meals page updates in place; the app's form is a
+        # native modal that has to close (see NativeNavigation).
+        format.turbo_stream unless native_app?
       else
         format.html { render :new, status: :unprocessable_entity }
         format.json { render json: @meal.errors, status: :unprocessable_entity }
@@ -176,13 +180,27 @@ class MealsController < ApplicationController
       if @recurring_meal.save
         @created_meals = @recurring_meal.materialize_week!(@date)
         @adjusted_meals = drop_confirmed_shared_servings(@created_meals.map { |m| [ m, m.eater_ids ] })
-        format.html { redirect_to meals_path(date: @date), notice: "Recurring meal added." }
-        format.turbo_stream { render "meals/create_recurring" }
+        format.html { native_refresh_or_redirect_to meals_path(date: @date), notice: "Recurring meal added." }
+        format.turbo_stream { render "meals/create_recurring" } unless native_app?
       else
         @meal = Meal.new(recurring_creation_params.slice(:recipe_id, :meal_name, :servings))
         format.html { render :new, status: :unprocessable_entity }
       end
     end
+  end
+
+  # Removed from its own page in the app: pop back to the meals screen rather
+  # than reload a page that no longer exists. Anywhere else (the meals board,
+  # the website) it's the usual redirect, which the app turns into a reload.
+  def finish_meal_removal(url)
+    notice = "Meal was successfully removed."
+    if native_app? && URI(request.referer.to_s).path == meal_path(@meal)
+      native_recede_or_redirect_to url, notice:
+    else
+      native_refresh_or_redirect_to url, notice:
+    end
+  rescue URI::InvalidURIError
+    native_refresh_or_redirect_to url, notice:
   end
 
   # Recurring rules always have a recipe — the form hides the option for notes.

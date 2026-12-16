@@ -22,9 +22,11 @@
       <div class="shrink-0 sm:w-28 sm:text-right">
         <% if linked %>
           <%= button_to "Unlink", restock_match_path(pair), method: :patch, params: { linked: false },
+                data: native_haptic_data(:selection),
                 class: "rounded-md bg-white px-2.5 py-1.5 text-sm font-semibold text-dusty-rose-600 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-dusty-rose-400 dark:inset-ring-white/5 dark:hover:bg-white/20 cursor-pointer" %>
         <% else %>
           <%= button_to "Link", restock_match_path(pair), method: :patch, params: { linked: true },
+                data: native_haptic_data(:selection),
                 class: "rounded-md bg-[#5f734c] px-2.5 py-1.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer" %>
         <% end %>
       </div>

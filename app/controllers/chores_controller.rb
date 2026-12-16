@@ -22,7 +22,8 @@ class ChoresController < ApplicationController
 
     if @chore.save
       reschedule_from_params
-      redirect_to safe_return_to || weekly_chores_path(view: "table"), notice: "Chore was successfully created."
+      # In the app the form is a native modal: close it and reload the chart.
+      native_refresh_or_redirect_to safe_return_to || weekly_chores_path(view: "table"), notice: "Chore was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -43,7 +44,7 @@ class ChoresController < ApplicationController
     elsif saved
       # An edit that started somewhere else (return_to) lands back there
       # rather than on the Table View.
-      redirect_to safe_return_to || weekly_chores_path(view: "table"), notice: "Chore was successfully updated.", status: :see_other
+      native_refresh_or_redirect_to safe_return_to || weekly_chores_path(view: "table"), notice: "Chore was successfully updated.", status: :see_other
     else
       render :edit, status: :unprocessable_entity
     end
@@ -51,8 +52,9 @@ class ChoresController < ApplicationController
 
   def destroy
     @chore.destroy!
-    # Deleted from a Week View card's dialog: back to that week.
-    redirect_to safe_return_to || weekly_chores_path(view: "table"), notice: "Chore was successfully deleted.", status: :see_other
+    # Deleted from a Week View card's dialog: back to that week. In the app
+    # (from the edit modal or the Table View) close the modal and reload.
+    native_refresh_or_redirect_to safe_return_to || weekly_chores_path(view: "table"), notice: "Chore was successfully deleted.", status: :see_other
   end
 
   # DELETE /chores/destroy_selected — the Table View's checkboxes.

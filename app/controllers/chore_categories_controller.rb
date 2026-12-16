@@ -6,6 +6,9 @@ class ChoreCategoriesController < ApplicationController
   # new/edit render into a dialog on the Chore Chart board (see
   # weekly_chores/_category_label.html.erb); create/update/destroy land back
   # on whichever page they came from (return_to), defaulting to Manage Chores.
+  # In the app new/edit are native modals: a save closes the modal and reloads
+  # the chart, and a rejected name (modal=1, from the modal's form) shows on
+  # the form instead of redirecting the modal to the chart.
   def new
     @chore_category = current_household.chore_categories.new
   end
@@ -16,7 +19,9 @@ class ChoreCategoriesController < ApplicationController
     @chore_category = current_household.chore_categories.new(chore_category_params)
 
     if @chore_category.save
-      redirect_to return_path, notice: "Added the \"#{@chore_category.name}\" category.", status: :see_other
+      native_refresh_or_redirect_to return_path, notice: "Added the \"#{@chore_category.name}\" category.", status: :see_other
+    elsif params[:modal].present?
+      render :new, status: :unprocessable_entity
     else
       redirect_to return_path, alert: @chore_category.errors.full_messages.to_sentence, status: :see_other
     end
@@ -24,7 +29,9 @@ class ChoreCategoriesController < ApplicationController
 
   def update
     if @chore_category.update(chore_category_params)
-      redirect_to return_path, notice: "Category renamed.", status: :see_other
+      native_refresh_or_redirect_to return_path, notice: "Category renamed.", status: :see_other
+    elsif params[:modal].present?
+      render :edit, status: :unprocessable_entity
     else
       redirect_to return_path, alert: @chore_category.errors.full_messages.to_sentence, status: :see_other
     end
@@ -48,7 +55,7 @@ class ChoreCategoriesController < ApplicationController
   # Its chores stay, just uncategorized (ChoreCategory has_many :chores, dependent: :nullify).
   def destroy
     @chore_category.destroy!
-    redirect_to return_path, notice: "Deleted the \"#{@chore_category.name}\" category.", status: :see_other
+    native_refresh_or_redirect_to return_path, notice: "Deleted the \"#{@chore_category.name}\" category.", status: :see_other
   end
 
   private

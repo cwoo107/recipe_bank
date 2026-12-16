@@ -32,7 +32,9 @@ class CollectionsController < ApplicationController
 
   def update
     if @collection.update(collection_params)
-      redirect_to @collection, notice: "Collection updated.", status: :see_other
+      # In the app the edit form is a native modal: close it and reload the
+      # screen underneath.
+      native_refresh_or_redirect_to @collection, notice: "Collection updated.", status: :see_other
     else
       render :edit, status: :unprocessable_entity
     end
@@ -40,6 +42,9 @@ class CollectionsController < ApplicationController
 
   def destroy
     collection_dom_id = ActionView::RecordIdentifier.dom_id(@collection)
+    # Deleted from its own screen in the app: pop back to the list rather
+    # than strip a card from a list that isn't there.
+    leave_its_screen = native_app? && requested_from?(collection_path(@collection))
     @collection.destroy!
 
     respond_to do |format|
@@ -48,8 +53,14 @@ class CollectionsController < ApplicationController
           turbo_stream.remove(collection_dom_id),
           turbo_stream.prepend("flash", partial: "shared/flash", locals: { notice: "Collection deleted." })
         ]
+      end unless leave_its_screen
+      format.html do
+        if leave_its_screen
+          native_recede_or_redirect_to collections_path, notice: "Collection deleted.", status: :see_other
+        else
+          redirect_to collections_path, notice: "Collection deleted.", status: :see_other
+        end
       end
-      format.html { redirect_to collections_path, notice: "Collection deleted.", status: :see_other }
     end
   end
 
@@ -67,6 +78,13 @@ class CollectionsController < ApplicationController
   end
 
   private
+
+  # Whether the request came from the page at +path+ (its Referer).
+  def requested_from?(path)
+    URI(request.referer.to_s).path == path
+  rescue URI::InvalidURIError
+    false
+  end
 
   def set_collection
     @collection = Collection.find(params[:id])

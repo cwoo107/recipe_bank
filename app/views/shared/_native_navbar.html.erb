@@ -4,18 +4,59 @@
   a trailing "More" menu for the sections that don't fit in the 5-tab bar
   (config/ruby_native.yml) or the household/account settings that used to
   live in the web navbar's user dropdown, which native_app? hides entirely.
+
+  Pages add their own title, buttons, menu items, switchers, submit button
+  and floating action button with the helpers in NativeHelper — never with a
+  second native_navbar_tag, which the app would ignore.
 %>
-<%= native_navbar_tag(content_for(:title) || "RecipeBank") do |navbar| %>
-  <% navbar.button "More", icon: "ellipsis", icons: { android: "more_horiz" } do |menu| %>
-    <% menu.item "Chore Chart", href: weekly_chores_path, icon: "list.bullet.clipboard", icons: { android: "assignment" } %>
-    <% menu.item "To-Do List", href: todos_path, icon: "checklist", icons: { android: "task_alt" } %>
-    <% menu.item "Restock Checklist", href: restock_items_path, icon: "cart.badge.plus", icons: { android: "inventory_2" } %>
-    <% menu.item "Manage Household", href: household_path, icon: "person.2", icons: { android: "group" } %>
-    <% menu.item "Account Settings", href: edit_user_registration_path, icon: "gearshape", icons: { android: "settings" } %>
-    <% menu.item "Help & Support", href: new_support_request_path, icon: "questionmark.circle", icons: { android: "help" } %>
-    <% menu.item "Sign Out", click: "#native-sign-out", icon: "rectangle.portrait.and.arrow.right", icons: { android: "logout" }, destructive: true %>
+<% chrome = native_chrome %>
+<%# The bar's own title is blank: the page shows it in the brand font
+    instead (shared/_native_page_title). A title menu needs the bar title. %>
+<%# The wordmark (config/ruby_native.yml) sits in the centre of the bar, so
+    it's turned off where segments or a title menu need that spot. %>
+<% centre_taken = chrome.segments.any? || chrome.title_menu_items.any? %>
+<%= native_navbar_tag(chrome.title_menu_items.any? ? chrome.navbar_title(content_for(:title)) : nil, logo: (false if centre_taken)) do |navbar| %>
+  <% chrome.segments.each do |title, options| %>
+    <%= navbar.segment title, **options %>
+  <% end %>
+  <% if chrome.title_menu_items.any? %>
+    <%= navbar.button position: :title do |menu| %>
+      <% chrome.title_menu_items.each do |title, options| %>
+        <%= menu.item title, **options %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% chrome.buttons.each do |title, options| %>
+    <%= navbar.button title, **options %>
+  <% end %>
+  <% if chrome.submit %>
+    <%= navbar.submit_button(**chrome.submit) %>
+  <% end %>
+  <%# This page's own actions (print, import, ...) get their own button, so
+      the "More" menu stays short and is only for getting around the app. %>
+  <% if chrome.more_menu? && chrome.menu_items.any? %>
+    <% navbar.button "Actions", icon: "square.grid.2x2", icons: { android: "apps" } do |menu| %>
+      <% chrome.menu_items.each do |title, options| %>
+        <%= menu.item title, **options %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if chrome.more_menu? %>
+    <%# App-wide menu on the left of the wordmark, page actions on the right.
+        The leading slot belongs to the Back button on a pushed screen, so
+        this menu shows on each tab's first screen (and in modals). %>
+    <% navbar.button "More", icon: "line.3.horizontal", icons: { android: "menu" }, position: :leading do |menu| %>
+      <% menu.item "Chore Chart", href: weekly_chores_path, icon: "list.bullet.clipboard", icons: { android: "assignment" } %>
+      <% menu.item "To-Do List", href: todos_path, icon: "checklist", icons: { android: "task_alt" } %>
+      <% menu.item "Restock Checklist", href: restock_items_path, icon: "cart.badge.plus", icons: { android: "inventory_2" } %>
+      <% menu.item "Manage Household", href: household_path, icon: "person.2", icons: { android: "group" } %>
+      <% menu.item "Account Settings", href: edit_user_registration_path, icon: "gearshape", icons: { android: "settings" } %>
+      <% menu.item "Help & Support", href: new_support_request_path, icon: "questionmark.circle", icons: { android: "help" } %>
+      <% menu.item "Sign Out", click: "#native-sign-out", icon: "rectangle.portrait.and.arrow.right", icons: { android: "logout" }, destructive: true %>
+    <% end %>
   <% end %>
 <% end %>
+<%= native_fab_tag(**chrome.fab) if chrome.fab && native_app? %>
 
 <%# Real sign-out control the menu item above clicks — DELETE isn't a plain
     link, and the web navbar it used to live in is skipped for native_app?. %>

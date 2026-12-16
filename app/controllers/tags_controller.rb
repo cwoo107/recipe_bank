@@ -22,7 +22,9 @@ class TagsController < ApplicationController
     @tag = current_household.tags.build(tag_params.merge(user: current_user))
 
     if @tag.save
-      redirect_to tags_path, notice: "Tag was successfully created."
+      # In the app the form is a native modal: close it and reload the screen
+      # it was opened from (the tags list, or a recipe in edit mode).
+      native_refresh_or_redirect_to tags_path, notice: "Tag was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -30,7 +32,7 @@ class TagsController < ApplicationController
 
   def update
     if @tag.update(tag_params)
-      redirect_to tags_path, notice: "Tag was successfully updated.", status: :see_other
+      native_refresh_or_redirect_to tags_path, notice: "Tag was successfully updated.", status: :see_other
     else
       render :edit, status: :unprocessable_entity
     end

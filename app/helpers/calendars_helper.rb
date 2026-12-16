@@ -58,6 +58,45 @@ module CalendarsHelper
     day_calendars_path(date: (date + 1.day).to_s)
   end
 
+  # What tapping an event chip does. On the website it's a button that opens
+  # the event in the chip's dialog, with the hover card (tooltip_id). In the
+  # app there's no hover and no dialog: it's a link to the event's page,
+  # pushed as its own screen. Pair it with calendar_event_chip_data.
+  def calendar_event_opener(event, tooltip_id:, **options, &block)
+    if native_app?
+      link_to calendar_event_path(event), **options, &block
+    else
+      content_tag :button, type: "button", data: { action: "dialog#open" }, aria: { describedby: tooltip_id }, **options, &block
+    end
+  end
+
+  # The data attributes on an event chip's wrapper: its dialog and hover card
+  # on the website (calendar_event_opener), neither in the app. stack: for
+  # the time grids' event-stack, which brings a hovered event to the front.
+  def calendar_event_chip_data(stack: false)
+    controllers = native_app? ? [] : %w[dialog event-tooltip]
+    actions     = native_app? ? [] : %w[click->dialog#backdropClose click->event-tooltip#hide]
+    if stack
+      controllers.insert(1, "event-stack")
+      actions += %w[mouseenter->event-stack#lift mouseleave->event-stack#drop]
+    end
+    actions += %w[mouseenter->event-tooltip#show mouseleave->event-tooltip#hide focusin->event-tooltip#show focusout->event-tooltip#hide] unless native_app?
+    { controller: controllers.join(" ").presence, action: actions.join(" ").presence }.compact
+  end
+
+  # Short titles for the app's navigation bar ("Tue, Dec 15", "Dec 14 – 20",
+  # "December 2026"); the year only when it isn't this one. The web pages keep
+  # their long <title>s.
+  def calendar_day_title(date)
+    date.strftime(date.year == Time.zone.today.year ? "%a, %b %-d" : "%a, %b %-d, %Y")
+  end
+
+  def calendar_week_title(week_start, week_end)
+    ending = week_end.strftime(week_start.month == week_end.month ? "%-d" : "%b %-d")
+    title  = "#{week_start.strftime('%b %-d')} – #{ending}"
+    week_end.year == Time.zone.today.year && week_start.year == week_end.year ? title : "#{title}, #{week_end.year}"
+  end
+
   def today_active?(view, date)
     case view
     when :month then Time.zone.today.between?(date.beginning_of_month, date.end_of_month)

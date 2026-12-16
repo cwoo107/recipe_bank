@@ -1,6 +1,12 @@
 <%= native_form_tag %>
+<%# A native modal in the app (URL ends in /new). The bar's Import clicks the
+    submit of whichever tab (URL or file) is showing; the progress and the
+    ingredient confirmation then arrive in the frame below, so the whole
+    import stays in this one modal until View Recipe. %>
+<% native_title "Import a recipe" %>
+<% native_submit_button "Import", click: "main [data-tabs-target='panel']:not(.hidden) form [type='submit']" %>
 <div class="max-w-2xl mx-auto p-6">
-  <h1 class="text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] mb-6">Import Recipe</h1>
+  <h1 class="text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] mb-6 native-hidden">Import Recipe</h1>
 
   <%# The household's (or the app's) monthly AI allowance is used up —
       submitting would be refused (AiBudget). %>
@@ -40,7 +46,7 @@
                            required: true %>
         </div>
         <%= f.submit "Import Recipe",
-                     class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer" %>
+                     class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer native-hidden" %>
       <% end %>
     </div>
 
@@ -57,7 +63,7 @@
           The recipe will be extracted using AI. Supported formats: images and PDFs.
         </p>
         <%= f.submit "Import Recipe",
-                     class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer" %>
+                     class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer native-hidden" %>
       <% end %>
     </div>
   </div>

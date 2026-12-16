@@ -26,7 +26,9 @@ class CalendarEventsController < ApplicationController
     @event = current_household.calendar_events.build(event_params)
     @sources = current_household.calendar_sources.ordered
     if @event.save
-      redirect_to day_calendars_path(date: @event.starts_at.to_date), notice: "Event created.", status: :see_other
+      # In the app the form is a native modal: close it and reload the
+      # calendar it was opened from.
+      native_refresh_or_redirect_to day_calendars_path(date: @event.starts_at.to_date), notice: "Event created.", status: :see_other
     else
       @return_to = calendar_return_path
       render :new, status: :unprocessable_entity
@@ -41,7 +43,7 @@ class CalendarEventsController < ApplicationController
   def update
     @sources = current_household.calendar_sources.ordered
     if @event.update(event_params)
-      redirect_to day_calendars_path(date: @event.starts_at.to_date), notice: "Event updated.", status: :see_other
+      native_refresh_or_redirect_to day_calendars_path(date: @event.starts_at.to_date), notice: "Event updated.", status: :see_other
     else
       @return_to = calendar_return_path
       render :edit, status: :unprocessable_entity
@@ -51,10 +53,25 @@ class CalendarEventsController < ApplicationController
   def destroy
     date = @event.starts_at.to_date
     @event.destroy
-    redirect_to day_calendars_path(date: date), notice: "Event removed.", status: :see_other
+    finish_event_removal(day_calendars_path(date: date))
   end
 
   private
+
+  # In the app an event is deleted from its own page or its edit modal (opened
+  # from that page): go back past the page to the calendar rather than reload
+  # an event that's gone. The website redirects to the day as before.
+  def finish_event_removal(url)
+    notice = "Event removed."
+    from = URI(request.referer.to_s).path
+    if native_app? && from.in?([ calendar_event_path(@event), edit_calendar_event_path(@event) ])
+      native_recede_or_redirect_to url, notice:, status: :see_other
+    else
+      native_refresh_or_redirect_to url, notice:, status: :see_other
+    end
+  rescue URI::InvalidURIError
+    native_refresh_or_redirect_to url, notice:, status: :see_other
+  end
 
   def set_event
     @event = current_household.calendar_events.find(params[:id])

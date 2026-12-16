@@ -1,4 +1,16 @@
+<%# On the web this page also swaps into the "ingredient" frame on the
+    ingredients list, and its links leave that frame with turbo: false. The
+    app opens it as a screen of its own, where links that leave the page are
+    Turbo visits to _top instead (turbo: false can't be routed natively), the
+    bar has Back, and Edit / Delete live in the bar. %>
+<% leave_page = native_app? ? { turbo_frame: "_top" } : { turbo: false } %>
+<% native_title @ingredient.ingredient %>
+<% if @ingredient.editable_by?(current_user) %>
+  <% native_button "Edit", href: edit_ingredient_path(@ingredient) %>
+  <% native_menu_item "Delete ingredient", click: "#delete-ingredient", icons: { ios: "trash", android: "delete" }, destructive: true %>
+<% end %>
 <%= turbo_frame_tag "ingredient" do %>
+  <% unless native_app? %>
   <div class="mt-4">
     <%= link_to :back, class: "inline-flex items-center gap-x-1.5 text-sm font-semibold text-gray-900 hover:text-[#5f734c] dark:text-white dark:hover:text-[#7a8f62]", data: {turbo: false} do %>
       <svg viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true">
@@ -7,6 +19,7 @@
       Back
     <% end %>
   </div>
+  <% end %>
   <div class="mx-auto max-w-4xl">
 
     <%# Header: stack on mobile, row on desktop %>
@@ -25,7 +38,7 @@
           <% end %>
           <%# leading-tight: truncate clips overflow, and text-5xl's line height
               (1) leaves no room for descenders (g, j, p, y). %>
-          <h1 class="text-3xl sm:text-5xl leading-tight font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] truncate">
+          <h1 class="text-3xl sm:text-5xl leading-tight font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] truncate native-hidden">
             <%= @ingredient.ingredient %>
           </h1>
         </div>
@@ -44,7 +57,7 @@
       </div>
 
       <% if @ingredient.editable_by?(current_user) %>
-        <div class="flex shrink-0 gap-x-3">
+        <div class="flex shrink-0 gap-x-3 native-hidden">
           <%= link_to edit_ingredient_path(@ingredient),
                       class: "inline-flex items-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring-white/5 dark:hover:bg-white/20" do %>
             <svg viewBox="0 0 20 20" fill="currentColor" class="size-4" aria-hidden="true">
@@ -55,7 +68,8 @@
           <% end %>
           <%= button_to ingredient_path(@ingredient),
                         method: :delete,
-                        data: { turbo_confirm: "Are you sure you want to delete this ingredient?", turbo: false },
+                        id: "delete-ingredient",
+                        data: native_haptic_data(:warning, turbo_confirm: "Are you sure you want to delete this ingredient?", **leave_page),
                         class: "inline-flex items-center rounded-md bg-dusty-rose-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-dusty-rose-500 dark:bg-dusty-rose-500 dark:shadow-none dark:hover:bg-dusty-rose-400" do %>
             Delete
           <% end %>
@@ -108,7 +122,7 @@
 
             <div class="mt-4 flex items-center justify-end gap-x-3">
               <%= link_to "Edit Nutrition Facts", edit_ingredient_nutrition_fact_path(@ingredient, @ingredient.nutrition_fact),
-                          data: {turbo: false},
+                          data: leave_page,
                           class: "text-sm font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]" %>
               <%= button_to ingredient_nutrition_fact_path(@ingredient, @ingredient.nutrition_fact),
                             method: :delete,
@@ -179,7 +193,7 @@
           <ul class="mt-4 divide-y divide-gray-200 dark:divide-white/10">
             <% @recipe_lines.each do |recipe_ingredient| %>
               <li class="py-3">
-                <%= link_to recipe_path(recipe_ingredient.recipe), data: {turbo: false}, class: "flex items-center justify-between gap-4 group" do %>
+                <%= link_to recipe_path(recipe_ingredient.recipe), data: leave_page, class: "flex items-center justify-between gap-4 group" do %>
                   <span class="text-sm font-medium text-gray-900 group-hover:text-[#5f734c] dark:text-white dark:group-hover:text-[#7a8f62] min-w-0 truncate">
                     <%= recipe_ingredient.recipe.title %>
                   </span>
@@ -195,6 +209,7 @@
       </div>
     <% end %>
 
+    <% unless native_app? %>
     <div class="mt-6">
       <%= link_to ingredients_path, data: {turbo: false}, class: "inline-flex items-center gap-x-1.5 text-sm font-semibold text-gray-900 hover:text-[#5f734c] dark:text-white dark:hover:text-[#7a8f62]" do %>
         <svg viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true">
@@ -203,5 +218,6 @@
         Back to ingredients
       <% end %>
     </div>
+    <% end %>
   </div>
 <% end %>

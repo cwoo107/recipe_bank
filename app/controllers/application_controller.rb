@@ -3,6 +3,8 @@ class ApplicationController < ActionController::Base
   include Pagy::Method
   # "View as" for app admins — overrides current_user (see Impersonation).
   include Impersonation
+  # Finishing native modal forms and deletes in the iOS / Android app.
+  include NativeNavigation
 
   before_action :authenticate_user!
   before_action :configure_permitted_parameters, if: :devise_controller?

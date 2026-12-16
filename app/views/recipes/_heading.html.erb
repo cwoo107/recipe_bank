@@ -1,9 +1,12 @@
 <%# Locals: recipe (required). Title and description read as text normally and
     as fields in edit mode; saving swaps only the read-only halves back so the
-    form the user is still typing in is left alone. %>
+    form the user is still typing in is left alone.
+    In the app the page heading shows the title and the star
+    (shared/_native_page_title), so this row is hidden there; the edit-mode
+    fields below stay as they are. %>
 <div class="min-w-0 flex-1" id="recipe_heading">
-  <div class="flex items-center gap-x-3">
-    <%= render 'recipes/favorite_button', recipe: recipe %>
+  <div class="flex items-center gap-x-3 native-hidden">
+    <%= render 'recipes/favorite_button', recipe: recipe unless native_app? %>
     <%= render "recipes/title", recipe: recipe %><%= render 'recipes/visibility_icon', recipe: recipe, size: 'size-5' %>
   </div>
 

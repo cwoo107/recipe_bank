@@ -4,8 +4,11 @@
 <div class="mx-auto max-w-4xl">
   <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
+      <%# The app's bar has the name and Back. %>
+      <% unless native_app? %>
       <%= link_to "← #{current_household.family_name}", household_path,
             class: "text-xs font-semibold uppercase tracking-widest text-sage-400 hover:text-sage-600 dark:text-gray-400 dark:hover:text-gray-200" %>
+      <% end %>
       <h1 class="mt-1 flex items-center gap-3 font-serif text-4xl text-sage-900 dark:text-[#e8ede3]"><%= person_dot(@member, size: "size-4") %><%= @member.name %></h1>
       <p class="mt-1 text-sm text-olive-500 dark:text-gray-400">
         Week of <%= @date.strftime("%b %-d") %> – <%= week_end.strftime(@date.month == week_end.month ? "%-d, %Y" : "%b %-d, %Y") %>
@@ -14,12 +17,15 @@
 
     <div class="flex items-center gap-2">
       <%= link_to "‹ Prev", household_member_path(@member, date: @date - 7),
+            data: native_haptic_data(:selection, **native_replace_data),
             class: "rounded-lg px-3 py-1.5 text-sm bg-white border border-gray-300 hover:bg-gray-50 font-medium transition dark:border-white/10 dark:hover:bg-white/10 dark:bg-white/5 dark:text-white" %>
       <% unless @date == Date.current.beginning_of_week %>
         <%= link_to "This week", household_member_path(@member),
+              data: native_haptic_data(:selection, **native_replace_data),
               class: "rounded-lg px-3 py-1.5 text-sm bg-white border border-gray-300 hover:bg-gray-50 font-medium transition dark:border-white/10 dark:hover:bg-white/10 dark:bg-white/5 dark:text-white" %>
       <% end %>
       <%= link_to "Next ›", household_member_path(@member, date: @date + 7),
+            data: native_haptic_data(:selection, **native_replace_data),
             class: "rounded-lg px-3 py-1.5 text-sm bg-white border border-gray-300 hover:bg-gray-50 font-medium transition dark:border-white/10 dark:hover:bg-white/10 dark:bg-white/5 dark:text-white" %>
     </div>
   </div>

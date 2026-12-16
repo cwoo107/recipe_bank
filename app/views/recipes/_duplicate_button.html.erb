@@ -1,7 +1,8 @@
 <%# Copying and saving recipes is admin-only (limited members can't create recipes). %>
 <% if household_admin? %>
 <%# Locals: recipe (required), style (optional: :button or :link),
-    class_name and form_class (optional, added to the button and its form).
+    class_name and form_class (optional, added to the button and its form),
+    id (optional, for the button — the app's More menu clicks it by id).
     Forks one of our own recipes so a variant can be built from it. %>
 <% style = local_assigns[:style] || :button %>
 <% classes = if style == :link
@@ -12,6 +13,7 @@
 
 <%= button_to duplicate_recipe_path(recipe),
               method: :post,
+              id: local_assigns[:id],
               class: [ classes, local_assigns[:class_name] ].compact.join(" "),
               form_class: local_assigns[:form_class],
               title: "Create an editable copy of this recipe",

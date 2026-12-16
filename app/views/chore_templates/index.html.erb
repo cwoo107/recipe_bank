@@ -1,7 +1,10 @@
 <% content_for :title, "Chore Templates" %>
+<%# In the app the native bar has the title and Back, so the web header
+    (heading + Back button) is hidden. %>
+<% native_title "Templates" %>
 
 <div class="w-full">
-  <div class="sm:flex sm:items-center sm:justify-between">
+  <div class="sm:flex sm:items-center sm:justify-between native-hidden">
     <div>
       <h1 class="text-5xl tracking-tight text-olive-800 dark:text-[#e8ede3]">
         <span class="text-[#5f734c]" style="font-family: 'Instrument Serif', serif;">Chore<span class="text-olive-800 dark:text-[#e8ede3]">Templates</span></span>

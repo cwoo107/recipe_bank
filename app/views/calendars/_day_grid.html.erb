@@ -40,11 +40,9 @@
       <% timed_events.each do |event| %>
         <% style = event_position_style(event, hour_height_rem: hour_h, start_hour: day_start, end_hour: day_end + 1) %>
         <% next if style.nil? %>
-        <div data-controller="dialog event-stack event-tooltip"
-             data-action="click->dialog#backdropClose click->event-tooltip#hide mouseenter->event-stack#lift mouseleave->event-stack#drop
-                          mouseenter->event-tooltip#show mouseleave->event-tooltip#hide focusin->event-tooltip#show focusout->event-tooltip#hide"
-             class="absolute left-2 right-2"
-             style="<%= style %>">
+        <%# In the app the event is a link to its page (calendar_event_opener) — no dialog or hover card. %>
+        <%= tag.div data: calendar_event_chip_data(stack: true), class: "absolute left-2 right-2", style: style do %>
+          <% unless native_app? %>
           <dialog data-dialog-target="dialog"
                   class="dark:bg-[#1a1f16] w-11/12 sm:w-[480px] rounded-xl p-0 shadow-2xl backdrop:bg-black/50 overflow-hidden">
             <%= turbo_frame_tag "calendar_event_#{event.id}", src: calendar_event_path(event), loading: "lazy" %>
@@ -54,18 +52,18 @@
                        text-sm font-medium text-gray-700 dark:text-white transition">Close</button>
             </div>
           </dialog>
-          <button type="button"
-                  data-action="dialog#open" aria-describedby="event_tooltip_<%= event.id %>"
-                  class="absolute inset-0 w-full text-left rounded-lg overflow-hidden px-3 py-2
-                   ring-1 ring-inset hover:ring-2 transition <%= event_chip_classes(event) %>">
+          <% end %>
+          <%= calendar_event_opener event, tooltip_id: "event_tooltip_#{event.id}",
+                class: "absolute inset-0 w-full text-left rounded-lg overflow-hidden px-3 py-2
+                        ring-1 ring-inset hover:ring-2 transition #{event_chip_classes(event)}" do %>
             <div class="font-semibold text-sm truncate"><%= event.title %></div>
             <div class="text-xs opacity-75"><%= event.time_range %></div>
             <% if event.location.present? %>
               <div class="text-xs opacity-60 truncate mt-0.5"><%= event.location %></div>
             <% end %>
-          </button>
-          <%= render "calendars/event_tooltip", event: event, id: "event_tooltip_#{event.id}" %>
-        </div>
+          <% end %>
+          <%= render "calendars/event_tooltip", event: event, id: "event_tooltip_#{event.id}" unless native_app? %>
+        <% end %>
       <% end %>
 
       <%# Empty state %>

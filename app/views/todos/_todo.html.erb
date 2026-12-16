@@ -25,8 +25,11 @@
 
   <%# Edit dialog, opened by clicking or tapping the card
       (tap_edit_controller.js clicks the screen-reader-only button), with
-      Delete beside Close. %>
-  <% if todo_editable?(todo) %>
+      Delete beside Close. In the app the tap opens the edit page instead, a
+      native modal (URL ends in /edit) with Delete on it. %>
+  <% if todo_editable?(todo) && native_app? %>
+    <%= link_to "Edit task", edit_todo_path(todo), class: "sr-only", data: { tap_edit_target: "edit" } %>
+  <% elsif todo_editable?(todo) %>
     <div data-controller="dialog" data-action="click->dialog#backdropClose">
       <dialog data-dialog-target="dialog" class="dark:bg-[#1a1f16] w-11/12 sm:w-1/2 rounded-lg p-6 shadow-xl backdrop:bg-black/50">
         <%= render "shared/dialog_close_x" %>

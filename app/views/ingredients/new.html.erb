@@ -1,6 +1,11 @@
 <%= native_form_tag %>
+<%# A native modal in the app (URL ends in /new): Save in the bar clicks the
+    form's hidden submit. %>
+<% native_title "New ingredient" %>
+<% native_submit_button "Save" %>
 <div class="mx-auto max-w-2xl">
 
+  <% unless native_app? %>
   <div class="mb-8">
     <%# Coming from a recipe, the way back is that recipe %>
     <%= link_to(@recipe ? recipe_path(@recipe) : ingredients_path,
@@ -11,9 +16,10 @@
       <%= @recipe ? "Back to #{@recipe.title}" : "Back to ingredients" %>
     <% end %>
   </div>
+  <% end %>
 
   <div>
-    <h1 class="text-5xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3]">New Ingredient</h1>
+    <h1 class="text-5xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden">New Ingredient</h1>
     <p class="mt-2 text-sm text-gray-700 dark:text-gray-400">
       <%= @recipe ? "It'll be added straight to #{@recipe.title}." : "Add a new ingredient to your library." %>
     </p>
@@ -22,9 +28,12 @@
   <%# The recipe page links here from inside its own "new_ingredient" frame,
       so both variants have to stay wrapped in one — otherwise that link gets
       Turbo's "content missing". data-turbo="false" keeps the submit a plain
-      request, so the redirect is a real navigation rather than a frame swap. %>
-  <div class="mt-8" data-turbo="false">
-    <%= turbo_frame_tag "new_ingredient" do %>
+      request, so the redirect is a real navigation rather than a frame swap.
+      The app can't route a non-Turbo submit (it would load inside the
+      modal), so there the frame targets _top instead: the same whole-page
+      navigation, made by Turbo, which closes the modal. %>
+  <%= tag.div class: "mt-8", data: { turbo: (false unless native_app?) } do %>
+    <%= turbo_frame_tag "new_ingredient", target: ("_top" if native_app?) do %>
       <% if @recipe %>
         <h2 class="mt-4 text-lg font-semibold text-gray-900 dark:text-white">
           Create an ingredient for <%= @recipe.title %>
@@ -38,5 +47,5 @@
         <%= render 'form', ingredient: @ingredient %>
       <% end %>
     <% end %>
-  </div>
+  <% end %>
 </div>

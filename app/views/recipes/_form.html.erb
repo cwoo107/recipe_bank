@@ -56,7 +56,9 @@
 
   <%= render 'visibility_field', form: form %>
 
-  <div class="flex items-center justify-end gap-x-3 border-t border-gray-900/10 pt-6 dark:border-white/10">
+  <%# In the app the bar's Save clicks this submit and the modal has its own
+      close, so the row is hidden there (native-hidden keeps it clickable). %>
+  <div class="flex items-center justify-end gap-x-3 border-t border-gray-900/10 pt-6 dark:border-white/10 native-hidden">
     <%= link_to "Cancel", recipe.persisted? ? recipe_path(recipe) : recipes_path,
                 class: "rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring-white/5 dark:hover:bg-white/20" %>
 

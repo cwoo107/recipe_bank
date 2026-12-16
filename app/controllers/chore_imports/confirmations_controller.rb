@@ -10,7 +10,10 @@ class ChoreImports::ConfirmationsController < ApplicationController
     result = chore_import.import!
     return redirect_to weekly_chores_path(view: "table"), alert: "Those chores have already been imported, or the upload expired." unless result
 
-    redirect_to weekly_chores_path(view: "table"), notice: summary(result), status: :see_other
+    # In the app the preview is a screen pushed over the Chore Chart: pop back
+    # to the chart (which reloads with the new chores) rather than stack a
+    # second chart on top.
+    native_recede_or_redirect_to weekly_chores_path(view: "table"), notice: summary(result), status: :see_other
   end
 
   private

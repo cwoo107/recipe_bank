@@ -29,6 +29,10 @@ export default class extends Controller {
     }
 
     toggleCheck(event) {
+        // A tick in the iOS / Android app; nothing on the web, where
+        // window.RubyNative is undefined.
+        window.RubyNative?.haptic("selection")
+
         // Store scroll position before submit
         const scrollPosition = window.scrollY
 

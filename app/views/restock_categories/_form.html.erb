@@ -27,7 +27,8 @@
           placeholder: "e.g. Garage" %>
   </div>
 
-  <div class="flex gap-3">
+  <%# In the app the navbar's Save clicks this (native_submit_button). %>
+  <div class="flex gap-3 native-hidden">
     <%= f.submit restock_category.new_record? ? "Add list" : "Save changes",
           class: "inline-flex items-center rounded-md bg-[#5f734c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer transition-colors" %>
   </div>

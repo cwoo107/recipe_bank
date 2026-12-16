@@ -1,0 +1,26 @@
+<%# locals: (current:, title:, print_url:, new_event_url:) %>
+<%# The app's bar on the Month, Week and Day views (renders nothing on the
+    website). The web header's controls are native-hidden there but stay in
+    the DOM for the bar to click: Month / Week / Day are segments (the same
+    three on each view, jumping to today like the web switcher), Today is a
+    bar button, Sync now / Print / the calendars are menu items, and New event
+    is the floating button opening the form as a native modal. The sidebar,
+    where calendars are added and edited on the web, is desktop-only, so
+    phones get those from the menu. %>
+<% jump = @today || Time.zone.today %>
+<% native_title title %>
+<% native_segment "Month", href: month_calendars_path(year: jump.year, month: jump.month), selected: current == :month %>
+<% native_segment "Week", href: week_calendars_path(date: jump.to_s), selected: current == :week %>
+<% native_segment "Day", href: day_calendars_path(date: jump.to_s), selected: current == :day %>
+<% native_button "Today", click: "#calendar-today" %>
+<% if household_admin? && current_household.calendar_sources.any? %>
+  <% native_menu_item "Sync now", click: "#calendar-sync-now", icons: { ios: "arrow.triangle.2.circlepath", android: "sync" } %>
+<% end %>
+<% native_menu_item "Print calendar", href: print_url, icons: { ios: "printer", android: "print" } %>
+<% if household_admin? %>
+  <% @sources.each do |source| %>
+    <% native_menu_item "Edit #{source.name}", href: edit_calendar_source_path(source), icons: { ios: "pencil", android: "edit" } %>
+  <% end %>
+  <% native_menu_item "Add a calendar", href: new_calendar_source_path, icons: { ios: "calendar.badge.plus", android: "add" } %>
+  <% native_fab icons: { ios: "plus", android: "add" }, title: "New event", href: new_event_url, color: :tint %>
+<% end %>

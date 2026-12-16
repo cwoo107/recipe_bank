@@ -110,7 +110,9 @@ class GroceryListsController < ApplicationController
     if RestockMatch.suggestions(current_household, @date).any?
       redirect_to new_restock_match_path(date: @date), notice:
     else
-      redirect_to grocery_lists_path(date: @date), notice:
+      # In the app, reload the list screen in place rather than push a second
+      # copy of it when its URL had no ?date=.
+      native_refresh_or_redirect_to grocery_lists_path(date: @date), notice:
     end
   end
 
@@ -170,23 +172,31 @@ class GroceryListsController < ApplicationController
           locals: { grocery_list: @grocery_list }
         )
         GroceryList.broadcast_family_filters(current_household, @grocery_list.week_of)
-        format.html { redirect_to @grocery_list, notice: "Grocery list was successfully created." }
+        # In the app the form is a native modal (grocery_lists/new): close it
+        # and reload the list under it, where the notice shows as a toast.
+        format.html do
+          if native_app?
+            native_refresh_or_redirect_to grocery_lists_path, notice: added_ingredient_notice(added, new_ingredient) || "Added to the list."
+          else
+            redirect_to @grocery_list, notice: "Grocery list was successfully created."
+          end
+        end
         format.json { render :show, status: :created, location: @grocery_list }
+        # The web dialog on the list page resets in place; a stream can't
+        # close the app's modal (see NativeNavigation).
         format.turbo_stream do
           streams = [ turbo_stream.replace("new_grocery_list", partial: "grocery_lists/new",
                                            locals: { grocery_list: GroceryList.new(week_of: @grocery_list.week_of) }) ]
-          if added
-            notice = added == :copied ? "Added #{new_ingredient.ingredient} to your ingredients, with its cost and nutrition." :
-                                        "Added #{new_ingredient.ingredient} to your ingredients. We're estimating its cost and nutrition now."
+          if (notice = added_ingredient_notice(added, new_ingredient))
             streams << turbo_stream.update("flash", partial: "shared/flash", locals: { notice: })
           end
           render turbo_stream: streams
-        end
+        end unless native_app?
       else
         format.turbo_stream do
           render turbo_stream: turbo_stream.replace("new_grocery_list", partial: "grocery_lists/new", locals: { grocery_list: @grocery_list }),
                  status: :unprocessable_entity
-        end
+        end unless native_app?
         format.html { render :new, status: :unprocessable_entity }
         format.json { render json: @grocery_list.errors, status: :unprocessable_entity }
       end
@@ -209,6 +219,9 @@ class GroceryListsController < ApplicationController
                         else
                           []
                         end
+        # Ticking a row (or its +/-) answers in place, in the app too. Saved
+        # from the edit page — the only form that sends grocery_list[entry] —
+        # the app's modal has to close instead.
         format.turbo_stream do
           render turbo_stream: [
             turbo_stream.replace(
@@ -222,8 +235,8 @@ class GroceryListsController < ApplicationController
                                        locals: { item:, grocery_lines: item.grocery_lines(week), date: week })
             end
           ]
-        end
-        format.html { redirect_to @grocery_list, notice: "Grocery list was successfully updated.", status: :see_other }
+        end unless native_app? && params.dig(:grocery_list, :entry).present?
+        format.html { native_refresh_or_redirect_to @grocery_list, notice: "Grocery list was successfully updated.", status: :see_other }
         format.json { render :show, status: :ok, location: @grocery_list }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -261,13 +274,29 @@ class GroceryListsController < ApplicationController
     GroceryList.broadcast_family_filters(current_household, @grocery_list.week_of)
 
     respond_to do |format|
-      format.turbo_stream
-      format.html { redirect_to grocery_lists_path, notice: "#{@ingredient_name} removed from list.", status: :see_other }
+      # Rows on the list are removed in place; deleted from its own page in
+      # the app, pop back off that page instead.
+      format.turbo_stream unless native_app? && removed_from_own_page?
+      format.html { native_recede_or_redirect_to grocery_lists_path, notice: "#{@ingredient_name} removed from list.", status: :see_other }
       format.json { head :no_content }
     end
   end
 
   private
+
+  # The toast for a line that brought a new ingredient with it (nil if not).
+  def added_ingredient_notice(added, ingredient)
+    case added
+    when :copied  then "Added #{ingredient.ingredient} to your ingredients, with its cost and nutrition."
+    when :created then "Added #{ingredient.ingredient} to your ingredients. We're estimating its cost and nutrition now."
+    end
+  end
+
+  def removed_from_own_page?
+    URI(request.referer.to_s).path == grocery_list_path(@grocery_list)
+  rescue URI::InvalidURIError
+    false
+  end
 
   def set_grocery_list
     @grocery_list = current_household.grocery_lists.find(params.expect(:id))

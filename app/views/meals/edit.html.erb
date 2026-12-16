@@ -1,13 +1,18 @@
 <%= native_form_tag %>
 <% content_for :title, "Editing meal" %>
+<%# A native modal in the app (URL ends in /edit) — see meals/new. %>
+<% native_title "Edit meal" %>
+<% native_submit_button "Save" %>
 
 <div class="md:w-2/3 w-full">
   <%# The frame lets the meals page's Edit modal load just this form. %>
-  <%= turbo_frame_tag dom_id(@meal, :edit) do %>
-    <h1 class="font-bold text-2xl mb-4 text-gray-900 dark:text-white">Edit meal</h1>
+  <%= turbo_frame_tag dom_id(@meal, :edit), target: ("_top" if native_app?) do %>
+    <h1 class="font-bold text-2xl mb-4 text-gray-900 dark:text-white native-hidden">Edit meal</h1>
     <%= render "form", meal: @meal %>
   <% end %>
 
+  <% unless native_app? %>
   <%= link_to "Show this meal", @meal, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 inline-block font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white" %>
   <%= link_to "Back to meals", meals_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 inline-block font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white" %>
+  <% end %>
 </div>

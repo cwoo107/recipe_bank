@@ -1,4 +1,10 @@
 <% content_for :title, "Account Settings" %>
+<%# The app's bar: Save names the email/password form's button by id, so it
+    can never reach the preferences form or the delete-account form below.
+    (Rendered by layouts that draw shared/_native_navbar; the web Save stays
+    visible, as this page has three forms.) %>
+<% native_title "Account" %>
+<% native_submit_button "Save", click: "#account_settings_save" %>
 
 <div class="min-h-screen flex flex-col justify-center py-12 px-4 bg-[var(--ivory)] dark:bg-[#1a1f16]">
   <div class="mx-auto w-full max-w-sm">
@@ -68,7 +74,7 @@
         <% end %>
 
         <div class="mt-4">
-          <%= f.submit "Save changes",
+          <%= f.submit "Save changes", id: "account_settings_save",
                        class: "w-full rounded-lg px-4 py-2.5 bg-[#5f734c] hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] text-white font-semibold text-sm transition-colors cursor-pointer" %>
 
         </div>
@@ -155,10 +161,13 @@
       </div>
     </div>
 
+    <%# The app's bar has Back. %>
+    <% unless native_app? %>
     <p class="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
       <%= link_to "← Back", :back,
             class: "font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62] dark:hover:text-[#5f734c]" %>
     </p>
+    <% end %>
 
   </div>
 </div>

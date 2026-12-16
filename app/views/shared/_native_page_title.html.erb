@@ -1,0 +1,18 @@
+<%#
+  The page's heading in the iOS / Android app. The native bar can only show a
+  title in the system font, cut off at one line, so the bar's title is left
+  blank (shared/_native_navbar) and the title is shown here instead, at the
+  top of the page in the brand's serif, where a long recipe name can wrap.
+  Pages hide their own (larger, web-layout) headings in the app. A control
+  that belongs beside the title (a recipe's favourite star) goes in
+  content_for :native_title_accessory.
+%>
+<% if native_app? %>
+  <div class="mb-4 flex items-start gap-x-1">
+    <%= content_for :native_title_accessory %>
+    <h1 data-page-title="<%= native_chrome.navbar_title(content_for(:title)) %>"
+        class="min-w-0 flex-1 text-4xl leading-tight tracking-tight text-olive-800 dark:text-[#e8ede3] break-words">
+      <%= native_chrome.navbar_title(content_for(:title)) %>
+    </h1>
+  </div>
+<% end %>

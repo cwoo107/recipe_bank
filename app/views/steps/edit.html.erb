@@ -1,5 +1,12 @@
 <%= native_form_tag %>
+<%# Usually loaded into the step's own frame on the recipe page (edit mode),
+    where it stays inline, in the app too. Opened as a page of its own the app
+    shows it as a native modal (URL ends in /edit) — see steps/new. %>
+<% modal = native_app? && !turbo_frame_request? %>
+<% native_title "Edit step" %>
+<% native_submit_button "Save" %>
 <div class="mx-auto max-w-2xl">
+  <% unless native_app? %>
   <div class="mb-8">
     <%= link_to recipe_path(@recipe), class: "inline-flex items-center gap-x-1.5 text-sm font-semibold text-gray-900 hover:text-[#5f734c] dark:text-white dark:hover:text-[#7a8f62]" do %>
       <svg viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true">
@@ -8,16 +15,17 @@
       Back to <%= @recipe.title %>
     <% end %>
   </div>
+  <% end %>
 
   <div>
-    <h1 class="text-5xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3]">Edit Step</h1>
+    <h1 class="text-5xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden">Edit Step</h1>
     <p class="mt-2 text-sm text-gray-700 dark:text-gray-400">
       Update the instructions for this step.
     </p>
   </div>
 
   <div class="mt-8">
-    <%= turbo_frame_tag dom_id(@step) do %>
+    <%= turbo_frame_tag dom_id(@step), target: ("_top" if modal) do %>
 
   <%= form_with(model: [@recipe, @step], url: recipe_step_path(@recipe, @step), method: :patch, class: "space-y-6") do |form| %>
       <div>
@@ -31,7 +39,7 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-x-3 border-t border-gray-900/10 pt-6 dark:border-white/10">
+      <div class="flex items-center justify-end gap-x-3 border-t border-gray-900/10 pt-6 dark:border-white/10 <%= 'native-hidden' if modal %>">
         <%= link_to "Cancel", recipe_path(@recipe),
                     class: "rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring-white/5 dark:hover:bg-white/20" %>
 

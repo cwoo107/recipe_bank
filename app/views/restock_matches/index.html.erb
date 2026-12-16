@@ -1,12 +1,15 @@
 <% content_for :title, "Linked ingredients" %>
+<% native_title "Linked ingredients" %>
 
 <%# Every grocery ingredient ↔ restock item answer the household has given
     (RestockMatchesController#index): unlink one that's wrong, or link one
     that was marked "not the same". %>
 <div class="max-w-3xl mx-auto p-6">
+  <% unless native_app? %>
   <%= link_to "← Back to restock checklist", restock_items_path,
               class: "text-sm font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]" %>
-  <h1 class="mt-2 text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3]">Linked ingredients</h1>
+  <% end %>
+  <h1 class="mt-2 text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden">Linked ingredients</h1>
   <p class="mt-2 mb-6 text-sm text-gray-500 dark:text-gray-400">
     A linked ingredient is the same thing as the restock item: it shows on both lists, checking one off checks off the other,
     and it's left off the generated grocery list while the restock item is marked Stocked.

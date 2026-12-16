@@ -149,9 +149,7 @@
 
   <%= button_to grocery_list_path(grocery_list),
                 method: :delete,
-                data: {
-                  turbo: true
-                },
+                data: native_haptic_data(:warning, turbo: true),
                 form_class: "admin-only col-start-3 row-start-2 justify-self-center",
                 class: "shrink-0 text-dusty-rose-600 hover:text-dusty-rose-500 dark:text-dusty-rose-400",
                 aria: { label: "Remove #{grocery_list.ingredient.ingredient} from grocery list" } do %>

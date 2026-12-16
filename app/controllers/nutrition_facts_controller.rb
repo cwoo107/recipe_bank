@@ -17,7 +17,9 @@ class NutritionFactsController < ApplicationController
 
   def update
     if @nutrition_fact.update(nutrition_fact_params)
-      redirect_to @ingredient, notice: "Nutrition facts updated successfully."
+      # In the app the edit form is a native modal: close it and reload the
+      # ingredient underneath.
+      native_refresh_or_redirect_to @ingredient, notice: "Nutrition facts updated successfully."
     else
       render :edit, status: :unprocessable_entity
     end

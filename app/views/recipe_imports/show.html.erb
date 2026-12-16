@@ -2,9 +2,15 @@
 <!-- app/views/recipe_imports/show.html.erb -->
 <%# Same live progress UI as the inline import flow, so an import opened by
     URL can also be confirmed. Updates arrive over the job's turbo stream —
-    no page refresh, which would wipe the confirmation checkboxes. %>
+    no page refresh, which would wipe the confirmation checkboxes.
+    In the app it's reached by a redirect after the import form (a later
+    step of that flow), so it declares itself a modal to stay in the one
+    the form opened in. The confirmation form submits from the page itself,
+    so there's no bar button. %>
+<%= native_presentation_tag :modal %>
+<% native_title "Import a recipe" %>
 <div class="max-w-3xl mx-auto p-6">
-  <h1 class="text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] mb-6">Import Recipe</h1>
+  <h1 class="text-3xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] mb-6 native-hidden">Import Recipe</h1>
 
   <%= render "recipe_imports/progress", import_job: @import_job %>
 </div>

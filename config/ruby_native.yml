@@ -39,6 +39,16 @@ appearance:
   # Brand the navigation bar across the whole app: a centered logo in place of
   # the page title, plus your own bar colors.
   # https://rubynative.com/docs/appearance#navbar-branding
+  # The HomemakersHaven wordmark (the website's navbar wordmark, as an image:
+  # the bar can't use the brand font for text). Page titles are shown in the
+  # page itself (shared/_native_page_title). Pages with a segment switcher
+  # turn the logo off, since both use the centre of the bar.
+  navbar:
+    logo:
+      # Served from public/. Bump ?v= when an image changes, so the app
+      # fetches it again.
+      light: "/native-navbar-logo.png?v=1"
+      dark: "/native-navbar-logo-dark.png?v=1"
   # navbar:
   #   # Centered logo, shown instead of the page title. Set this to an image URL.
   #   # For a local asset, point it at image_url wrapped in ERB so the URL is
@@ -127,7 +137,7 @@ tabs:
     icon: book
     auto_route: false
   - title: Calendar
-    path: /calendar
+    path: /calendar/day
     icons:
       ios: calendar
       android: calendar_today

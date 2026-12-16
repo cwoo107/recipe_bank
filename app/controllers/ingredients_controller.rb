@@ -56,9 +56,11 @@ class IngredientsController < ApplicationController
       enrich_later(@ingredient)
 
       respond_to do |format|
+        # Not for the app, whose new-ingredient form is a native modal: the
+        # redirect closes it and opens the new ingredient behind it.
         format.turbo_stream do
           render turbo_stream: [turbo_stream.replace("new_ingredient", partial: "recipes/new_ingredient")]
-        end
+        end unless native_app?
         format.html { redirect_to @ingredient, notice: "Ingredient was successfully created." }
       end
     else
@@ -68,7 +70,9 @@ class IngredientsController < ApplicationController
 
   def update
     if @ingredient.update(ingredient_params)
-      redirect_to @ingredient, notice: "Ingredient was successfully updated.", status: :see_other
+      # In the app the edit form is a native modal: close it and reload the
+      # screen underneath.
+      native_refresh_or_redirect_to @ingredient, notice: "Ingredient was successfully updated.", status: :see_other
     else
       render :edit, status: :unprocessable_entity
     end
@@ -76,21 +80,39 @@ class IngredientsController < ApplicationController
 
   def destroy
     ingredient_dom_id = "ingredient_#{@ingredient.id}"
+    on_its_page = requested_from?(ingredient_path(@ingredient))
     @ingredient.destroy!
 
     respond_to do |format|
+      # The app's list and ingredient page aren't frames in another page, so
+      # it takes the HTML branch: back to the list from the ingredient's own
+      # screen, otherwise reload the list. The website redirects as before.
       format.turbo_stream do
         render turbo_stream: [
           turbo_stream.remove(ingredient_dom_id),
           turbo_stream.replace("ingredient", "<turbo-frame id='ingredient'></turbo-frame>"),
           turbo_stream.prepend("flash", partial: "shared/flash", locals: { notice: "Ingredient deleted." })
         ]
+      end unless native_app?
+      format.html do
+        notice = "Ingredient was successfully deleted."
+        if on_its_page
+          native_recede_or_redirect_to ingredients_path, notice:, status: :see_other
+        else
+          native_refresh_or_redirect_to ingredients_path, notice:, status: :see_other
+        end
       end
-      format.html { redirect_to ingredients_path, notice: "Ingredient was successfully deleted.", status: :see_other }
     end
   end
 
   private
+
+  # Whether the request came from the page at +path+ (its Referer).
+  def requested_from?(path)
+    URI(request.referer.to_s).path == path
+  rescue URI::InvalidURIError
+    false
+  end
 
   # "Create and add Ingredient": the ingredient and its line on the recipe are
   # saved together, then the slow parts (cost, serving size, nutrition) are
@@ -116,6 +138,9 @@ class IngredientsController < ApplicationController
       # Submitted from the recipe page, where this form was loaded into the
       # "new_ingredient" frame: stream the new line in and hand the frame back
       # to the ingredient picker, rather than navigating away.
+      # Submitted from the app's native modal (a whole-page submit, not a
+      # frame) there's no recipe page to stream into: close the modal and
+      # reload the recipe underneath instead.
       format.turbo_stream do
         render turbo_stream: [
           turbo_stream.replace("recipe_ingredients_section",
@@ -124,10 +149,10 @@ class IngredientsController < ApplicationController
           turbo_stream.replace("macros_chart",
                                partial: "recipes/macros_chart", locals: { recipe: @recipe })
         ]
-      end
+      end unless native_app? && !turbo_frame_request?
       format.html do
-        redirect_to @recipe,
-                    notice: "Added #{@ingredient.ingredient}. We're estimating its cost and nutrition now."
+        native_refresh_or_redirect_to @recipe,
+                                      notice: "Added #{@ingredient.ingredient}. We're estimating its cost and nutrition now."
       end
     end
   end

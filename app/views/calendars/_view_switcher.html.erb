@@ -1,7 +1,8 @@
 <%# _view_switcher.html.erb — args: current (:month/:week/:day), date (Date) %>
 <%# Uses @today for cross-view jumps so switching Month→Week always lands on the current week %>
 <% jump = @today || Time.zone.today %>
-<div class="inline-flex rounded-lg border border-gray-200 dark:border-white/10 overflow-hidden bg-white dark:bg-white/5">
+<%# In the app these are the bar's segments (calendars/_native_chrome). %>
+<div class="inline-flex rounded-lg border border-gray-200 dark:border-white/10 overflow-hidden bg-white dark:bg-white/5 native-hidden">
   <% [
     [:month, "Month", month_calendars_path(year: jump.year, month: jump.month)],
     [:week,  "Week",  week_calendars_path(date: jump.to_s)],

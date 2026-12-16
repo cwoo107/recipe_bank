@@ -45,7 +45,8 @@
 
   <%= render "shared/recurrence_fields", prefix: "recurring_meal", recurring_meal: recurring_meal %>
 
-  <div class="flex gap-3 pt-4">
+  <%# In the app the navbar's Save clicks this, and the modal has its own close. %>
+  <div class="flex gap-3 pt-4 native-hidden">
     <%= submit_tag "Update recurring meal",
           class: "rounded-lg px-6 py-2.5 bg-[#5f734c] hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] text-white font-medium cursor-pointer transition shadow-sm" %>
     <%= link_to "Cancel", recurring_meals_path, class: "rounded-lg px-6 py-2.5 bg-gray-200 hover:bg-gray-300 dark:bg-white/10 dark:hover:bg-white/20 text-gray-900 dark:text-white font-medium transition" %>

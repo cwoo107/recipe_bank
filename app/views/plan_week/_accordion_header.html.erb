@@ -8,6 +8,7 @@
 <%= link_to plan_week_step_path(section: section.key, week: section.week_start),
             "aria-current": open ? "step" : nil,
             "aria-expanded": open,
+            data: native_haptic_data(:selection, **native_replace_data),
             class: [
               "flex items-center gap-3 px-4 py-3 border-b",
               open ? "bg-[#5f734c] dark:bg-[#7a8f62] border-[#4b5a3d] dark:border-[#5f734c] text-white"

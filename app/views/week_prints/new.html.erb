@@ -1,8 +1,14 @@
 <% content_for :title, "Print a week's plan" %>
+<%# In the app this is a native modal (URL ends in /new). Create PDF stays a
+    web button rather than the bar's submit: the form opens the PDF in a new
+    tab without Turbo (Turbo can't show a PDF), which the app hands to its
+    file viewer, and a real tap is the surest way for a new-tab submission
+    not to be blocked as a pop-up. The week arrows swap the page in place. %>
+<% native_title "Print plan" %>
 <% week_end = @week_start + 6 %>
 
 <div class="mx-auto max-w-2xl">
-  <h1 class="text-5xl tracking-tight text-olive-800 dark:text-[#e8ede3]">
+  <h1 class="text-5xl tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden">
     <span class="text-[#5f734c]" style="font-family: 'Instrument Serif', serif;">Print<span class="text-olive-800 dark:text-[#e8ede3]">Plan</span></span>
   </h1>
   <p class="mt-2 text-sm text-gray-700 dark:text-gray-400">Choose a week and the pages you want, and we'll make a PDF you can print or save.</p>
@@ -10,12 +16,14 @@
   <%# Any week can be printed — step through them here. %>
   <div class="mt-6 flex items-center justify-between gap-3 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 px-4 py-3">
     <%= link_to "‹ Prev", new_week_print_path(week: @week_start - 7, sections: @sections, layouts: @layouts.reject { |key, layout| layout == WeekPlanPdf::DEFAULT_LAYOUTS[key] }.presence),
+          data: native_haptic_data(:selection, **native_replace_data),
           class: "rounded-md px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10" %>
     <div class="text-center">
       <p class="text-lg text-olive-800 dark:text-[#e8ede3]" style="font-family: 'Instrument Serif', serif;"><%= WeeklyPlan.week_label(@week_start) %></p>
       <p class="text-xs text-gray-500 dark:text-gray-400"><%= @week_start.strftime("%b %-d") %> – <%= week_end.strftime(@week_start.month == week_end.month ? "%-d, %Y" : "%b %-d, %Y") %></p>
     </div>
     <%= link_to "Next ›", new_week_print_path(week: @week_start + 7, sections: @sections, layouts: @layouts.reject { |key, layout| layout == WeekPlanPdf::DEFAULT_LAYOUTS[key] }.presence),
+          data: native_haptic_data(:selection, **native_replace_data),
           class: "rounded-md px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10" %>
   </div>
 
@@ -62,7 +70,7 @@
     <div class="mt-6 flex flex-wrap items-center gap-3">
       <%= submit_tag "Create PDF", name: nil,
             class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer" %>
-      <%= link_to "Back to dashboard", dashboard_path, class: "text-sm font-medium text-[#5f734c] dark:text-[#7a8f62] hover:underline" %>
+      <%= link_to "Back to dashboard", dashboard_path, class: "text-sm font-medium text-[#5f734c] dark:text-[#7a8f62] hover:underline" unless native_app? %>
     </div>
   <% end %>
 </div>

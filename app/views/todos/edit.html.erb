@@ -1,4 +1,18 @@
 <%= native_form_tag %>
-<%= turbo_frame_tag "edit_todo_#{@todo.id}" do %>
+<% content_for :title, "Edit task" %>
+<%# A native modal in the app (URL ends in /edit), opened by tapping a card.
+    It also carries Delete (the web has it in the board's dialog), so the
+    bar's Save names the task form, not the delete button's. %>
+<% native_title "Edit to-do" %>
+<% native_submit_button "Save", click: "main form:not(.button_to) [type='submit']" %>
+<%= turbo_frame_tag "edit_todo_#{@todo.id}", target: ("_top" if native_app? && !turbo_frame_request?) do %>
   <%= render "form", todo: @todo %>
+<% end %>
+
+<% if native_app? %>
+  <div class="mt-6 text-center">
+    <%= button_to "Delete task", todo_path(@todo), method: :delete,
+          class: "text-sm font-medium text-dusty-rose-600 dark:text-dusty-rose-400 bg-transparent p-0 border-0 cursor-pointer",
+          data: native_haptic_data(:warning, turbo_confirm: "Delete \"#{@todo.title}\"?") %>
+  </div>
 <% end %>

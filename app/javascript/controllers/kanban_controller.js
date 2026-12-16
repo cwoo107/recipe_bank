@@ -50,6 +50,10 @@ export default class extends Controller {
                 body:    JSON.stringify({ [this.paramValue]: newColumn, order })
             })
         } else {
+            // A light tick in the iOS / Android app (a no-op in the browser) —
+            // a card changing column is a status change, e.g. a to-do done.
+            window.RubyNative?.haptic("selection")
+
             // Cross-column move: update the item's column + position
             fetch(this.moveUrlValue.replace(":id", id), {
                 method:  "POST",

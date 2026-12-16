@@ -73,7 +73,9 @@ class RecipesController < ApplicationController
       # .turbo_stream and get just the read-only halves back, so the form
       # they're still typing in isn't yanked out from under them. Servings
       # also changes the scaler's starting point and the per-serving
-      # nutrition.
+      # nutrition. In the app only those (the .turbo_stream URL) get a
+      # stream: the edit page there is a native modal, which a stream can't
+      # close, so its submit takes the HTML branch.
       format.turbo_stream do
         if saved
           streams = [
@@ -89,11 +91,13 @@ class RecipesController < ApplicationController
           render turbo_stream: turbo_stream.replace("recipe_heading", partial: "recipes/heading", locals: { recipe: @recipe }),
                  status: :unprocessable_entity
         end
-      end
+      end unless native_app? && params[:format] != "turbo_stream"
 
       format.html do
         if saved
-          redirect_to @recipe, notice: "Recipe was successfully updated.", status: :see_other
+          # In the app the edit form is a native modal: close it and reload
+          # the screen it was opened from (the recipe, or the list).
+          native_refresh_or_redirect_to @recipe, notice: "Recipe was successfully updated.", status: :see_other
         else
           render :edit, status: :unprocessable_entity
         end
@@ -102,8 +106,17 @@ class RecipesController < ApplicationController
   end
 
   def destroy
+    on_its_page = requested_from?(recipe_path(@recipe))
     @recipe.destroy!
-    redirect_to recipes_path, notice: "Recipe was successfully deleted.", status: :see_other
+
+    # In the app, deleting from the recipe's own screen pops back to the list;
+    # from the list it reloads the list. The website redirects as before.
+    notice = "Recipe was successfully deleted."
+    if on_its_page
+      native_recede_or_redirect_to recipes_path, notice:, status: :see_other
+    else
+      native_refresh_or_redirect_to recipes_path, notice:, status: :see_other
+    end
   end
 
   # Forks one of the household's own recipes so a variant can be built from it
@@ -141,14 +154,17 @@ class RecipesController < ApplicationController
     @recipe.update!(visibility: @recipe.public? ? "private" : "public")
 
     respond_to do |format|
+      # The app's bar shows "Make public/private", which a swapped-in icon
+      # wouldn't update. Redirecting back to the recipe makes Turbo refresh it
+      # in place instead (a same-URL redirect is a morphing page refresh).
       format.turbo_stream do
         render turbo_stream: turbo_stream.replace(
           "visibility_button_#{@recipe.id}",
           partial: "recipes/visibility_icon",
           locals: { recipe: @recipe, size: icon_size }
         )
-      end
-      format.html { redirect_to @recipe }
+      end unless native_app?
+      format.html { redirect_to @recipe, **({ status: :see_other } if native_app?) }
     end
   end
 
@@ -192,6 +208,14 @@ class RecipesController < ApplicationController
   end
 
   private
+
+  # Whether the request came from the page at +path+ (its Referer), e.g. a
+  # delete tapped on the record's own screen rather than on a list.
+  def requested_from?(path)
+    URI(request.referer.to_s).path == path
+  rescue URI::InvalidURIError
+    false
+  end
 
   def set_recipe
     @recipe = Recipe.browsable_by_household(current_household).find(params.expect(:id))

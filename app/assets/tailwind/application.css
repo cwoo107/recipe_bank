@@ -470,3 +470,20 @@ html.dark trix-toolbar .trix-input--dialog {
     font-size: 16px;
   }
 }
+
+/* ------------------------------------------------------------------
+   Native app only (Ruby Native sets data-native-app on <html>; the
+   website never matches these). See https://rubynative.com/docs/appearance
+   ------------------------------------------------------------------ */
+
+/* Pressed feedback, the way native controls dim under a finger. */
+[data-native-app] :is(a[href], button:not(:disabled), [role="button"], input[type="submit"]:not(:disabled)):active {
+  opacity: 0.6;
+}
+
+/* 16px fields in the app at every width (an iPad in the app zooms too).
+   Unlayered, unlike the base-layer rule further up, so text-sm / text-xs
+   utilities on a field can't undercut it. */
+[data-native-app] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"]), select, textarea) {
+  font-size: 16px;
+}

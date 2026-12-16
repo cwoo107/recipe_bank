@@ -1,4 +1,10 @@
 <% content_for :title, "Plan #{@weekly_plan.week_label} — #{@dashboard_section.label}" %>
+<%# In the app the planner is one screen whose step changes in place: every
+    step link and step submit replaces it (native_replace_data), so Back
+    leaves the planner instead of walking back through each step, and
+    finishing goes back to where planning started (PlanWeekController). The
+    accordion / step bar reach earlier steps, so "← Back" is web-only. %>
+<% native_title "Plan: #{@dashboard_section.label}" %>
 
 <%= native_form_tag %>
 
@@ -59,7 +65,9 @@
   <% end %>
 
   <div class="mt-4 flex items-center justify-between gap-3">
-    <% if @previous_key %>
+    <% if native_app? %>
+      <span></span>
+    <% elsif @previous_key %>
       <%= link_to plan_week_step_path(section: @previous_key, week: @week_start),
                   class: "text-sm font-medium text-gray-500 hover:text-[#5f734c] dark:text-gray-400 dark:hover:text-[#7a8f62]" do %>
         ← Back
@@ -69,7 +77,7 @@
     <% end %>
 
     <%= button_to "Skip this step", plan_week_step_path(section: @dashboard_section.key, week: @week_start),
-                  method: :patch, params: { status: "skipped" },
+                  method: :patch, params: { status: "skipped" }, form: { data: native_replace_data },
                   class: "text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 bg-transparent p-0 border-0" %>
   </div>
 </div>

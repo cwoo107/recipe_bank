@@ -1,7 +1,22 @@
 <% content_for :title, "Grocery lists" %>
+<%# Items at two stores are listed twice; count them once. %>
+<% restock_count = @restock_list.flat_map { |_, categories| categories.flat_map(&:last) }.uniq.size %>
+<%# The app's bar: the Groceries / Restock tabs are a segmented control that
+    clicks the (native-hidden) web tabs, the heading's buttons move to the
+    More menu, and "Add an ingredient" is a floating button opening the form
+    as a native modal. %>
+<% native_title "Shopping" %>
+<% native_segment "Groceries", click: "#groceries-tab", selected: @active_list == "groceries" %>
+<% native_segment "Restock (#{restock_count})", click: "#restock-tab", selected: @active_list == "restock" %>
+<% if household_admin? %>
+  <% native_menu_item "Auto generate list", click: "#auto-generate-list", icons: { ios: "arrow.triangle.2.circlepath", android: "autorenew" } %>
+  <% native_menu_item "Upload receipt", href: new_receipt_scan_path(date: @date), icons: { ios: "doc.text.viewfinder", android: "receipt_long" } %>
+<% end %>
+<% native_menu_item "Print shopping list", href: week_section_pdf_path("shopping", @date), icons: { ios: "printer", android: "print" } %>
+<% native_fab icons: { ios: "plus", android: "add" }, title: "Add item", href: new_grocery_list_path(week: @date), color: :tint if household_admin? %>
 
 <div class="w-full" data-controller="tabs">
-  <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+  <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 native-hidden">
     <div>
       <h1 class="text-5xl  tracking-tight text-olive-800 dark:text-[#e8ede3]">
         <span class="text-[#5f734c]" style="font-family: 'Instrument Serif', serif;">Shopping<span class="text-olive-800 dark:text-[#e8ede3]">List</span></span>
@@ -18,6 +33,7 @@
     <div class="contents">
       <%= button_to generate_grocery_lists_path(date: @date),
                     method: :post,
+                    id: "auto-generate-list",
                     class: "w-full justify-center inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]",
                     data: { turbo_confirm: "This will replace your current grocery list. Continue?" } do %>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="-ml-0.5 size-5">
@@ -26,6 +42,9 @@
         Auto generate list
       <% end %>
 
+      <%# Not in the app, where Add is a native modal (and this frame would
+          load on every visit for nothing). %>
+      <% unless native_app? %>
       <div data-controller="dialog" data-action="click->dialog#backdropClose">
         <dialog data-dialog-target="dialog" class="w-11/12 sm:w-1/2 rounded-lg px-6 pt-6 pb-10 shadow-xl backdrop:bg-black/50">
           <%= turbo_frame_tag 'new_grocery_list', src: new_grocery_list_path(week: @date) do %>
@@ -41,6 +60,7 @@
           Add an ingredient
         </button>
       </div>
+      <% end %>
     </div>
     <% end %>
       <div class="contents">
@@ -64,11 +84,10 @@
 
   <%# Two lists: groceries from the meal plan, and restock items from the
       restock checklist. %>
-  <%# Items at two stores are listed twice; count them once. %>
-  <% restock_count = @restock_list.flat_map { |_, categories| categories.flat_map(&:last) }.uniq.size %>
-  <div class="mt-8 flex gap-6 border-b border-gray-200 dark:border-white/10" role="tablist">
+  <%# In the app the bar's segments click these (native-hidden). %>
+  <div class="mt-8 flex gap-6 border-b border-gray-200 dark:border-white/10 native-hidden" role="tablist">
     <% [ [ "groceries", "Groceries" ], [ "restock", "Restock (#{restock_count})" ] ].each do |key, label| %>
-      <button type="button" role="tab" data-tabs-target="tab" data-tabs-panel="<%= key %>_panel" data-action="tabs#show"
+      <button type="button" role="tab" id="<%= key %>-tab" data-tabs-target="tab" data-tabs-panel="<%= key %>_panel" data-action="tabs#show"
               class="-mb-px border-b-2 px-1 pb-2 text-sm font-semibold cursor-pointer <%= @active_list == key ? "border-[#5f734c] text-[#5f734c] dark:text-[#7a8f62] dark:border-[#7a8f62]" : "border-transparent text-gray-500" %>">
         <%= label %>
       </button>
@@ -80,6 +99,7 @@
     <%# Week navigation %>
     <div class="flex items-center justify-between mb-4 gap-2">
       <%= link_to grocery_lists_path(date: @date - 1.week),
+                  data: native_haptic_data(:selection, **native_replace_data),
                   class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]" do %>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="-ml-0.5 size-5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
@@ -93,6 +113,7 @@
       </span>
 
       <%= link_to grocery_lists_path(date: @date + 1.week),
+                  data: native_haptic_data(:selection, **native_replace_data),
                   class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]" do %>
         <span class="hidden sm:inline">Next Week</span>
         <span class="sm:hidden">Next</span>
@@ -109,7 +130,7 @@
     <div class="my-2 flex flex-wrap gap-2">
       <%= render "grocery_lists/family_filters", families: @list_families, date: @date %>
       <% if params[:filter].present? %>
-        <%= link_to grocery_lists_path(date: params[:date]) do %>
+        <%= link_to grocery_lists_path(date: params[:date]), data: native_replace_data do %>
           <span class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium inset-ring inset-ring-gray-900/10 dark:inset-ring-white/10">
             clear filter
           </span>
@@ -131,6 +152,7 @@
               class: secondary, form: { hidden: !all_checked, data: { grocery_checks_target: "unselectAll" } } %>
         <%= button_to "Delete all checked items", destroy_checked_grocery_lists_path, method: :delete, params: scope,
               class: "inline-flex items-center rounded-md bg-dusty-rose-600 px-3 py-1.5 text-sm font-semibold text-white shadow-xs hover:bg-dusty-rose-700 dark:bg-dusty-rose-500 dark:hover:bg-dusty-rose-600 cursor-pointer",
+              data: native_haptic_data(:warning),
               form: { hidden: @grocery_lists.none?(&:checked?), data: { grocery_checks_target: "deleteButton",
                                                                         turbo_confirm: "Remove all checked items from this week's list?" } } %>
       </div>

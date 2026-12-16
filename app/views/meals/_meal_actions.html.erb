@@ -1,7 +1,11 @@
 <%# Edit (opens the meal form in a modal) + Remove, for a meal card.
+    In the app Edit links to the edit page, which opens as a native modal.
     Locals: meal, button_class %>
 <% if household_admin? %>
 <div class="flex items-center justify-end gap-1">
+  <% if native_app? %>
+    <%= link_to "Edit", edit_meal_path(meal), class: "#{button_class} text-gray-600 dark:text-gray-300" %>
+  <% else %>
   <div data-controller="dialog" data-action="click->dialog#backdropClose">
     <%# text-base resets the card's small text size for the form. %>
     <dialog data-dialog-target="dialog" class="text-base text-left dark:bg-[#1a1f16] w-11/12 sm:w-1/2 rounded-lg p-6 shadow-xl backdrop:bg-black/50">
@@ -14,9 +18,10 @@
     </dialog>
     <button type="button" data-action="dialog#open" class="<%= button_class %> text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white cursor-pointer">Edit</button>
   </div>
+  <% end %>
 
   <%= button_to "Remove", meal, method: :delete,
         class: "#{button_class} text-dusty-rose-600 hover:text-dusty-rose-800 cursor-pointer",
-        data: { turbo_confirm: "Remove this meal?" } %>
+        data: native_haptic_data(:warning, turbo_confirm: "Remove this meal?") %>
 </div>
 <% end %>

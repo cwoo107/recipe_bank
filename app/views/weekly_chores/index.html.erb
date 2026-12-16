@@ -1,7 +1,22 @@
 <% content_for :title, "Chore Chart" %>
+<%# The app's bar: Week / Table is a segmented control, the secondary
+    actions live in the More menu and "New chore" is a floating button opening
+    the form as a native modal. The web header below is hidden in the app. %>
+<% native_title "Chores" %>
+<% view_date = (@week_start.iso8601 if params[:date].present?) %>
+<% native_segment "Week", href: weekly_chores_path(date: view_date), selected: @view == "week" %>
+<% native_segment "Table", href: weekly_chores_path(view: "table", date: view_date), selected: @view == "table" %>
+<% native_menu_item "Templates", href: chore_templates_path, icons: { ios: "square.stack.3d.up", android: "layers" } %>
+<% native_menu_item "Print chore chart", href: week_section_pdf_path("chores", @week_start), icons: { ios: "printer", android: "print" } %>
+<% native_menu_item "Export CSV", href: chore_export_path(format: :csv), icons: { ios: "square.and.arrow.down", android: "download" } %>
+<% native_menu_item "Export Excel", href: chore_export_path(format: :xlsx), icons: { ios: "tablecells", android: "table_chart" } %>
+<% if household_admin? %>
+  <% native_menu_item "Import chores", href: new_chore_import_path, icons: { ios: "square.and.arrow.up", android: "upload" } %>
+  <% native_fab icons: { ios: "plus", android: "add" }, title: "New chore", href: new_chore_path(return_to: request.fullpath), color: :tint %>
+<% end %>
 
 <div class="w-full">
-  <div class="sm:flex sm:items-center sm:justify-between">
+  <div class="sm:flex sm:items-center sm:justify-between native-hidden">
     <div>
       <h1 class="text-5xl tracking-tight text-olive-800 dark:text-[#e8ede3]">
         <span class="text-[#5f734c]" style="font-family: 'Instrument Serif', serif;">Chore<span class="text-olive-800 dark:text-[#e8ede3]">Chart</span></span>
@@ -42,7 +57,7 @@
 
   <%# Week View / Table View. Switching keeps the week being looked at. %>
   <% view_tab = "inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors" %>
-  <nav class="mt-6 inline-flex rounded-lg bg-gray-100 dark:bg-white/5 p-1 gap-1" aria-label="Chore Chart view">
+  <nav class="mt-6 inline-flex rounded-lg bg-gray-100 dark:bg-white/5 p-1 gap-1 native-hidden" aria-label="Chore Chart view">
     <% { "week" => "Week View", "table" => "Table View" }.each do |view, label| %>
       <%= link_to label, weekly_chores_path(view: (view unless view == "week"), date: (@week_start.iso8601 if params[:date].present?)),
             aria: { current: (@view == view ? "page" : nil) },
@@ -71,6 +86,7 @@
   <div class="mt-6 mb-8">
     <div class="flex items-center justify-between mb-4 gap-2">
       <%= link_to weekly_chores_path(date: @week_start - 1.week),
+                  data: native_haptic_data(:selection, **native_replace_data),
                   class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]" do %>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="-ml-0.5 size-5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
@@ -84,6 +100,7 @@
       </span>
 
       <%= link_to weekly_chores_path(date: @week_start + 1.week),
+                  data: native_haptic_data(:selection, **native_replace_data),
                   class: "inline-flex items-center gap-x-2 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:shadow-none dark:hover:bg-[#5f734c]" do %>
         <span class="hidden sm:inline">Next Week</span>
         <span class="sm:hidden">Next</span>

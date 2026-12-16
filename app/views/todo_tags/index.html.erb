@@ -1,3 +1,7 @@
+<% content_for :title, "To-do tags" %>
+<%# In the app this is a pushed screen (the More menu's "Manage tags"); its
+    forms save inside the frame, so the screen updates in place. %>
+<% native_title "Tags" %>
 <%= turbo_frame_tag "todo_tags" do %>
   <% field_class = "block w-full rounded-md border border-gray-300 dark:border-white/20 bg-white dark:bg-[#242b1e] px-3 py-2 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-[#5f734c] focus:ring-2 focus:ring-[#5f734c]/20 focus:outline-none" %>
   <% color_options = Palette::NAMES.map { |name| [ name.titleize, name ] } %>

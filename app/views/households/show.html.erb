@@ -3,9 +3,13 @@
     and the recipe export, in a single full-width stack, until someone picks
     a plan. %>
 <% locked = household_locked? %>
+<%# In the app the household's name is the bar's title, so the web heading is
+    hidden. The page holds several forms (settings, billing, members), each
+    keeping its own web button rather than one Save in the bar. %>
+<% native_title @household.display_name.upcase_first %>
 
 <div class="mx-auto max-w-6xl">
-  <div class="flex items-end justify-between gap-4">
+  <div class="flex items-end justify-between gap-4 native-hidden">
     <div>
       <p class="text-xs font-semibold uppercase tracking-widest text-sage-400 dark:text-gray-400">Household</p>
       <h1 class="mt-1 font-serif text-4xl text-sage-900 dark:text-[#e8ede3]">
@@ -46,7 +50,9 @@
       DOM order (main, then sidebar) is the reading order. %>
   <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3 lg:items-start">
   <div class="min-w-0  space-y-8 lg:col-span-2">
-  <%= turbo_frame_tag "household_members" do %>
+  <%# In the app, Add member / Edit open their pages as native modals rather
+      than swapping this frame (target _top makes them real visits). %>
+  <%= turbo_frame_tag "household_members", target: ("_top" if native_app?) do %>
     <%= render "household_members/list" %>
   <% end %>
 

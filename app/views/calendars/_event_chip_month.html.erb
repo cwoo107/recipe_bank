@@ -1,8 +1,10 @@
 <%# _event_chip_month.html.erb %>
 <%# locals: (event:, day:) %>
+<%# In the app the chip is a link to the event's page instead of opening the
+    dialog (see calendar_event_opener), so neither is rendered there. %>
 <% tooltip_id = "event_tooltip_#{event.id}_#{day.iso8601}" %>
-<div data-controller="dialog event-tooltip"
-     data-action="click->dialog#backdropClose click->event-tooltip#hide mouseenter->event-tooltip#show mouseleave->event-tooltip#hide focusin->event-tooltip#show focusout->event-tooltip#hide">
+<%= tag.div data: calendar_event_chip_data do %>
+  <% unless native_app? %>
   <dialog data-dialog-target="dialog"
           class="dark:bg-[#1a1f16] w-11/12 sm:w-[480px] rounded-xl p-0 shadow-2xl backdrop:bg-black/50 overflow-hidden">
     <%= turbo_frame_tag "calendar_event_#{event.id}", src: calendar_event_path(event), loading: "lazy" %>
@@ -14,14 +16,15 @@
       </button>
     </div>
   </dialog>
+  <% end %>
 
-  <button type="button" data-action="dialog#open" aria-describedby="<%= tooltip_id %>"
-          class="w-full text-left block truncate rounded px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset
-                 hover:ring-2 transition leading-tight <%= event_chip_classes(event) %>">
+  <%= calendar_event_opener event, tooltip_id: tooltip_id,
+        class: "w-full text-left block truncate rounded px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset
+                hover:ring-2 transition leading-tight #{event_chip_classes(event)}" do %>
     <% unless event.all_day? %>
       <span class="opacity-60 mr-1"><%= event.starts_at.in_time_zone.strftime("%-I:%M") %></span>
     <% end %>
     <%= event.title %>
-  </button>
-  <%= render "calendars/event_tooltip", event: event, id: tooltip_id %>
-</div>
+  <% end %>
+  <%= render "calendars/event_tooltip", event: event, id: tooltip_id unless native_app? %>
+<% end %>

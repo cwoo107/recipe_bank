@@ -12,8 +12,10 @@
       </span>
       <div class="flex gap-1">
         <%= link_to "‹", month_calendars_path(year: (mini_date - 1.month).year, month: (mini_date - 1.month).month),
+              data: native_haptic_data(:selection, **native_replace_data),
               class: "text-gray-400 hover:text-[#5f734c] dark:hover:text-[#7a8f62] text-sm px-1 transition" %>
         <%= link_to "›", month_calendars_path(year: (mini_date + 1.month).year, month: (mini_date + 1.month).month),
+              data: native_haptic_data(:selection, **native_replace_data),
               class: "text-gray-400 hover:text-[#5f734c] dark:hover:text-[#7a8f62] text-sm px-1 transition" %>
       </div>
     </div>

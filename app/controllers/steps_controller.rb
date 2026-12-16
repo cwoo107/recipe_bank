@@ -17,10 +17,13 @@ class StepsController < ApplicationController
 
     if @step.save
       respond_to do |format|
+        # Inline on the recipe page (a frame) the list updates in place. From
+        # the app's native modal (a whole-page submit) there's nothing to
+        # stream into: close it and reload the recipe underneath.
         format.turbo_stream do
           render turbo_stream: turbo_stream.replace("recipe_steps", partial: "recipes/recipe_steps", locals: { recipe: @recipe })
-        end
-        format.html { redirect_to @recipe, notice: "Step added successfully." }
+        end unless native_modal_submit?
+        format.html { native_refresh_or_redirect_to @recipe, notice: "Step added successfully." }
       end
     else
       render :new, status: :unprocessable_entity
@@ -32,8 +35,8 @@ class StepsController < ApplicationController
       respond_to do |format|
         format.turbo_stream do
           render turbo_stream: turbo_stream.replace(dom_id(@step), partial: "steps/step", locals: { recipe: @recipe, step: @step })
-        end
-        format.html { redirect_to @recipe, notice: "Step updated successfully." }
+        end unless native_modal_submit?
+        format.html { native_refresh_or_redirect_to @recipe, notice: "Step updated successfully." }
       end
     else
       render :edit, status: :unprocessable_entity
@@ -60,6 +63,13 @@ class StepsController < ApplicationController
   end
 
   private
+
+  # The step form submitted from its own page in the app (a native modal),
+  # rather than inline in a frame on the recipe page.
+  def native_modal_submit?
+    native_app? && !turbo_frame_request?
+  end
+
   def set_recipe
     @recipe = Recipe.find(params[:recipe_id])
   end

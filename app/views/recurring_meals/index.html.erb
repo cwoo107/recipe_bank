@@ -1,6 +1,10 @@
-<%= turbo_frame_tag "recurring_meals_list" do %>
+<%# On the web this loads into a dialog on the meals page. In the app it's
+    its own screen, and the frame targets _top so Edit opens as a native
+    modal and Remove reloads the screen. %>
+<% native_title "Recurring meals" %>
+<%= turbo_frame_tag "recurring_meals_list", target: ("_top" if native_app?) do %>
   <div class="space-y-4">
-    <h2 class="text-xl font-semibold text-olive-800 dark:text-[#e8ede3]" style="font-family: 'Instrument Serif', serif">
+    <h2 class="native-hidden text-xl font-semibold text-olive-800 dark:text-[#e8ede3]" style="font-family: 'Instrument Serif', serif">
       Recurring meals
     </h2>
 

@@ -26,8 +26,10 @@ class RestockItemsController < ApplicationController
 
     if @restock_item.save
       respond_to do |format|
-        format.turbo_stream
-        format.html { redirect_to restock_items_path }
+        # The web dialogs update the checklist in place; the app's form is a
+        # native modal that has to close (see NativeNavigation).
+        format.turbo_stream unless native_app?
+        format.html { native_refresh_or_redirect_to restock_items_path }
       end
     else
       render :new, status: :unprocessable_entity
@@ -39,8 +41,8 @@ class RestockItemsController < ApplicationController
   def update
     if @restock_item.update(restock_item_params)
       respond_to do |format|
-        format.turbo_stream
-        format.html { redirect_to restock_items_path }
+        format.turbo_stream unless native_app?
+        format.html { native_refresh_or_redirect_to restock_items_path }
       end
     else
       render :edit, status: :unprocessable_entity
@@ -50,9 +52,11 @@ class RestockItemsController < ApplicationController
   def destroy
     @restock_item.destroy
 
+    # Deleted from the web dialog, the card goes in place; in the app, from
+    # the edit modal, which closes onto the reloaded checklist.
     respond_to do |format|
-      format.turbo_stream { render turbo_stream: turbo_stream.remove("restock_item_#{@restock_item.id}") }
-      format.html { redirect_to restock_items_path }
+      format.turbo_stream { render turbo_stream: turbo_stream.remove("restock_item_#{@restock_item.id}") } unless native_app?
+      format.html { native_refresh_or_redirect_to restock_items_path }
     end
   end
 
@@ -89,10 +93,7 @@ class RestockItemsController < ApplicationController
     @previous_restocked = @restock_item.last_restocked
     @restock_item.mark_stocked!(restocked: shopping_list_context?)
     sync_grocery_lines(checked: true) if shopping_list_context?
-    respond_to do |format|
-      format.turbo_stream { render shopping_list_context? ? :shopping_item : :update }
-      format.html { redirect_to restock_items_path }
-    end
+    finish_check_in
   end
 
   def mark_restock
@@ -102,13 +103,20 @@ class RestockItemsController < ApplicationController
       @restock_item.mark_restock!
     end
     sync_grocery_lines(checked: false) if shopping_list_context?
-    respond_to do |format|
-      format.turbo_stream { render shopping_list_context? ? :shopping_item : :update }
-      format.html { redirect_to restock_items_path }
-    end
+    finish_check_in
   end
 
   private
+
+  # Stocked / Restock re-render the card (or shopping-list row) in place —
+  # except from the app's edit modal (context "modal", restock_items/_form),
+  # which closes onto the reloaded checklist.
+  def finish_check_in
+    respond_to do |format|
+      format.turbo_stream { render shopping_list_context? ? :shopping_item : :update } unless params[:context] == "modal"
+      format.html { native_refresh_or_redirect_to restock_items_path }
+    end
+  end
 
   # Checking items off the restock shopping list (grocery list page) reuses
   # these actions but re-renders the shopping row instead of the checklist card.

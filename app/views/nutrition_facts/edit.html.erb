@@ -1,5 +1,10 @@
 <%= native_form_tag %>
+<%# A native modal in the app (URL ends in /edit): Save in the bar clicks the
+    hidden web submit; saving closes it (NutritionFactsController#update). %>
+<% native_title "Nutrition facts" %>
+<% native_submit_button "Save" %>
 <div class="mx-auto max-w-2xl">
+  <% unless native_app? %>
   <div class="mb-8">
     <%= link_to ingredient_path(@ingredient), class: "inline-flex items-center gap-x-1.5 text-sm font-semibold text-gray-900 hover:text-[#5f734c] dark:text-white dark:hover:text-[#7a8f62]" do %>
       <svg viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true">
@@ -8,9 +13,10 @@
       Back to <%= @ingredient.ingredient %>
     <% end %>
   </div>
+  <% end %>
 
   <div>
-    <h1 class="text-5xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3]">Edit Nutrition Facts</h1>
+    <h1 class="text-5xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden">Edit Nutrition Facts</h1>
     <p class="mt-2 text-sm text-gray-700 dark:text-gray-400">
       Update nutrition information for <%= @ingredient.ingredient %>.
     </p>
@@ -68,7 +74,7 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-x-3 border-t border-gray-900/10 pt-6 dark:border-white/10">
+      <div class="flex items-center justify-end gap-x-3 border-t border-gray-900/10 pt-6 dark:border-white/10 native-hidden">
         <%= link_to "Cancel", ingredient_path(@ingredient),
                     class: "rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring-white/5 dark:hover:bg-white/20" %>
 

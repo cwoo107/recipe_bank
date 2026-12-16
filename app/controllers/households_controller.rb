@@ -40,7 +40,9 @@ class HouseholdsController < ApplicationController
   def update
     if @household.update(household_params)
       offer_family_size_adjustment(*@household.saved_change_to_family_size) if @household.saved_change_to_family_size?
-      redirect_to household_path, notice: "Household updated.", status: :see_other
+      # In the app: reload the household screen in place rather than push a
+      # second copy of it.
+      native_refresh_or_redirect_to household_path, notice: "Household updated.", status: :see_other
     else
       # Re-render the household page so the settings form shows its errors.
       @members = @household.people
@@ -52,7 +54,7 @@ class HouseholdsController < ApplicationController
   def adjust_servings
     change = FamilySizeChange.new(@household, from: params[:from], to: params[:to])
     change.apply!
-    redirect_to household_path, notice: "Upcoming meals updated for a family of #{change.to}.", status: :see_other
+    native_refresh_or_redirect_to household_path, notice: "Upcoming meals updated for a family of #{change.to}.", status: :see_other
   end
 
   def destroy

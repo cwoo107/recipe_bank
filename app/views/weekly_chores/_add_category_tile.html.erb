@@ -4,6 +4,16 @@
     frame id. %>
 <% frame_id = "new_chore_category_#{SecureRandom.hex(4)}" %>
 <div class="flex items-center justify-center rounded-lg border-2 border-dashed border-gray-200 dark:border-white/10">
+  <% if native_app? %>
+    <%# In the app: the new-category page, a native modal (URL ends in /new). %>
+    <%= link_to new_chore_category_path(return_to: request.fullpath),
+          class: "flex items-center gap-2 px-6 py-3 text-gray-400 hover:text-[#5f734c] dark:hover:text-[#7a8f62] transition-colors" do %>
+      <svg viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true">
+        <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+      </svg>
+      <span class="text-sm font-medium">Add a chore category</span>
+    <% end %>
+  <% else %>
   <div data-controller="dialog" data-action="click->dialog#backdropClose">
     <dialog data-dialog-target="dialog" class="dark:bg-[#1a1f16] w-11/12 sm:w-1/2 rounded-lg p-6 shadow-xl backdrop:bg-black/50">
       <%= turbo_frame_tag frame_id, src: new_chore_category_path(return_to: request.fullpath, frame: frame_id), loading: :lazy do %><% end %>
@@ -22,4 +32,5 @@
       <span class="text-sm font-medium">Add a chore category</span>
     </button>
   </div>
+  <% end %>
 </div>

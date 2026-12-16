@@ -229,7 +229,8 @@
     </div>
   <% end %>
 
-  <div class="flex gap-3 pt-4">
+  <%# In the app the navbar's Save clicks this (native_submit_button). %>
+  <div class="flex gap-3 pt-4 native-hidden">
     <%= form.submit meal.persisted? ? "Update Meal" : "Add Meal",
           class: "rounded-lg px-6 py-2.5 bg-[#5f734c] hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] text-white font-medium cursor-pointer transition shadow-sm" %>
   </div>

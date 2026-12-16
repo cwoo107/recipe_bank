@@ -1,5 +1,10 @@
 <%= native_form_tag %>
+<%# A native modal in the app (URL ends in /new): Save in the bar clicks the
+    form's hidden submit, and creating lands on the new recipe behind it. %>
+<% native_title "New recipe" %>
+<% native_submit_button "Save" %>
 <div class="mx-auto max-w-2xl">
+  <% unless native_app? %>
   <div class="mb-8">
     <%= link_to recipes_path, class: "inline-flex items-center gap-x-1.5 text-sm font-semibold text-gray-900 hover:text-[#5f734c] dark:text-white dark:hover:text-[#7a8f62]" do %>
       <svg viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true">
@@ -8,9 +13,10 @@
       Back to recipes
     <% end %>
   </div>
+  <% end %>
 
   <div>
-    <h1 class="text-5xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3]">New Recipe</h1>
+    <h1 class="text-5xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden">New Recipe</h1>
     <p class="mt-2 text-sm text-gray-700 dark:text-gray-400">
       Create a new recipe. You'll be able to add ingredients, tags, and steps after creating it.
     </p>

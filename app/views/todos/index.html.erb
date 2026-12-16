@@ -1,4 +1,13 @@
 <% content_for :title, "To Dos" %>
+<%# The app's bar: Print and Tags live in the More menu and "Add a task" is
+    a floating button opening the form as a native modal (no web dialogs,
+    whose frames would load on every visit for nothing). %>
+<% native_title "To-Dos" %>
+<% native_menu_item "Print to-dos", href: week_section_pdf_path("todos", Date.current), icons: { ios: "printer", android: "print" } %>
+<% if household_admin? %>
+  <% native_menu_item "Manage tags", href: todo_tags_path, icons: { ios: "tag", android: "sell" } %>
+<% end %>
+<% native_fab icons: { ios: "plus", android: "add" }, title: "New to-do", href: new_todo_path, color: :tint %>
 
 <%
   column_config = {
@@ -20,7 +29,7 @@
 
 <div class="w-full">
   <%# Page header %>
-  <div class="sm:flex sm:items-center sm:justify-between mb-8">
+  <div class="sm:flex sm:items-center sm:justify-between mb-8 native-hidden">
     <div>
       <h1 class="text-5xl tracking-tight text-olive-800 dark:text-[#e8ede3]">
         <span class="text-[#5f734c]" style="font-family: 'Instrument Serif', serif;">
@@ -34,7 +43,7 @@
     <div class="mt-4 sm:ml-16 sm:mt-0 flex flex-wrap items-center gap-2">
       <%# What's in progress — the print plan's To-dos page. %>
       <%= render "shared/print_button", url: week_section_pdf_path("todos", Date.current), label: "Print to-dos" %>
-      <% if household_admin? %>
+      <% if household_admin? && !native_app? %>
         <%# The household's to-do tags — rename, recolor, delete. %>
         <div data-controller="dialog" data-action="click->dialog#backdropClose">
           <dialog data-dialog-target="dialog" class="dark:bg-[#1a1f16] w-11/12 sm:w-1/2 rounded-lg p-6 shadow-xl backdrop:bg-black/50">
@@ -55,6 +64,7 @@
           </button>
         </div>
       <% end %>
+      <% unless native_app? %>
       <div data-controller="dialog" data-action="click->dialog#backdropClose">
         <dialog data-dialog-target="dialog" class="dark:bg-[#1a1f16] w-11/12 sm:w-1/2 rounded-lg p-6 shadow-xl backdrop:bg-black/50">
           <%= turbo_frame_tag "new_todo", src: new_todo_path do %><% end %>
@@ -73,6 +83,7 @@
           Add a task
         </button>
       </div>
+      <% end %>
     </div>
   </div>
 
@@ -104,7 +115,18 @@
               <%= todos.count %>
             </span>
           </div>
-          <%# Quick add for this column %>
+          <%# Quick add for this column. In the app: the new-task page for
+              this column, a native modal (URL ends in /new). %>
+          <% if native_app? %>
+            <%= link_to new_todo_path(status: status),
+                  data: native_haptic_data(:selection),
+                  class: "rounded-md p-1 text-gray-400 hover:text-[#5f734c] dark:hover:text-[#7a8f62] transition-colors",
+                  aria: { label: "Add task to #{cfg[:label]}" } do %>
+              <svg viewBox="0 0 20 20" fill="currentColor" class="size-4">
+                <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+              </svg>
+            <% end %>
+          <% else %>
           <div data-controller="dialog" data-action="click->dialog#backdropClose">
             <dialog data-dialog-target="dialog" class="dark:bg-[#1a1f16] w-11/12 sm:w-1/2 rounded-lg p-6 shadow-xl backdrop:bg-black/50">
               <%= turbo_frame_tag "new_todo_#{status}", src: new_todo_path(status: status) do %><% end %>
@@ -123,6 +145,7 @@
               </svg>
             </button>
           </div>
+          <% end %>
         </div>
 
         <% if cfg[:hint] %>

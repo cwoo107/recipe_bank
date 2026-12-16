@@ -62,8 +62,10 @@
           class: "block w-full rounded-md border border-gray-300 dark:border-white/20 bg-white dark:bg-[#242b1e] px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-[#5f734c] focus:ring-2 focus:ring-[#5f734c]/20 focus:outline-none" %>
   </div>
 
-  <div class="flex gap-3">
-    <%= f.submit restock_item.new_record? ? "Add item" : "Save changes",
+  <%# In the app the navbar's Save clicks this (native_submit_button, by id:
+      the edit page has other forms). %>
+  <div class="flex gap-3 native-hidden">
+    <%= f.submit restock_item.new_record? ? "Add item" : "Save changes", id: dom_id(restock_item, :submit),
           class: "inline-flex items-center rounded-md bg-[#5f734c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#4b5a3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5f734c] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] cursor-pointer transition-colors" %>
   </div>
 <% end %>
@@ -75,11 +77,26 @@
       editable here. %>
   <div class="mt-6 pt-6 border-t border-gray-200 dark:border-white/10">
     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Weekly check-in</label>
+    <%# In the app this form is a native modal, which a check-in closes
+        (context: "modal" — see RestockItemsController#finish_check_in). %>
+    <% check_in = native_app? ? { context: "modal" } : {} %>
     <div class="flex items-center gap-2">
       <%= button_to "Stocked", mark_stocked_restock_item_path(restock_item), method: :patch, form_class: "flex-1",
+            params: check_in, data: native_haptic_data(:selection),
             class: "w-full rounded-lg px-4 py-2.5 bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium cursor-pointer transition" %>
       <%= button_to "Restock", mark_restock_restock_item_path(restock_item), method: :patch, form_class: "flex-1",
+            params: check_in, data: native_haptic_data(:selection),
             class: "w-full rounded-lg px-4 py-2.5 bg-dusty-rose-600 hover:bg-dusty-rose-700 text-white text-sm font-medium cursor-pointer transition" %>
     </div>
   </div>
+
+  <%# The web dialog has Delete beside Close (restock_items/_restock_item);
+      the app's edit modal has it here. %>
+  <% if native_app? %>
+    <div class="mt-6 pt-6 border-t border-gray-200 dark:border-white/10">
+      <%= button_to "Delete item", restock_item_path(restock_item), method: :delete,
+            class: "w-full rounded-lg px-4 py-2.5 text-sm font-semibold text-dusty-rose-700 hover:bg-dusty-rose-50 dark:text-dusty-rose-300 dark:hover:bg-dusty-rose-900/20 cursor-pointer transition",
+            data: native_haptic_data(:warning, turbo_confirm: "Delete \"#{restock_item.name}\"?") %>
+    </div>
+  <% end %>
 <% end %>

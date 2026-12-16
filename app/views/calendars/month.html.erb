@@ -1,8 +1,12 @@
 <% content_for :title, "Calendar — #{@date.strftime("%B %Y")}" %>
+<%# The bar title carries the month, so the big heading (and its event count)
+    is hidden in the app; the arrows stay, full width. %>
+<%= render "calendars/native_chrome", current: :month, title: @date.strftime("%B %Y"),
+           print_url: week_section_pdf_path("calendar", calendar_print_week(@date)), new_event_url: new_calendar_event_path %>
 <div class="w-full" data-controller="calendar">
   <%# ── Header ── %>
-  <div class="sm:flex sm:items-center sm:justify-between mb-6">
-    <div>
+  <div class="sm:flex sm:items-center sm:justify-between mb-6 in-data-native-app:mb-3">
+    <div class="native-hidden">
       <h1 class="text-5xl tracking-tight text-olive-800 dark:text-[#e8ede3]">
         <span style="font-family: 'Instrument Serif', serif;">
           <span class="text-[#5f734c]"><%= @date.strftime("%B") %></span>
@@ -14,35 +18,36 @@
       </p>
     </div>
 
-    <div class="mt-4 sm:mt-0 flex items-center gap-2 flex-wrap">
+    <div class="mt-4 sm:mt-0 flex items-center gap-2 flex-wrap in-data-native-app:mt-0">
       <%# View switcher %>
       <%= render "calendars/view_switcher", current: :month, date: @date %>
 
       <%# Today button %>
-      <%= link_to "Today", month_calendars_path(year: Time.zone.today.year, month: Time.zone.today.month),
+      <%= link_to "Today", month_calendars_path(year: Time.zone.today.year, month: Time.zone.today.month), id: "calendar-today",
+            data: native_replace_data,
             class: "rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 shadow-xs
                     inset-ring inset-ring-gray-300 hover:bg-gray-50
-                    dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20" %>
+                    dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20 native-hidden" %>
 
       <%# Month navigation %>
-      <div class="flex items-center gap-1">
-        <%= link_to prev_month_path(@date),
+      <div class="flex items-center gap-1 in-data-native-app:w-full in-data-native-app:justify-between">
+        <%= link_to prev_month_path(@date), data: native_haptic_data(:selection, **native_replace_data),
               class: "p-2 rounded-md hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 transition" do %>
           <svg class="size-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.78 5.22a.75.75 0 0 1 0 1.06L8.06 10l3.72 3.72a.75.75 0 1 1-1.06 1.06l-4.25-4.25a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd" /></svg>
         <% end %>
-        <%= link_to next_month_path(@date),
+        <%= link_to next_month_path(@date), data: native_haptic_data(:selection, **native_replace_data),
               class: "p-2 rounded-md hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 transition" do %>
           <svg class="size-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>
         <% end %>
       </div>
 
       <%= render "calendars/sync_now_button" %>
-      <%= render "shared/print_button", url: week_section_pdf_path("calendar", calendar_print_week(@date)), label: "Print calendar" %>
+      <span class="contents native-hidden"><%= render "shared/print_button", url: week_section_pdf_path("calendar", calendar_print_week(@date)), label: "Print calendar" %></span>
       <%# Add event %>
       <% if household_admin? %>
       <%= link_to new_calendar_event_path,
             class: "inline-flex items-center gap-x-1.5 rounded-md bg-[#5f734c] px-3.5 py-2.5 text-sm font-semibold
-                    text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c]" do %>
+                    text-white shadow-xs hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] native-hidden" do %>
         <svg viewBox="0 0 20 20" fill="currentColor" class="-ml-0.5 size-5"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" /></svg>
         New event
       <% end %>

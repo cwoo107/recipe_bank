@@ -12,8 +12,11 @@
 
   <%# Edit dialog, opened by clicking or tapping the card
       (tap_edit_controller.js clicks the screen-reader-only button), with
-      Delete beside Close. %>
-  <% if household_admin? %>
+      Delete beside Close. In the app the card opens the edit page instead, a
+      native modal (with Delete on it) — no web dialog or frame per card. %>
+  <% if household_admin? && native_app? %>
+    <%= link_to "Edit item", edit_restock_item_path(item), class: "sr-only", data: { tap_edit_target: "edit" } %>
+  <% elsif household_admin? %>
     <div data-controller="dialog" data-action="click->dialog#backdropClose">
       <dialog data-dialog-target="dialog" class="dark:bg-[#1a1f16] w-11/12 sm:w-1/2 rounded-lg p-6 shadow-xl backdrop:bg-black/50">
         <%= render "shared/dialog_close_x" %>
@@ -81,10 +84,12 @@
     <% if household_admin? && !item.checked_this_week? %>
       <div class="pointer-events-auto mt-3 flex items-center gap-2">
         <%= button_to mark_stocked_restock_item_path(item), method: :patch, form_class: "flex-1",
+              data: native_haptic_data(:selection),
               class: "w-full rounded-lg px-4 py-1.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-medium cursor-pointer transition" do %>
           Stocked
         <% end %>
         <%= button_to mark_restock_restock_item_path(item), method: :patch, form_class: "flex-1",
+              data: native_haptic_data(:selection),
               class: "w-full rounded-lg px-4 py-1.5 bg-dusty-rose-600 hover:bg-dusty-rose-700 text-white text-xs font-medium cursor-pointer transition" do %>
           Restock
         <% end %>

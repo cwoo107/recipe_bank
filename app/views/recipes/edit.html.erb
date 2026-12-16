@@ -1,5 +1,10 @@
 <%= native_form_tag %>
+<%# A native modal in the app (URL ends in /edit) — see recipes/new. Saving
+    closes it and reloads the screen underneath (RecipesController#update). %>
+<% native_title "Edit recipe" %>
+<% native_submit_button "Save" %>
 <div class="mx-auto max-w-2xl">
+  <% unless native_app? %>
   <div class="mb-8">
     <%= link_to recipe_path(@recipe), class: "inline-flex items-center gap-x-1.5 text-sm font-semibold text-gray-900 hover:text-[#5f734c] dark:text-white dark:hover:text-[#7a8f62]" do %>
       <svg viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true">
@@ -8,9 +13,10 @@
       Back to recipe
     <% end %>
   </div>
+  <% end %>
 
   <div>
-    <h1 class="text-5xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3]">Edit Recipe</h1>
+    <h1 class="text-5xl font-bold tracking-tight text-olive-800 dark:text-[#e8ede3] native-hidden">Edit Recipe</h1>
     <p class="mt-2 text-sm text-gray-700 dark:text-gray-400">
       Update the basic information for this recipe.
     </p>

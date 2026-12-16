@@ -1,9 +1,14 @@
 <%= native_form_tag %>
 <% content_for :title, @collection.persisted? ? "Edit Collection" : "New Collection" %>
+<%# A native modal in the app (URL ends in /new): Save in the bar clicks the
+    hidden web submit, and the form sits at the top rather than centred in a
+    full-height page. Creating lands on the new collection behind the modal. %>
+<% native_title @collection.persisted? ? "Edit collection" : "New collection" %>
+<% native_submit_button "Save" %>
 
-<div class="min-h-screen flex flex-col justify-center py-12 px-4 bg-[var(--ivory)] dark:bg-[#1a1f16]">
+<div class="min-h-screen flex flex-col justify-center py-12 px-4 bg-[var(--ivory)] dark:bg-[#1a1f16] in-data-native-app:min-h-0 in-data-native-app:justify-start in-data-native-app:py-0">
   <div class="mx-auto w-full max-w-sm">
-    <div class="text-center mb-8">
+    <div class="text-center mb-8 native-hidden">
       <h1 class="text-3xl font-bold text-olive-800 dark:text-[#e8ede3]">
         <%= @collection.persisted? ? "Edit Collection" : "New Collection" %>
       </h1>
@@ -48,13 +53,15 @@
         </div>
 
         <%= f.submit @collection.persisted? ? "Update Collection" : "Create Collection",
-                     class: "w-full rounded-lg px-4 py-2.5 bg-[#5f734c] hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] text-white font-semibold text-sm transition-colors cursor-pointer" %>
+                     class: "w-full rounded-lg px-4 py-2.5 bg-[#5f734c] hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c] text-white font-semibold text-sm transition-colors cursor-pointer native-hidden" %>
       <% end %>
     </div>
 
+    <% unless native_app? %>
     <p class="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
       <%= link_to "← Back", @collection.persisted? ? collection_path(@collection) : collections_path,
                   class: "font-medium text-[#5f734c] hover:text-[#4b5a3d] dark:text-[#7a8f62]" %>
     </p>
+    <% end %>
   </div>
 </div>

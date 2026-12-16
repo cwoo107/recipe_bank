@@ -1,12 +1,26 @@
 <%= native_form_tag %>
 <% content_for :title, "Edit Chore" %>
+<%# A native modal in the app (URL ends in /edit), opened by tapping a board
+    card. It also carries Delete (the web has it in the board's dialog), so the
+    bar's Save names the chore form, not the delete button's. %>
+<% native_title "Edit chore" %>
+<% native_submit_button "Save", click: "main form:not(.button_to) [type='submit']" %>
 
 <div class="w-full max-w-2xl mx-auto">
-  <h1 class="text-3xl text-olive-800 dark:text-[#e8ede3] mb-6" style="font-family: 'Instrument Serif', serif;">Edit chore</h1>
+  <h1 class="text-3xl text-olive-800 dark:text-[#e8ede3] mb-6 native-hidden" style="font-family: 'Instrument Serif', serif;">Edit chore</h1>
 
   <div class="rounded-lg border border-gray-200 dark:border-white/10 bg-[var(--ivory)] dark:bg-[#1a1f16] p-4 sm:p-6">
-    <%= turbo_frame_tag "edit_chore_#{@chore.id}" do %>
+    <%= turbo_frame_tag "edit_chore_#{@chore.id}", target: ("_top" if native_app?) do %>
       <%= render "form", chore: @chore %>
     <% end %>
   </div>
+
+  <% if native_app? %>
+    <div class="mt-6 text-center">
+      <%= button_to "Delete chore", chore_path(@chore), method: :delete,
+            params: { return_to: params[:return_to] }.compact_blank,
+            class: "text-sm font-medium text-dusty-rose-600 dark:text-dusty-rose-400 bg-transparent p-0 border-0 cursor-pointer",
+            data: native_haptic_data(:warning, turbo_confirm: "Delete \"#{@chore.name}\"? This also removes it from any weekly lists.") %>
+    </div>
+  <% end %>
 </div>

@@ -34,8 +34,10 @@ class TodosController < ApplicationController
       @todo.reload
 
       respond_to do |format|
-        format.turbo_stream
-        format.html { redirect_to todos_path }
+        # The web dialog takes the stream and stays open for the next one; the
+        # app's form is a native modal that has to close (see NativeNavigation).
+        format.turbo_stream unless native_modal_submission?
+        format.html { native_refresh_or_redirect_to todos_path, notice: ("To-do added." if native_app?) }
       end
     else
       render :new, status: :unprocessable_entity
@@ -54,8 +56,8 @@ class TodosController < ApplicationController
       @todo.reload
 
       respond_to do |format|
-        format.turbo_stream
-        format.html { redirect_to todos_path }
+        format.turbo_stream unless native_modal_submission?
+        format.html { native_refresh_or_redirect_to todos_path, notice: ("To-do updated." if native_app?) }
       end
     else
       render :edit, status: :unprocessable_entity
@@ -71,8 +73,8 @@ class TodosController < ApplicationController
     return render_dashboard_up_next if params[:from] == "dashboard"
 
     respond_to do |format|
-      format.turbo_stream { render turbo_stream: turbo_stream.remove("todo_#{@todo.id}") }
-      format.html { redirect_to todos_path }
+      format.turbo_stream { render turbo_stream: turbo_stream.remove("todo_#{@todo.id}") } unless native_modal_submission?
+      format.html { native_refresh_or_redirect_to todos_path, notice: ("To-do deleted." if native_app?) }
     end
   end
 
@@ -177,6 +179,13 @@ class TodosController < ApplicationController
 
   def set_todo
     @todo = current_household.todos.find(params[:id])
+  end
+
+  # Saved or deleted from the app's new/edit page — a native modal, which a
+  # stream can't close. A web dialog in the app (a frame request, like the
+  # dashboard's Up next) still gets its stream.
+  def native_modal_submission?
+    native_app? && !turbo_frame_request?
   end
 
   def reorder_week

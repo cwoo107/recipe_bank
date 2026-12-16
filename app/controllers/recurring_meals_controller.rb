@@ -12,7 +12,8 @@ class RecurringMealsController < ApplicationController
 
   def update
     if @recurring_meal.update(recurring_meal_params)
-      redirect_to recurring_meals_path, notice: "Recurring meal updated."
+      # In the app: close the Edit modal and reload the list underneath.
+      native_refresh_or_redirect_to recurring_meals_path, notice: "Recurring meal updated."
     else
       render :edit, status: :unprocessable_entity
     end

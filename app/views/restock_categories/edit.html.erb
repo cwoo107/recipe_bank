@@ -1,4 +1,8 @@
 <%= native_form_tag %>
-<%= turbo_frame_tag "edit_restock_category_#{@restock_category.id}" do %>
+<% content_for :title, "Rename restock category" %>
+<%# A native modal in the app (URL ends in /edit) — see restock_items/new. %>
+<% native_title "Rename list" %>
+<% native_submit_button "Save" %>
+<%= turbo_frame_tag "edit_restock_category_#{@restock_category.id}", target: ("_top" if native_app?) do %>
   <%= render "form", restock_category: @restock_category %>
 <% end %>

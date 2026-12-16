@@ -7,9 +7,10 @@
      class="fixed inset-0 z-40 bg-black/30 opacity-0 pointer-events-none transition-opacity duration-300">
 </div>
 
-<%# Slide-out panel %>
+<%# Slide-out panel. In the app it starts below the native bar and stops
+    above the tab bar (in-data-native-app: only applies inside the app). %>
 <div data-week-stats-target="panel"
-     class="fixed inset-y-0 right-0 z-50 w-full sm:w-96 bg-white dark:bg-[#1a1f16] shadow-xl translate-x-full transition-transform duration-300 ease-in-out flex flex-col overflow-hidden">
+     class="fixed inset-y-0 right-0 z-50 w-full sm:w-96 bg-white dark:bg-[#1a1f16] shadow-xl translate-x-full transition-transform duration-300 ease-in-out flex flex-col overflow-hidden in-data-native-app:pt-(--ruby-native-safe-area-top) in-data-native-app:pb-(--ruby-native-safe-area-bottom)">
 
   <%# Header %>
   <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-white/10 shrink-0">
