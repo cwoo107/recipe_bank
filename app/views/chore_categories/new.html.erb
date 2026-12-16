@@ -3,8 +3,8 @@
 <%# A native modal in the app (URL ends in /new). %>
 <% native_title "New category" %>
 <% native_submit_button "Save" %>
-<%# The frame id comes from the tile that loaded this (desktop and mobile
-    each have their own — see weekly_chores/_add_category_tile.html.erb). %>
+<%# The frame id comes from the tile that loaded this
+    (weekly_chores/_add_category_tile.html.erb). %>
 <% frame_id = params[:frame].to_s.match?(/\Anew_chore_category(_\h+)?\z/) ? params[:frame] : "new_chore_category" %>
 <%= turbo_frame_tag frame_id, target: ("_top" if native_app?) do %>
   <%= render "form", chore_category: @chore_category %>

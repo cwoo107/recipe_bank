@@ -46,9 +46,10 @@ class ChoreCategoriesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to weekly_chores_url(view: "table")
   end
 
-  test "the board shows the add-category tile and clickable category names to admins" do
+  test "the desktop board shows the add-category tile (the by-day phone one doesn't) and clickable category names to admins" do
     get weekly_chores_url
-    assert_select "button", text: "Add a chore category"
+    assert_select "button", text: "Add a chore category", count: 1
+    assert_select ".sm\\:hidden button", text: "Add a chore category", count: 0
     assert_select "button[title=?]", "Rename or delete Standard Cleaning", text: "Standard Cleaning"
   end
 

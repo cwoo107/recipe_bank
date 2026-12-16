@@ -1,7 +1,7 @@
 <%# The board's "Add a chore category" tile — mirrors the Restock
-    Checklist's "Add a restock category" tile. Rendered once in the desktop
-    grid and once below the mobile accordions, so each copy gets its own
-    frame id. %>
+    Checklist's "Add a restock category" tile. Only below the desktop
+    grid, where categories are rows; phones go by day, so categories are
+    added from the Table View's Manage Categories there. %>
 <% frame_id = "new_chore_category_#{SecureRandom.hex(4)}" %>
 <div class="flex items-center justify-center rounded-lg border-2 border-dashed border-gray-200 dark:border-white/10">
   <% if native_app? %>
