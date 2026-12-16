@@ -63,24 +63,14 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "thehomemakershaven.com"), protocol: "https" }
 
-  # Transactional email goes out through Mailgun's SMTP relay. From the
-  # sending domain's page in Mailgun (Domain settings → SMTP credentials):
-  #   MAILGUN_SMTP_LOGIN     postmaster@<sending domain>
-  #   MAILGUN_SMTP_PASSWORD  that login's password
-  #   MAILGUN_SMTP_SERVER    smtp.mailgun.org (smtp.eu.mailgun.org for an EU domain)
-  # Without a login nothing is sent — mail is dropped rather than failing the
-  # job or request that sent it.
-  if ENV["MAILGUN_SMTP_LOGIN"].present?
-    config.action_mailer.delivery_method = :smtp
-    config.action_mailer.smtp_settings = {
-      address: ENV.fetch("MAILGUN_SMTP_SERVER", "smtp.mailgun.org"),
-      port: 587,
-      domain: ENV.fetch("APP_HOST", "thehomemakershaven.com"),
-      user_name: ENV["MAILGUN_SMTP_LOGIN"],
-      password: ENV["MAILGUN_SMTP_PASSWORD"],
-      authentication: :plain,
-      enable_starttls_auto: true
-    }
+  # Transactional email goes out through Cloudflare Email Sending's HTTPS API
+  # (CloudflareDelivery), which needs:
+  #   CLOUDFLARE_ACCOUNT_ID       the account thehomemakershaven.com is in
+  #   CLOUDFLARE_EMAIL_API_TOKEN  an API token with Email Sending: Edit
+  # Unless both are set nothing is sent — mail is dropped rather than failing
+  # the job or request that sent it.
+  if ENV["CLOUDFLARE_ACCOUNT_ID"].present? && ENV["CLOUDFLARE_EMAIL_API_TOKEN"].present?
+    config.action_mailer.delivery_method = :cloudflare
   else
     config.action_mailer.perform_deliveries = false
   end
