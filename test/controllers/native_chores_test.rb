@@ -55,6 +55,24 @@ class NativeChoresTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame[id^='new_chore_category']", 0
   end
 
+  test "Edit on the Table View opens the chore's edit page, not a web dialog" do
+    get weekly_chores_path(view: "table"), headers: NATIVE
+
+    assert_select "#chore_mobile_#{@chore.id} a[href=?]", edit_chore_path(@chore), text: "Edit"
+    assert_select "#chore_mobile_#{@chore.id} dialog", 0
+    assert_select "#chore_mobile_#{@chore.id}[data-controller='dialog']", 0
+  end
+
+  test "the edit page has the day and tasks the Table View's web dialog has" do
+    get edit_chore_path(@chore), headers: NATIVE
+
+    assert_select "select[name='chore[default_weekday]']", 1
+    assert_select "#chore_tasks_mobile_#{@chore.id} form[action=?]", chore_chore_tasks_path(@chore)
+
+    patch chore_path(@chore), params: { chore: { name: @chore.name, default_weekday: "3" } }, headers: NATIVE
+    assert_equal 3, @chore.reload.default_weekday
+  end
+
   test "limited members get no admin actions in the app either" do
     sign_in users(:two) # bob, limited
     get weekly_chores_path, headers: NATIVE
@@ -152,6 +170,17 @@ class NativeChoresTest < ActionDispatch::IntegrationTest
 
     get edit_chore_category_path(@category)
     assert_select "input[name=modal]", 0
+  end
+
+  test "on the web the Table View still edits in a dialog, and the edit page has no day or tasks" do
+    get weekly_chores_path(view: "table")
+    assert_select "#chore_mobile_#{@chore.id}[data-controller='dialog'][data-dialog-open-value='false'][data-action='click->dialog#backdropClose']"
+    assert_select "#chore_mobile_#{@chore.id} button[data-action='dialog#open']", text: "Edit"
+    assert_select "#chore_mobile_#{@chore.id} dialog form[action=?]", chore_path(@chore)
+
+    get edit_chore_path(@chore)
+    assert_select "select[name='chore[default_weekday]']", 0
+    assert_select "#chore_tasks_mobile_#{@chore.id}", 0
   end
 
   test "on the web saving still lands on return_to with a flash" do

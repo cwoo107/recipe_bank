@@ -5,7 +5,7 @@
     into the "view chore" dialog from a board card, so saving lands back on
     the board (see return_to below) instead of re-rendering inside the
     still-closed dialog. %>
-<%= form_with model: chore, class: "space-y-6", data: { turbo_frame: "_top" } do |f| %>
+<%= form_with model: chore, class: "space-y-6", data: { turbo_frame: "_top", controller: "chore-row" } do |f| %>
   <%= hidden_field_tag :return_to, params[:return_to] if params[:return_to].present? %>
   <% if chore.errors.any? %>
     <div class="rounded-lg bg-dusty-rose-50 dark:bg-dusty-rose-900/20 p-3 border border-dusty-rose-200 dark:border-dusty-rose-700">
@@ -45,8 +45,19 @@
       <%= f.select :frequency,
             Chore::FREQUENCIES.map { |freq| [ Chore::FREQUENCY_LABELS[freq], freq ] },
             {},
-            class: "block w-full rounded-md border border-gray-300 dark:border-white/20 bg-white dark:bg-[#242b1e] px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-[#5f734c] focus:ring-2 focus:ring-[#5f734c]/20 focus:outline-none" %>
+            class: "block w-full rounded-md border border-gray-300 dark:border-white/20 bg-white dark:bg-[#242b1e] px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-[#5f734c] focus:ring-2 focus:ring-[#5f734c]/20 focus:outline-none",
+            data: { chore_row_target: "frequency", action: "change->chore-row#toggleDay" } %>
     </div>
+
+    <%# The app edits every chore here, including from the Table View, whose
+        web modal (chores/_fields) has the Day field. Weekly/biweekly only. %>
+    <% if native_app? && chore.persisted? %>
+      <div class="<%= 'hidden' unless chore.recurring? %>" data-chore-row-target="day">
+        <%= f.label :default_weekday, "Day", class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" %>
+        <%= f.select :default_weekday, chore_weekday_options, { include_blank: "No set day" },
+              class: "block w-full rounded-md border border-gray-300 dark:border-white/20 bg-white dark:bg-[#242b1e] px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-[#5f734c] focus:ring-2 focus:ring-[#5f734c]/20 focus:outline-none" %>
+      </div>
+    <% end %>
 
     <% if current_household.assignable? %>
       <div>

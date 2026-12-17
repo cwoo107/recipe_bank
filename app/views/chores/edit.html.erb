@@ -1,8 +1,9 @@
 <%= native_form_tag %>
 <% content_for :title, "Edit Chore" %>
 <%# A native modal in the app (URL ends in /edit), opened by tapping a board
-    card. It also carries Delete (the web has it in the board's dialog), so the
-    bar's Save names the chore form, not the delete button's. %>
+    card or Edit on the Table View. It also carries the tasks and Delete (the
+    web has them in those pages' dialogs), so the bar's Save names the chore
+    form, not the delete button's. Tasks save on their own as they're typed. %>
 <% native_title "Edit chore" %>
 <% native_submit_button "Save", click: "main form:not(.button_to) [type='submit']" %>
 
@@ -16,6 +17,13 @@
   </div>
 
   <% if native_app? %>
+    <div class="mt-6 rounded-lg border border-gray-200 dark:border-white/10 bg-[var(--ivory)] dark:bg-[#1a1f16] p-4 sm:p-6">
+      <h2 class="mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">Tasks</h2>
+      <div id="chore_tasks_mobile_<%= @chore.id %>">
+        <%= render "chore_tasks/list", chore: @chore, from: "mobile" %>
+      </div>
+    </div>
+
     <div class="mt-6 text-center">
       <%= button_to "Delete chore", chore_path(@chore), method: :delete,
             params: { return_to: params[:return_to] }.compact_blank,
