@@ -6,7 +6,7 @@ class RecipeScraper
   BLOCKED_STATUSES = [ 401, 403 ].freeze
   BLOCKED_MESSAGE = "This site doesn't let apps like ours read its pages, so the recipe can't be imported " \
                     "from the link. You can still bring it in from a file: save the page as a PDF (in most " \
-                    "browsers, Print → Save as PDF) or take a screenshot, then upload it on the From File tab.".freeze
+                    "browsers, Print → Save as PDF) or take a screenshot, then upload it under \"Take a photo or upload a file.\"".freeze
 
   attr_reader :url, :doc
 
@@ -34,7 +34,7 @@ class RecipeScraper
   # The URL is whatever the user typed, so it goes through SafeUrlFetcher —
   # its errors are already worded for the user. A 401/403 is usually a site
   # turning away apps (bot protection) rather than a bad link, so that one
-  # points to the import page's From File tab instead.
+  # points to the import page's file tab instead.
   def fetch_html
     html, charset = SafeUrlFetcher.new(url).fetch
     Nokogiri::HTML(html, nil, charset)
