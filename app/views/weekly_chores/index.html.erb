@@ -114,7 +114,8 @@
   <section class="rounded-lg border border-gray-200 dark:border-white/10 bg-[var(--ivory)] dark:bg-[#1a1f16] overflow-hidden">
 
     <%= render "weekly_chores/due_soon_board", weekly_chores: @weekly_chores, week_start: @week_start,
-                                               categories: @categories, due_chores: @due_chores %>
+                                               categories: @categories, due_chores: @due_chores,
+                                               scroll_to_today: true %>
   </section>
   <% end %>
 </div>

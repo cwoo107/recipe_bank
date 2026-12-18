@@ -1,4 +1,4 @@
-<%# locals: (weekly_chores:, week_start:, rows:) %>
+<%# locals: (weekly_chores:, week_start:, rows:, scroll_to_today: false) %>
 <%# One accordion per day,
     with that day's chores grouped under their category. Every category's
     container is rendered (so "Add to this week" can append into it); its
@@ -13,9 +13,10 @@
     <% day_chores = grouped[day] || [] %>
     <% by_category = day_chores.group_by { |wc| chore_board_category_key(wc.chore) } %>
 
-    <div data-controller="accordion"
+    <%# The Chore Chart page scrolls to today; the plan-your-week wizard doesn't. %>
+    <div data-controller="accordion<%= ' scroll-into-view' if is_today && scroll_to_today %>"
          data-accordion-open-value="<%= is_today %>"
-         class="rounded-lg border overflow-hidden
+         class="scroll-mt-3 rounded-lg border overflow-hidden
                 <%= is_today ? 'border-[#5f734c] dark:border-[#7a8f62]' : 'border-gray-200 dark:border-white/10' %>
                 bg-[var(--ivory)] dark:bg-[#1a1f16]">
 

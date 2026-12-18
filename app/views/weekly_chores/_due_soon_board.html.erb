@@ -1,4 +1,4 @@
-<%# locals: (weekly_chores:, week_start:, categories:, due_chores:)
+<%# locals: (weekly_chores:, week_start:, categories:, due_chores:, scroll_to_today: false)
     The Chore Chart's "Due soon" box: chores coming due that aren't on the
     board yet, then one row per chore category with a column per day. Shared
     by the Chore Chart page and the plan-your-week wizard. %>
@@ -43,7 +43,8 @@
   </div>
 
   <%= render "weekly_chores/board", weekly_chores: weekly_chores, week_start: week_start, rows: rows %>
-  <%= render "weekly_chores/mobile_board", weekly_chores: weekly_chores, week_start: week_start, rows: rows %>
+  <%= render "weekly_chores/mobile_board", weekly_chores: weekly_chores, week_start: week_start, rows: rows,
+                                           scroll_to_today: scroll_to_today %>
 
   <% if household_admin? %>
     <%= render "weekly_chores/move_dialog" %>
