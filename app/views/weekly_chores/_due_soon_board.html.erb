@@ -13,17 +13,32 @@
 
   <%= render "weekly_chores/assignee_key" %>
 
-  <div class="px-4 pt-3 pb-3 border-b border-gray-200 dark:border-white/10">
-    <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Coming up</h3>
-    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Drag onto the board to add to the schedule.</p>
-    <div id="due_chores" data-chore-board-target="dueList" class="mt-2 flex flex-col sm:flex-row sm:flex-wrap gap-2">
-      <% if due_chores.empty? %>
-        <p id="no_due_chores_message" class="text-sm text-gray-400 dark:text-gray-600 italic">Nothing coming up.</p>
-      <% else %>
-        <% due_chores.each do |chore| %>
-          <%= render "weekly_chores/due_chore", chore: chore, week_start: week_start %>
-        <% end %>
-      <% end %>
+  <%# On mobile a collapsed accordion like the days below; from sm up it's
+      always open and the heading isn't a toggle. %>
+  <div data-controller="accordion" class="px-4 pt-3 pb-3 border-b border-gray-200 dark:border-white/10">
+    <button type="button"
+            data-accordion-target="trigger"
+            data-action="click->accordion#toggle"
+            class="w-full flex items-center justify-between gap-3 text-left sm:pointer-events-none">
+      <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Coming up</h3>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
+           class="sm:hidden size-5 shrink-0 text-gray-400 dark:text-gray-500 transition-transform duration-200 [[aria-expanded=true]_&]:rotate-180">
+        <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+      </svg>
+    </button>
+    <div data-accordion-target="content" class="accordion-content sm:grid-rows-[1fr]!">
+      <div>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Drag onto the board to add to the schedule.</p>
+        <div id="due_chores" data-chore-board-target="dueList" class="mt-2 flex flex-col sm:flex-row sm:flex-wrap gap-2">
+          <% if due_chores.empty? %>
+            <p id="no_due_chores_message" class="text-sm text-gray-400 dark:text-gray-600 italic">Nothing coming up.</p>
+          <% else %>
+            <% due_chores.each do |chore| %>
+              <%= render "weekly_chores/due_chore", chore: chore, week_start: week_start %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
     </div>
   </div>
 
