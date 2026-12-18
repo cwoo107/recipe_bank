@@ -193,9 +193,9 @@
         <% is_today        = current_date == Time.zone.today %>
         <% day_has_meals   = %w[breakfast lunch dinner].any? { |t| @calendar_meals[[i, t]].present? } %>
 
-        <div data-controller="accordion"
+        <div data-controller="accordion<%= ' scroll-into-view' if is_today %>"
              data-accordion-open-value="<%= is_today %>"
-             class="rounded-lg border overflow-hidden
+             class="scroll-mt-3 rounded-lg border overflow-hidden
                     <%= is_today ? 'border-[#5f734c] dark:border-[#7a8f62]' : 'border-gray-200 dark:border-white/10' %>
                     bg-[var(--ivory)] dark:bg-[#1a1f16]">
 
