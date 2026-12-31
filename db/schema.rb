@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_203210) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_120000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -124,6 +124,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_203210) do
     t.index ["starts_at"], name: "index_calendar_events_on_starts_at"
     t.index ["user_id", "starts_at"], name: "index_calendar_events_on_user_id_and_starts_at"
     t.index ["user_id"], name: "index_calendar_events_on_user_id"
+  end
+
+  create_table "calendar_grants", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "email"
+    t.string "external_id", null: false
+    t.string "provider", null: false
+    t.string "refresh_token", null: false
+    t.string "token", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_calendar_grants_on_token", unique: true
   end
 
   create_table "calendar_sources", force: :cascade do |t|

@@ -27,8 +27,11 @@
       to-dos, chores, and any photos or files you upload, such as receipts and recipe files.
     </li>
     <li>
-      <strong>Calendars you connect.</strong> When you add a calendar, we store its private iCal link in encrypted
-      form and keep a copy of its events so we can show them on your household calendar.
+      <strong>Calendars you connect.</strong> When you add a calendar with a link, we store its private iCal link in
+      encrypted form. When you add one by signing in to Google or Microsoft, we store your account's email address and
+      identifier, and, in encrypted form, the access they give us, which lets us read your calendar but not change it.
+      Either way we keep a copy of its events so we can show them on your household calendar. Removing the
+      calendar from HomemakersHaven deletes that copy and the link or access we stored.
     </li>
     <li>
       <strong>Billing.</strong> Payments are handled by Stripe. We never see or store your full card number. We keep
@@ -87,6 +90,7 @@
       ingredient details, normally runs on a model we host ourselves.
     </li>
     <li><strong>Google and Apple</strong> confirm who you are if you choose to sign in with them.</li>
+    <li><strong>Google and Microsoft</strong> send us your calendar's events if you connect it by signing in with them.</li>
     <li><strong>Google Fonts</strong> serves the typefaces on our pages, so Google receives your IP address when a page loads.</li>
   </ul>
   <p>
@@ -142,8 +146,8 @@
 
   <h2>Security</h2>
   <p>
-    Connections to HomemakersHaven are encrypted, passwords are stored hashed, and calendar links are
-    encrypted in our database. No system can be guaranteed secure, so if we learn of a breach that affects your
+    Connections to HomemakersHaven are encrypted, passwords are stored hashed, and calendar links and
+    calendar access are encrypted in our database. No system can be guaranteed secure, so if we learn of a breach that affects your
     information we will tell you as the law requires.
   </p>
 

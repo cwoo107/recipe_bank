@@ -3,7 +3,7 @@
 <% content_for :title, "Add Calendar" %>
 <%# A native modal in the app (URL ends in /new). %>
 <% native_title "Add calendar" %>
-<% native_submit_button "Connect", click: "#calendar-source-submit" %>
+<% native_submit_button "Connect", click: "#calendar-source-submit" if @manual %>
 
 <div class="max-w-lg mx-auto">
   <div class="mb-6">
@@ -13,5 +13,20 @@
     <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Link a calendar to see all your events in one place.</p>
   </div>
 
-  <%= render "form", source: @source %>
+  <% if params[:not_connected] %>
+    <div role="alert" class="mb-6 rounded-lg border border-dusty-rose-200 bg-dusty-rose-50 p-4 text-sm text-dusty-rose-700 dark:border-dusty-rose-800/40 dark:bg-dusty-rose-900/20 dark:text-dusty-rose-300">
+      Your calendar wasn't connected. Try again, and allow access to your calendar when you're asked.
+    </div>
+  <% end %>
+
+  <% if @manual %>
+    <% if CalendarSignIn.enabled_providers.any? %>
+      <p class="mb-6 text-sm">
+        <%= link_to "Sign in to connect instead", new_calendar_source_path, class: "text-[#5f734c] dark:text-[#7a8f62] hover:underline" %>
+      </p>
+    <% end %>
+    <%= render "form", source: @source %>
+  <% else %>
+    <%= render "connect_options" %>
+  <% end %>
 </div>

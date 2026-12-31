@@ -288,6 +288,17 @@ Devise.setup do |config|
                   team_id: ENV["APPLE_TEAM_ID"],
                   key_id: ENV["APPLE_KEY_ID"],
                   pem: ENV["APPLE_PRIVATE_KEY"].to_s.gsub('\n', "\n")
+  # Connecting a calendar (CalendarSignIn), not signing in to the app, so
+  # these aren't among User's omniauth_providers. "consent" makes Google send
+  # a refresh token every time, not just the first.
+  config.omniauth :google_calendar, ENV["GOOGLE_CLIENT_ID"], ENV["GOOGLE_CLIENT_SECRET"],
+                  name: "google_calendar", strategy_class: OmniAuth::Strategies::GoogleOauth2,
+                  scope: "email,#{CalendarSignIn::GOOGLE_SCOPE}",
+                  access_type: "offline", prompt: "select_account consent"
+  config.omniauth :microsoft_calendar, ENV["MICROSOFT_CLIENT_ID"], ENV["MICROSOFT_CLIENT_SECRET"],
+                  strategy_class: OmniAuth::Strategies::MicrosoftCalendar,
+                  scope: "offline_access User.Read Calendars.Read",
+                  authorize_params: { prompt: "select_account" }
 
   # ==> Warden configuration
   # If you want to use other strategies, that are not supported by Devise, or

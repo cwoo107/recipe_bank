@@ -54,7 +54,7 @@ class MemberColorsTest < ActionDispatch::IntegrationTest
   end
 
   test "the calendar form still uses the shared picker" do
-    get new_calendar_source_url
+    get new_calendar_source_url(manual: "google")
     assert_select "input[type=radio][name='calendar_source[color]']", count: CalendarSource::COLORS.size
   end
 

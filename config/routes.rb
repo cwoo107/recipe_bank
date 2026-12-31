@@ -225,6 +225,12 @@ Rails.application.routes.draw do
     end
   end
 
+  # Connecting a calendar by signing in to Google or Microsoft. OmniAuth
+  # handles POST /users/auth/<strategy>; the provider sends people back here.
+  get "users/auth/:strategy/callback", to: "calendar_authorizations#create",
+      constraints: { strategy: /google_calendar|microsoft_calendar/ }
+  resource :calendar_connection, only: :show
+
   resources :calendar_events
 
   # Named routes for the three calendar views

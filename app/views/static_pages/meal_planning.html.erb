@@ -5,15 +5,26 @@
     eyebrow: "Meal planning",
     headline: "Plan the whole week in minutes",
     subheadline: "Drop recipes from your recipe bank into a weekly grid for breakfast, lunch, dinner, snacks, and desserts. Servings, calories, and cost per serving update as you build the plan.",
+    cards: [
+      [ :pancakes, 2, 6, 58, -5 ],
+      [ :fajitas, 40, 30, 58, 4 ],
+      [ :caesar_salad, 4, 52, 58, -2 ],
+      [ :lasagna, 38, 74, 58, 3 ],
+      [ :tuesday, 72, 2, 17, 8 ]
+    ] %>
+
+<%= render "static_pages/feature_tour",
     image: "marketing/meal-planning.webp",
     mobile_image: "marketing/meal-planning-mobile.webp",
-    image_alt: "A week of meals laid out in the HomemakersHaven meal planner" %>
-
-<%= render "static_pages/detail_grid", items: [
-  { title: "Pull straight from your recipe bank", desc: "Any recipe you've saved can be added to a day and meal with its ingredients and instructions already included, so there's no retyping." },
-  { title: "See the real cost", desc: "Every meal shows calories, macros, and an estimated cost per serving, so you know what the week will actually cost before you get to the store." },
-  { title: "Flip between weeks", desc: "Move forward or back a week to plan ahead or review what you already cooked." },
-] %>
+    image_alt: "A week of meals laid out in the HomemakersHaven meal planner",
+    items: [
+      { title: "Pull straight from your recipe bank", desc: "Any recipe you've saved can be added to a day and meal with its ingredients and instructions already included, so there's no retyping.",
+        focus: [ 12, 10, 62 ], phone_focus: [ 0, 52, 100 ] },
+      { title: "See the real cost", desc: "Every meal shows calories, macros, and an estimated cost per serving, so you know what the week will actually cost before you get to the store.",
+        focus: [ 68, 15, 31 ], phone_focus: [ 2, 57, 92 ] },
+      { title: "Flip between weeks", desc: "Move forward or back a week to plan ahead or review what you already cooked.",
+        focus: [ 62, 2, 38 ], phone_focus: [ 0, 27, 100 ] },
+    ] %>
 
 <%= render "static_pages/cta_band",
     headline: "Plan next week's meals in one sitting",

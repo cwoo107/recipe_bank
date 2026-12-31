@@ -10,6 +10,7 @@
     </div>
   <% end %>
 
+  <% unless source.signed_in? %>
   <%# ── Provider ── %>
   <div>
     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Calendar Provider</label>
@@ -36,6 +37,8 @@
     </div>
   </div>
 
+  <% end %>
+
   <%# ── Name ── %>
   <div>
     <%= f.label :name, "Display name", class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5" %>
@@ -45,6 +48,7 @@
                   focus:outline-none focus:ring-2 focus:ring-[#5f734c] dark:focus:ring-[#7a8f62]" %>
   </div>
 
+  <% unless source.signed_in? %>
   <%# ── iCal URL (shown for all providers — each has its own instructions) ── %>
   <div id="ical_url_section" data-calendar-source-form-target="urlSection">
     <%= f.label :ical_url, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5" do %>
@@ -115,6 +119,8 @@
       </div>
     </div>
   </div>
+
+  <% end %>
 
   <%# ── Color picker ── %>
   <div>

@@ -1,0 +1,16 @@
+<%# Cards cut out of the screenshots, scattered to be picked up and moved
+    (loose_cards_controller.js). `cards` is a list of
+    [ cutout (MarketingHelper::CUTOUTS), left %, top %, width %, tilt in degrees ],
+    with another left, top and width at the end where lg screens differ.
+    Decoration only, so screen readers skip it. %>
+<div class="<%= local_assigns.fetch(:class, "relative") %>" aria-hidden="true" data-controller="loose-cards">
+  <% cards.each_with_index do |(name, left, top, width, tilt, *wide), index| %>
+    <% wide_left, wide_top, wide_width = wide.presence || [ left, top, width ] %>
+    <div class="loose-card pointer-events-auto absolute left-(--left) top-(--top) w-(--width) cursor-grab touch-pan-y select-none shadow-lg ring-1 ring-black/10 transition-[rotate,scale,box-shadow] duration-200 hover:scale-105 data-held:cursor-grabbing data-held:scale-110 data-held:rotate-0! data-held:shadow-2xl lg:left-(--wide-left) lg:top-(--wide-top) lg:w-(--wide-width) dark:ring-white/15 <%= name.in?(%i[tuesday macros]) ? "rounded-full" : "rounded-lg" %>"
+         style="--i: <%= index %>; --left: <%= left %>%; --top: <%= top %>%; --width: <%= width %>%; --wide-left: <%= wide_left %>%; --wide-top: <%= wide_top %>%; --wide-width: <%= wide_width %>%; rotate: <%= tilt %>deg"
+         data-loose-cards-target="card"
+         data-action="pointerdown->loose-cards#pickUp pointermove->loose-cards#move pointerup->loose-cards#drop pointercancel->loose-cards#drop">
+      <%= marketing_cutout name %>
+    </div>
+  <% end %>
+</div>

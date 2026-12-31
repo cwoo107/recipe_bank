@@ -6,9 +6,20 @@
 # link, which the new account then uses up, or a share link (ReferralSignUp).
 class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
   include ReferralSignUp
+  include NativeSignInSheet
 
   def google_oauth2 = sign_in_with_provider
   def apple         = sign_in_with_provider
+
+  # OmniAuth sends every provider's failures here, including the ones for
+  # connecting a calendar (cancelling counts as one).
+  def failure
+    return super unless CalendarSignIn.provider_for(failed_strategy.name)
+
+    logger.warn "[CalendarSignIn] #{failed_strategy.name}: #{failure_message}"
+    keep_session_in_sheet
+    redirect_to new_calendar_source_path(not_connected: true)
+  end
 
   private
 

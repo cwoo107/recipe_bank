@@ -22,7 +22,7 @@
             </p>
           <% end %>
           <% if link_to_edit && household_admin? %>
-            <%= link_to "Update calendar link", edit_calendar_source_path(source),
+            <%= link_to (source.signed_in? ? "Calendar settings" : "Update calendar link"), edit_calendar_source_path(source),
                   class: "mt-2 inline-block text-sm font-semibold text-dusty-rose-800 hover:underline dark:text-dusty-rose-200" %>
           <% end %>
         </div>

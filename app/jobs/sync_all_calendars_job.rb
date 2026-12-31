@@ -3,7 +3,7 @@ class SyncAllCalendarsJob < ApplicationJob
   queue_as :default
 
   def perform
-    # Feed links are encrypted, so filter in Ruby rather than in SQL.
+    # Feed links and tokens are encrypted, so filter in Ruby rather than in SQL.
     CalendarSource.find_each do |source|
       CalendarSyncJob.perform_later(source.id) if source.syncable?
     end

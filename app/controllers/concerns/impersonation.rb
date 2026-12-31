@@ -13,8 +13,9 @@ module Impersonation
 
   TIMEOUT = 1.hour
 
-  # GETs that reach outside the database, refused like writes.
-  BLOCKED_CONTROLLERS = %w[billings].freeze
+  # GETs that reach outside the database (or queue a job that does), refused
+  # like writes.
+  BLOCKED_CONTROLLERS = %w[billings calendar_connections].freeze
 
   included do
     prepend_around_action :read_only_while_impersonating

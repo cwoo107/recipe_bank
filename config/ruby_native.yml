@@ -213,6 +213,8 @@ auth:
   oauth_paths:
     - /users/auth/google_oauth2
     - /users/auth/apple
+    - /users/auth/google_calendar
+    - /users/auth/microsoft_calendar
 
 ruby_native:
   app_id: app_cjbsdola

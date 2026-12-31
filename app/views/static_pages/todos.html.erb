@@ -5,14 +5,25 @@
     eyebrow: "To-do lists",
     headline: "Stop chasing down the never ending to-do list",
     subheadline: "Book this flight, pay this bill, fill out this form, fix the siding, etc. Let us help you set the pace rather than constantly feel like you're trying to catch up with life's never ending to-do list.",
-    image: "marketing/todo-list.webp",
-    image_alt: "This week's to-dos alongside the household's to-do list and a weekly timeline in HomemakersHaven" %>
+    cards: [
+      [ :furnace_filter, 0, 10, 66, -4 ],
+      [ :spring_soccer, 32, 30, 66, 3 ],
+      [ :birthday_gift, 2, 52, 66, -2 ],
+      [ :fall_bulbs, 30, 73, 66, 4 ]
+    ] %>
 
-<%= render "static_pages/detail_grid", items: [
-  { title: "Pick this week's to-dos", desc: "Focus on the most important things first. Pick and choose the key things you want to accomplish this week and stop the to-do overwhelm." },
-  { title: "Set a priority", desc: "Mark tasks Low, Medium, High, or Urgent so it's obvious what needs attention first." },
-  { title: "See the week at a glance", desc: "Don't overfill your plate. Track how much time you have for to-dos and stop taking on more than you can handle." },
-] %>
+<%= render "static_pages/feature_tour",
+    image: "marketing/todo-list.webp",
+    image_alt: "This week's to-dos alongside the household's to-do list and a weekly timeline in HomemakersHaven",
+    marker: :box,
+    items: [
+      { title: "Pick this week's to-dos", desc: "Focus on the most important things first. Pick and choose the key things you want to accomplish this week and stop the to-do overwhelm.",
+        focus: [ 33, 20, 34 ] },
+      { title: "Set a priority", desc: "Mark tasks Low, Medium, High, or Urgent so it's obvious what needs attention first.",
+        focus: [ 35, 42, 22 ] },
+      { title: "See the week at a glance", desc: "Don't overfill your plate. Track how much time you have for to-dos and stop taking on more than you can handle.",
+        focus: [ 0, 66, 100 ] },
+    ] %>
 
 <%= render "static_pages/cta_band",
     headline: "Get the whole household on the same to-do list",

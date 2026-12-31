@@ -5,14 +5,27 @@
     eyebrow: "Grocery lists",
     headline: "Stop making extra trips to the store",
     subheadline: "We'll generate your grocery list from the meals you've planned, so you don't need to spend half your day taking inventory just to end up realizing something was missed halfway through making dinner.",
-    image: "marketing/grocery-list.webp",
-    image_alt: "An auto-generated grocery list grouped by category in HomemakersHaven" %>
+    cards: [
+      [ :bacon, 4, 10, 62, -4 ],
+      [ :eggs, 34, 30, 62, 3 ],
+      [ :ground_beef, 2, 50, 62, -2 ],
+      [ :avocado, 30, 70, 62, 4 ],
+      [ :generate_list, 58, 4, 36, 6 ]
+    ] %>
 
-<%= render "static_pages/detail_grid", items: [
-  { title: "Auto-Generated List", desc: "Say goodbye to realizing you forgot a critical ingredient when you're in the middle of making dinner. Your grocery list is generated from your meal plan, combining quantities and serving sizes across every recipe." },
-  { title: "Grouped by category and store", desc: "Your grocery list is automatically organized by category. No more walking back and forth from aisle to aisle because you forgot an item on the other side of the store." },
-  { title: "Track what's left to buy", desc: "Check items off as you shop and see an estimated subtotal for the whole trip." },
-] %>
+<%= render "static_pages/feature_tour",
+    image: "marketing/grocery-list.webp",
+    image_alt: "An auto-generated grocery list grouped by category in HomemakersHaven",
+    marker: :box,
+    flip: true,
+    items: [
+      { title: "Auto-Generated List", desc: "Say goodbye to realizing you forgot a critical ingredient when you're in the middle of making dinner. Your grocery list is generated from your meal plan, combining quantities and serving sizes across every recipe.",
+        focus: [ 64, 0, 36 ] },
+      { title: "Grouped by category and store", desc: "Your grocery list is automatically organized by category. No more walking back and forth from aisle to aisle because you forgot an item on the other side of the store.",
+        focus: [ 0, 13, 62 ] },
+      { title: "Track what's left to buy", desc: "Check items off as you shop and see an estimated subtotal for the whole trip.",
+        focus: [ 0, 20, 42 ] },
+    ] %>
 
 <%= render "static_pages/cta_band",
     headline: "Stop forgetting critical ingredients or buying the wrong amount at the grocery store",

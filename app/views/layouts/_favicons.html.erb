@@ -1,0 +1,6 @@
+<%# Resized from app/assets/images/A1-2x.png. The version makes browsers, which
+    hold on to favicons, fetch a new one when the file changes. %>
+<% version = File.mtime(Rails.public_path.join("favicon.png")).to_i %>
+<link rel="icon" href="/favicon.ico?v=<%= version %>" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon.png?v=<%= version %>" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=<%= version %>">

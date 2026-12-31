@@ -1,0 +1,46 @@
+<%# The feature's screenshot, with its points beside it: picking a point zooms
+    the screenshot to the part it's about (feature_tour_controller.js, which
+    explains `focus` and `phone_focus`).
+
+    `marker` is what the points look like, after the feature's own cards in the
+    app: :box (a checkbox, ticked once you've been to it), :round (the same, as
+    a week-plan step) or :bar. `flip` puts the screenshot on the right. %>
+<% marker = local_assigns.fetch(:marker, :bar) %>
+<section class="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8 lg:pb-28" data-controller="feature-tour">
+  <div class="flex flex-col gap-6 lg:items-start lg:gap-10 <%= local_assigns[:flip] ? "lg:flex-row-reverse" : "lg:flex-row" %>">
+    <div class="z-10 -mx-4 bg-[#faf9f7] px-4 py-3 sm:mx-0 sm:px-0 lg:w-3/5 lg:shrink-0 lg:py-0 dark:bg-[#1a1f16] [@media(min-height:600px)]:sticky [@media(min-height:600px)]:top-16 lg:[@media(min-height:600px)]:top-24">
+      <div class="rounded-2xl bg-white p-2 shadow-2xl ring-1 ring-black/5 dark:bg-white/5 dark:ring-white/10">
+        <div class="aspect-[4/3] overflow-hidden rounded-xl data-zoomed:cursor-zoom-out sm:aspect-[20/13]"
+             data-feature-tour-target="stage" data-action="click->feature-tour#overview">
+          <div class="screenshot-lens" data-feature-tour-target="lens">
+            <%= marketing_screenshot image, alt: image_alt, mobile_image: local_assigns[:mobile_image] %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-1 flex-col gap-4">
+      <% items.each_with_index do |item, index| %>
+        <%= tag.div class: "group relative flex gap-4 rounded-xl p-5 ring-1 ring-black/10 transition duration-300 hover:shadow-md has-focus-visible:ring-2 has-focus-visible:ring-sage-500 data-active:shadow-xl motion-safe:data-active:scale-[1.02] motion-safe:lg:data-active:-rotate-1 dark:ring-white/10 #{marketing_tint(index)}",
+              data: { feature_tour_target: "item", focus: item[:focus].join(" "), phone_focus: item[:phone_focus]&.join(" "),
+                      action: "pointerenter->feature-tour#hover click->feature-tour#show focusin->feature-tour#show" } do %>
+          <% if marker == :bar %>
+            <span class="w-1 shrink-0 rounded-full bg-black/15 transition-colors group-data-active:bg-[#5f734c] dark:bg-white/20 dark:group-data-active:bg-[#95a97d]" aria-hidden="true"></span>
+          <% else %>
+            <span class="mt-1 flex size-5 shrink-0 items-center justify-center border border-gray-500 bg-white text-transparent transition-colors group-data-seen:border-[#5f734c] group-data-seen:bg-[#5f734c] group-data-seen:text-white dark:border-white/40 dark:bg-white/10 <%= marker == :round ? "rounded-full" : "rounded" %>" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="currentColor" class="size-4"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" /></svg>
+            </span>
+          <% end %>
+          <div>
+            <h3 class="text-lg font-semibold text-olive-900 dark:text-white">
+              <button type="button" aria-pressed="false" class="cursor-pointer text-left after:absolute after:inset-0 focus-visible:ring-0 focus-visible:ring-offset-0"><%= item[:title] %></button>
+            </h3>
+            <% if item[:desc] %>
+              <p class="mt-1 text-sm leading-6 text-olive-800 dark:text-gray-200"><%= item[:desc] %></p>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</section>

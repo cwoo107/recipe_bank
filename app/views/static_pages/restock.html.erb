@@ -5,14 +5,25 @@
     eyebrow: "Restock list",
     headline: "Stop ordering more just to get express delivery",
     subheadline: "Because two-day shipping isn't fast enough when the sink is overflowing. Our restock checklist tracks the dozens of items your home needs, so you can catch that empty bottle of dish soap before it runs out.",
-    image: "marketing/restock.webp",
-    image_alt: "A restock checklist in HomemakersHaven with household staples grouped by category" %>
+    cards: [
+      [ :toilet_paper, 0, 8, 62, -4 ],
+      [ :coffee_beans, 36, 27, 62, 3 ],
+      [ :trash_bags, 4, 47, 62, -2 ],
+      [ :milk, 34, 76, 62, 4 ]
+    ] %>
 
-<%= render "static_pages/detail_grid", items: [
-  { title: "Your staples, in one place", desc: "List the things you always keep on hand, with the brand you like, grouped your way — pantry, cleaning, bathroom, pets." },
-  { title: "One tap when it's low", desc: "Spot something running low? Mark it to restock. Mark it stocked again once it's home." },
-  { title: "Shop it store by store", desc: "Say where you buy each thing — Costco, Target, Amazon — and the restock list sorts itself into one list per store, right alongside your groceries." },
-] %>
+<%= render "static_pages/feature_tour",
+    image: "marketing/restock.webp",
+    image_alt: "A restock checklist in HomemakersHaven with household staples grouped by category",
+    marker: :box,
+    items: [
+      { title: "Your staples, in one place", desc: "List the things you always keep on hand, with the brand you like, grouped your way — pantry, cleaning, bathroom, pets.",
+        focus: [ 0, 8, 66 ] },
+      { title: "One tap when it's low", desc: "Spot something running low? Mark it to restock. Mark it stocked again once it's home.",
+        focus: [ 66, 36, 34 ] },
+      { title: "Shop it store by store", desc: "Say where you buy each thing — Costco, Target, Amazon — and the restock list sorts itself into one list per store, right alongside your groceries.",
+        focus: [ 1, 54, 34 ] },
+    ] %>
 
 <%= render "static_pages/cta_band",
     headline: "Know what you're out of before you're out of it",

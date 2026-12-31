@@ -5,9 +5,9 @@ require "icalendar/recurrence"
 require "icalendar/tzinfo"
 
 # Pulls one CalendarSource's iCal/ICS feed and brings its events in line with
-# it, within SYNC_WINDOW_PAST..SYNC_WINDOW_FUTURE. Every provider works this
-# way (Google's secret iCal address, Outlook's published ICS link, Apple and
-# webcal feeds) — there's no account sign-in.
+# it, within SYNC_WINDOW_PAST..SYNC_WINDOW_FUTURE (Google's secret iCal
+# address, Outlook's published ICS link, Apple and webcal feeds). Calendars
+# connected by signing in are handed to their CalendarAccount instead.
 #
 # Runs in the household's time zone, so all-day events and "floating" times
 # (no zone in the feed) land on the right day.
@@ -37,9 +37,13 @@ class CalendarSyncJob < ApplicationJob
     return unless source&.syncable?
 
     Time.use_zone(source.household.zone) do
-      sync(source)
+      if source.signed_in?
+        source.account.sync(from: SYNC_WINDOW_PAST.ago, to: SYNC_WINDOW_FUTURE.from_now)
+      else
+        sync(source)
+      end
       source.update!(last_synced_at: Time.current, last_sync_attempted_at: Time.current, last_sync_error: nil, synced: true)
-    rescue FeedError => e
+    rescue FeedError, CalendarAccount::Error => e
       source.update!(last_sync_attempted_at: Time.current, last_sync_error: e.message)
     ensure
       # Whoever has the calendar open sees the new events / status.
@@ -96,7 +100,7 @@ class CalendarSyncJob < ApplicationJob
       end
     end
 
-    remove_missing(source, seen)
+    source.remove_events_missing_from(seen, since: @window_start)
   end
 
   # [key, starts_at, ends_at, all_day] for each time this event happens in
@@ -154,17 +158,6 @@ class CalendarSyncJob < ApplicationJob
   rescue ActiveRecord::RecordInvalid => e
     Rails.logger.warn "[CalendarSyncJob] Skipping #{key}: #{e.message}"
     false
-  end
-
-  # Anything in the window that's no longer in the feed was deleted (or moved
-  # out of range) in the source calendar. Events added in the app have no
-  # external_uid and are never touched.
-  def remove_missing(source, seen)
-    CalendarEvent.where(calendar_source_id: source.id)
-                 .where.not(external_uid: nil)
-                 .where.not(external_uid: seen)
-                 .where("ends_at >= ?", @window_start)
-                 .destroy_all
   end
 
   # The feed link is whatever the user pasted, so it goes through

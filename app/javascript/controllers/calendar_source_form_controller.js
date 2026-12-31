@@ -13,6 +13,9 @@ export default class extends Controller {
     }
 
     updateInstructions() {
+        // Calendars connected by signing in have no link to explain
+        if (!this.hasUrlSectionTarget) return
+
         const selected = this.element.querySelector('input[name="calendar_source[provider]"]:checked')
         const provider = selected?.value
 

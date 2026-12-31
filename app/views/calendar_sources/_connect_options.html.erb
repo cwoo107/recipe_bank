@@ -1,0 +1,30 @@
+<%# The two ways to add a calendar: signing in (only the providers whose keys
+    are set), or pasting its link. Apple has no sign-in that gives access to a
+    calendar, so its button opens the link form with Apple's steps showing. %>
+<% link_classes = "flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10" %>
+<div class="space-y-3">
+  <% CalendarSignIn.enabled_providers.each do |provider| %>
+    <%= render "calendar_sources/sign_in_button", provider:, label: "Connect #{{ "google" => "Google Calendar", "outlook" => "Outlook / Microsoft 365" }.fetch(provider)}" %>
+  <% end %>
+  <p class="text-xs text-gray-500 dark:text-gray-400">
+    Sign in and your main calendar is connected right away. We can only read it, never change it.
+  </p>
+</div>
+
+<div class="my-6 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+  <div class="h-px flex-1 bg-gray-200 dark:bg-white/10"></div>
+  or use a calendar link
+  <div class="h-px flex-1 bg-gray-200 dark:bg-white/10"></div>
+</div>
+
+<div class="space-y-3">
+  <%= link_to new_calendar_source_path(manual: "apple"), class: link_classes do %>
+    <%= render "shared/apple_logo" %>
+    Add an Apple Calendar link
+  <% end %>
+  <%= link_to "Add another calendar link", new_calendar_source_path(manual: ""), class: link_classes %>
+  <p class="text-xs text-gray-500 dark:text-gray-400">
+    Apple doesn't offer a way to sign in and share a calendar, so you'll copy its link from the Calendar app.
+    A link also works for a second Google or Outlook calendar, or any other calendar with an .ics address.
+  </p>
+</div>

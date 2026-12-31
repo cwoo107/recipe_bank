@@ -5,7 +5,10 @@ class CalendarSourcesController < ApplicationController
   before_action :set_source, only: [:edit, :update, :destroy, :toggle_visible, :sync]
 
   def new
-    @source = current_household.calendar_sources.build
+    # ?manual=google (or apple…) is the calendar-link form, with that
+    # provider picked; otherwise people choose how to connect first.
+    @manual = params.key?(:manual) || CalendarSignIn.enabled_providers.none?
+    @source = current_household.calendar_sources.build(provider: params[:manual].presence_in(CalendarSource::PROVIDERS))
   end
 
   def create
@@ -16,6 +19,7 @@ class CalendarSourcesController < ApplicationController
       # calendar underneath.
       native_refresh_or_redirect_to calendars_path, notice: "#{@source.name} connected."
     else
+      @manual = true
       render :new, status: :unprocessable_entity
     end
   end
@@ -80,6 +84,8 @@ class CalendarSourcesController < ApplicationController
   end
 
   def source_params
-    params.require(:calendar_source).permit(:name, :provider, :color, :ical_url, :visible)
+    permitted = params.require(:calendar_source).permit(:name, :provider, :color, :ical_url, :visible)
+    # Tied to the account it was signed in with.
+    @source&.signed_in? ? permitted.except(:provider, :ical_url) : permitted
   end
 end

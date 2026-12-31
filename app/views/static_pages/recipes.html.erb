@@ -5,50 +5,52 @@
     eyebrow: "Recipe bank",
     headline: "Stop digging for the recipe you saved months ago",
     subheadline: "Keep all of your family’s favorite recipes in one place, organized into collections however you like. No more reinventing the wheel every week or scrolling back through Pinterest trying to find it again.",
-    image: "marketing/recipe-detail.webp",
-    image_alt: "A recipe page in HomemakersHaven showing ingredients, instructions, and nutrition" %>
+    cards: [
+      [ :macros, 34, 6, 38, 0 ],
+      [ :recipe_name, 2, 30, 48, -5 ],
+      [ :ingredients, 44, 50, 54, 4 ],
+      [ :recipe_tag, 6, 64, 46, -3 ]
+    ] %>
 
-<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+<div class="px-4 pb-8 sm:px-6 lg:px-8">
+  <%= render "static_pages/standing_screenshot",
+      image: "marketing/recipe-detail.webp",
+      image_alt: "A recipe page in HomemakersHaven showing ingredients, instructions, and nutrition" %>
+</div>
+
+<section class="mx-auto max-w-7xl px-4 pt-16 pb-10 sm:px-6 lg:px-8">
   <div class="mx-auto max-w-2xl text-center">
-    <h2 class="text-3xl text-olive-900 dark:text-white" style="font-family: 'Instrument Serif', serif;">
+    <h2 class="text-4xl sm:text-5xl text-olive-900 dark:text-white" style="font-family: 'Instrument Serif', serif;">
       Four ways to add a recipe
     </h2>
     <p class="mt-4 text-base text-gray-600 dark:text-gray-300">
       Quickly save any recipe, whichever way it reaches you.
     </p>
   </div>
+</section>
 
-  <div class="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center">
-    <div class="flex flex-col gap-4">
-      <div class="rounded-2xl border border-black/5 bg-white p-6 dark:bg-white/5 dark:border-white/10">
-        <h3 class="text-lg font-semibold text-olive-900 dark:text-white">Write it from scratch</h3>
-        <!--<p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Type up your own recipe with ingredients, step-by-step instructions, tags, and serving size.</p>-->
-      </div>
-      <div class="rounded-2xl border border-black/5 bg-white p-6 dark:bg-white/5 dark:border-white/10">
-        <h3 class="text-lg font-semibold text-olive-900 dark:text-white">Import from a URL</h3>
+<%# The four ways' descriptions, not in use for now. %>
+<!--<p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Type up your own recipe with ingredients, step-by-step instructions, tags, and serving size.</p>-->
 <!--      <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Paste a link to a recipe blog and HomemakersHaven fetches the page and pulls out the title, ingredients, and instructions.</p>-->
-      </div>
-      <div class="rounded-2xl border border-black/5 bg-white p-6 dark:bg-white/5 dark:border-white/10">
-        <h3 class="text-lg font-semibold text-olive-900 dark:text-white">Upload a document</h3>
 <!--      <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Have a recipe saved as a PDF or Word doc? Upload the file and it gets parsed into the same structured format.</p>-->
-      </div>
-      <div class="rounded-2xl border border-black/5 bg-white p-6 dark:bg-white/5 dark:border-white/10">
-        <h3 class="text-lg font-semibold text-olive-900 dark:text-white">Snap a photo</h3>
 <!--      <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Take a picture of a handwritten card or a cookbook page from your phone and let HomemakersHaven read it.</p>-->
-      </div>
-    </div>
-    <div>
-      <div class="screenshot-teaser">
-        <div class="rounded-2xl bg-white p-2 shadow-2xl ring-1 ring-black/5 dark:bg-white/5 dark:ring-white/10">
-          <%= image_tag "marketing/recipe-import.webp", alt: "Adding a recipe to HomemakersHaven", class: "w-full h-auto rounded-xl", loading: "lazy" %>
+
+<section class="mx-auto max-w-5xl px-4 pb-20 sm:px-6 lg:px-8 lg:pb-28">
+  <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+    <div class="flex flex-col gap-4">
+      <% [ "Write it from scratch", "Import from a URL", "Upload a document", "Snap a photo" ].each_with_index do |way, index| %>
+        <div class="rounded-xl p-6 ring-1 ring-black/10 dark:ring-white/10 <%= marketing_tint(index) %>">
+          <h3 class="text-lg font-semibold text-olive-900 dark:text-white"><%= way %></h3>
         </div>
-      </div>
+      <% end %>
+    </div>
+    <div class="rounded-2xl bg-white p-2 shadow-2xl ring-1 ring-black/5 dark:bg-white/5 dark:ring-white/10">
+      <%= image_tag "marketing/recipe-import.webp", alt: "Adding a recipe to HomemakersHaven", class: "w-full h-auto rounded-xl", loading: "lazy" %>
     </div>
   </div>
 </section>
 
-<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-  <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+<%# Not in use for now either. %>
 <!--    <div>-->
 <!--      <span class="text-xs font-semibold uppercase tracking-wide text-[#5f734c] dark:text-[#95a97d]">Import, matched automatically</span>-->
 <!--      <h2 class="mt-2 text-3xl text-olive-900 dark:text-white" style="font-family: 'Instrument Serif', serif;">-->
@@ -62,8 +64,6 @@
 <!--    <div class="rounded-2xl bg-white p-2 shadow-2xl ring-1 ring-black/5 dark:bg-white/5 dark:ring-white/10">-->
       <%#= image_tag "marketing/recipe-import.webp", alt: "Importing a recipe from a URL in HomemakersHaven", class: "w-full h-auto rounded-xl", loading: "lazy" %>
 <!--    </div>-->
-  </div>
-</section>
 
 <%= render "static_pages/cta_band",
     headline: "Bring your recipes over in minutes",

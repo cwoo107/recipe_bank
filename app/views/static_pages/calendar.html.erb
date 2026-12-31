@@ -5,15 +5,27 @@
     eyebrow: "Shared calendar",
     headline: "No more calendar surprises",
     subheadline: "Know what's happening throughout your home before your week even starts. Spot that busy day in advance, reschedule that appointment, or plan for a simple dinner after a packed day.",
+    cards: [
+      [ :october, 30, 20, 42, -3 ],
+      [ :date_night, 4, 8, 24, -7 ],
+      [ :family_dinner, 72, 46, 25, 6 ],
+      [ :soccer_practice, 8, 62, 28, 4 ],
+      [ :piano_lesson, 62, 8, 32, 5 ]
+    ] %>
+
+<%= render "static_pages/feature_tour",
     image: "marketing/calendar.webp",
     mobile_image: "marketing/calendar-mobile.webp",
-    image_alt: "A month view calendar with multiple synced family calendars in HomemakersHaven" %>
-
-<%= render "static_pages/detail_grid", items: [
-  { title: "Sync existing calendars", desc: "Connect Google Calendar, Outlook, and Microsoft 365 and keep everything up to date automatically." },
-  { title: "Color-coded by source", desc: "Each connected calendar gets its own color, so it's clear at a glance whose event is whose." },
-  { title: "Month, week, or day", desc: "Switch views depending on whether you're planning the month ahead or just checking what's happening today." },
-] %>
+    image_alt: "A month view calendar with multiple synced family calendars in HomemakersHaven",
+    flip: true,
+    items: [
+      { title: "Sync existing calendars", desc: "Connect Google Calendar, Outlook, and Microsoft 365 and keep everything up to date automatically.",
+        focus: [ 76, 34, 24 ], phone_focus: [ 0, 17, 70 ] },
+      { title: "Color-coded by source", desc: "Each connected calendar gets its own color, so it's clear at a glance whose event is whose.",
+        focus: [ 20, 26, 52 ], phone_focus: [ 8, 34, 88 ] },
+      { title: "Month, week, or day", desc: "Switch views depending on whether you're planning the month ahead or just checking what's happening today.",
+        focus: [ 37, 0, 34 ], phone_focus: [ 0, 11, 68 ] },
+    ] %>
 
 <%= render "static_pages/cta_band",
     headline: "Stop missing what's on everyone else's calendar",

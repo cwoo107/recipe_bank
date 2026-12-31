@@ -459,6 +459,48 @@ html.dark trix-toolbar .trix-input--dialog {
   }
 }
 
+/* Marketing pages' moving parts. */
+@layer components {
+  /* A screenshot zoomed in on one spot: --zoom, and --x / --y, the spot's
+     top-left corner as percentages of the screenshot. */
+  .screenshot-lens {
+    transform-origin: 0 0;
+    transform: scale(var(--zoom, 1)) translate(calc(var(--x, 0) * -1%), calc(var(--y, 0) * -1%));
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Cards dropped onto the page one after another (--i). */
+  .loose-card {
+    animation: loose-card-drop 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+  }
+
+  /* A screenshot lying back, standing up as it's scrolled into view. */
+  @supports (animation-timeline: view()) {
+    .screenshot-stand-up {
+      animation: screenshot-stand-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+      transform-origin: 50% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screenshot-lens { transition: none; }
+    .loose-card,
+    .screenshot-stand-up { animation: none; }
+  }
+}
+
+@keyframes loose-card-drop {
+  from { opacity: 0; transform: translateY(-3rem) rotate(-8deg) scale(1.1); }
+}
+
+@keyframes screenshot-stand-up {
+  from { transform: perspective(1400px) rotateX(22deg) scale(0.94); }
+  to { transform: perspective(1400px) rotateX(0deg) scale(1); }
+}
+
 /* iOS Safari zooms the page in on any field whose text is under 16px, and
    most of ours are text-sm / text-xs. On phones, fields get 16px text so
    focusing one doesn't zoom (pinch-zoom still works). Left unlayered so it

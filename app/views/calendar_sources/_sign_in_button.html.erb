@@ -1,0 +1,8 @@
+<%# locals: (provider:, label:) %>
+<%# Off to Google or Microsoft to allow reading the calendar. A plain POST,
+    not Turbo: it leaves the site (in the app, for a browser sheet). %>
+<%= button_to CalendarSignIn.authorize_path(provider), data: { turbo: false },
+      class: "flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 cursor-pointer" do %>
+  <%= render({ "google" => "shared/google_logo", "outlook" => "shared/microsoft_logo" }.fetch(provider)) %>
+  <%= label %>
+<% end %>

@@ -17,6 +17,15 @@
 
   <%= render "form", source: @source %>
 
+  <% if @source.signed_in? && CalendarSignIn.enabled_providers.include?(@source.provider) %>
+    <div class="mt-8 space-y-2">
+      <%= render "calendar_sources/sign_in_button", provider: @source.provider, label: "Sign in again" %>
+      <p class="text-xs text-gray-500 dark:text-gray-400">
+        If this calendar has stopped syncing, sign in to the same account to reconnect it.
+      </p>
+    </div>
+  <% end %>
+
   <div class="mt-8 pt-6 border-t border-gray-200 dark:border-white/10">
     <%= button_to "Remove this calendar", calendar_source_path(@source), method: :delete,
           class: "text-sm text-dusty-rose-600 dark:text-dusty-rose-400 hover:text-dusty-rose-800 dark:hover:text-dusty-rose-200 transition",
