@@ -1,0 +1,24 @@
+<%# locals: (item:) %>
+<%# The check-in buttons are the card's own (restock_items/_restock_item);
+    either one takes the item out of this section. The Restock badge is for an
+    item marked Restock in an earlier week, still on the restock list. %>
+<li class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-gray-200 bg-white p-3 dark:border-white/10 dark:bg-[#242b1e]">
+  <div class="min-w-0 flex-1 basis-40">
+    <p class="font-semibold leading-snug text-gray-900 wrap-break-word dark:text-white"><%= item.name %></p>
+    <% if item.restock? %>
+      <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-dusty-rose-100 text-dusty-rose-800 dark:bg-dusty-rose-900/30 dark:text-dusty-rose-300">Restock</span>
+    <% end %>
+    <p class="mt-0.5 text-xs text-gray-500 wrap-break-word dark:text-gray-400">List: <%= item.restock_category.name %></p>
+    <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400"><%= restock_stale_flag(item) %></p>
+  </div>
+  <% if household_admin? %>
+    <div class="flex shrink-0 items-center gap-2">
+      <%= button_to "Stocked", mark_stocked_restock_item_path(item), method: :patch,
+            data: native_haptic_data(:selection), aria: { label: "Stocked: #{item.name}" },
+            class: "rounded-lg px-3 py-1.5 bg-sage-600 hover:bg-sage-700 text-white text-xs font-medium cursor-pointer transition" %>
+      <%= button_to "Restock", mark_restock_restock_item_path(item), method: :patch,
+            data: native_haptic_data(:selection), aria: { label: "Restock: #{item.name}" },
+            class: "rounded-lg px-3 py-1.5 bg-dusty-rose-600 hover:bg-dusty-rose-700 text-white text-xs font-medium cursor-pointer transition" %>
+    </div>
+  <% end %>
+</li>

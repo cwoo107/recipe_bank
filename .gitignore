@@ -39,3 +39,6 @@
 
 # Ruby Native
 .ruby_native/
+
+# Launch social media kit (images, captions, sources): kept locally, not in the repo.
+/marketing/

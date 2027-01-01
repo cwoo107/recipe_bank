@@ -1,5 +1,4 @@
-<%# locals: (todo:, priority_config:) %>
-<% pri = priority_config[todo.priority] %>
+<%# locals: (todo:) %>
 <%# Which week a This Week to-do is planned for, when it isn't this one:
     left over from an earlier week ("Plan your week" asks about these), or
     already planned for a later one. %>
@@ -54,9 +53,7 @@
 
     <%# Priority badge, who it's assigned to (only when someone is), and its tags %>
     <div class="mt-1 flex flex-wrap items-center gap-1.5">
-      <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium <%= pri[:classes] %>">
-        <%= pri[:label] %>
-      </span>
+      <%= priority_pill(todo) %>
       <%= person_pill(todo.assignee) %>
       <% todo.tags.each do |tag| %>
         <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium <%= tag.pill_classes %>">

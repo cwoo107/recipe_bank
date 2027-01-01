@@ -1,0 +1,43 @@
+<%# locals: (budget:) %>
+<%#
+  The week's to-dos worth acting on (TodoBudget#highlights): the
+  lowest-priority ones of anyone who's over their time, in a column each, then
+  unassigned ones only one person has time for.
+  Also broadcast by Todo.broadcast_gantt, so it can't lean on request helpers
+  (current_user, household_admin?); "admin-only" hides what limited members
+  can't use.
+  The root id MUST stay "todo_budget" for the Turbo Stream replace, and it's
+  rendered (hidden) even with nothing to list.
+%>
+<%
+  over       = budget.highlights_by_share
+  assignable = budget.assignable_highlights
+  visibility = if budget.highlights.empty? then "hidden"
+               elsif over.empty? then "admin-only"
+               end
+%>
+<section id="todo_budget" aria-labelledby="todo_budget_heading"
+         class="<%= visibility %> rounded-lg border border-gray-200 dark:border-white/10 bg-[var(--ivory)] dark:bg-[#1a1f16] overflow-hidden">
+  <h2 id="todo_budget_heading"
+      class="px-4 py-3 border-b border-gray-200 dark:border-white/10 text-xl font-semibold text-olive-800 dark:text-[#e8ede3]"
+      style="font-family: 'Instrument Serif', serif;">
+    To-dos to sort out
+  </h2>
+  <%# Each column draws its right and bottom lines, so they hold up however the
+      columns wrap; the outermost ones are tucked under the section's edge. %>
+  <div class="-mr-px -mb-px grid grid-cols-1 md:grid-cols-2">
+    <% over.each do |share, highlights| %>
+      <% heading, reason =
+           if share.who then [ share.who.name, "More to-dos than #{share.who.name} has time for." ]
+           elsif budget.several_members? then [ "Unassigned", "More to-dos than everyone has time left for." ]
+           else [ "The week", "More to-dos than the time set aside." ]
+           end %>
+      <%= render "todos/highlight_column", budget:, highlights:, share:, heading:,
+            line: "#{reason} #{highlights.one? ? "This is" : "These are"} the lowest priority:" %>
+    <% end %>
+    <% if assignable.any? %>
+      <%= render "todos/highlight_column", budget:, highlights: assignable, heading: "Ready to assign",
+            line: "Only one person has enough time left for #{assignable.one? ? "this unassigned to-do:" : "each of these unassigned to-dos:"}" %>
+    <% end %>
+  </div>
+</section>

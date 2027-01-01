@@ -95,7 +95,8 @@ Personal Outlook.com, Hotmail and Live accounts work as soon as the steps above 
 
 Work and school accounts are different. Microsoft does not let users in other organisations consent to an app from an unverified publisher for anything beyond basic sign-in, and `Calendars.Read` counts. Those users see "Need admin approval" unless their own IT admin approves the app. Verification removes that block for organisations that allow user consent, and puts a blue "verified" badge on the consent screen.
 
-- [ ] Join the [Microsoft AI Cloud Partner Program](https://partner.microsoft.com/dashboard) (free) and complete its business verification.
+- [ ] Join the Microsoft AI Cloud Partner Program (free) from its [enrolment page](https://partner.microsoft.com/dashboard/account/v3/enrollment/introduction/partnership) and complete its business verification. Sign in with a work account from the directory that holds the app registration, not a personal Outlook.com account. The plain [Partner Center dashboard](https://partner.microsoft.com/dashboard) shows an empty "No quick starts are available" page until you are enrolled.
+- [ ] Once enrolled, find your Partner ID (called PartnerID or MPN ID) in Partner Center under the gear icon → **Account settings** → **Identifiers**, in the row of type "PartnerGlobal".
 - [ ] Make sure the app's publisher domain (step 6) matches the domain verified in Partner Center.
 - [ ] In the app registration, go to **Branding & properties** → **Publisher verification** → **Add verified publisher** and enter your Partner ID.
 

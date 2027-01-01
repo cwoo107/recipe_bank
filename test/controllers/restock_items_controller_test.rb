@@ -144,7 +144,7 @@ class RestockItemsControllerTest < ActionDispatch::IntegrationTest
                          last_restocked: nil)
     checked.update!(last_date_checked_stocked: 1.year.ago)
     rechecked = make_stale(households(:one).restock_items.create!(user: users(:one), name: "Sugar", restock_category: restock_categories(:kitchen_one)))
-    rechecked.update!(last_date_checked_stocked: 2.days.ago)
+    rechecked.update!(last_date_checked_stocked: Time.current)
     fresh = households(:one).restock_items.create!(user: users(:one), name: "Salt", restock_category: restock_categories(:kitchen_one),
                                                    stocked: true, last_restocked: Date.current, created_at: 1.year.ago)
 
@@ -161,7 +161,7 @@ class RestockItemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#restock_item_#{@item.id}", text: /Check:|not restocked yet/, count: 0
     assert_select "#restock_item_#{fresh.id}", text: /days ago/, count: 0
     assert_select "#restock_stale_summary a[href=?]", restock_items_path(stale: 1),
-                  text: /2 items haven't been restocked in 90\+ days/
+                  text: /1 item hasn't been restocked in 90\+ days/
   end
 
   test "a stale item's flag stands in for Needs Check; Stocked keeps its badge beside it" do

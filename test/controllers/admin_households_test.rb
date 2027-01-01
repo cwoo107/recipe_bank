@@ -122,4 +122,17 @@ class AdminHouseholdsTest < ActionDispatch::IntegrationTest
     get dashboard_path
     assert_select "a[href='#{admin_root_path}']", count: 0
   end
+
+  test "to-do time is shown per person and for the household" do
+    @household.update!(todo_time_period: "week", todo_minutes_per_week: 180)
+    household_members(:one).update!(todo_minutes_per_week: 60)
+    sign_in @admin
+
+    get admin_household_path(@household)
+    assert_select "#admin_settings dd", text: "3h / week per person, 4h / week in total"
+
+    @household.update!(todo_time_period: "day", minutes_per_day: 30)
+    get admin_household_path(@household)
+    assert_select "#admin_settings dd", text: "30 min / day per person, 4h 30m / week in total"
+  end
 end

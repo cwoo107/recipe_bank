@@ -61,6 +61,9 @@ class Todo < ApplicationRecord
   def priority_label = PRIORITY_LABELS[priority]
   def status_label   = STATUS_LABELS[status]
 
+  # For comparing: low is 1, urgent is 4.
+  def priority_rank = PRIORITIES.fetch(priority.to_sym)
+
   def self.humanize_minutes(minutes)
     minutes = minutes.to_i
     return "—" if minutes <= 0
@@ -79,6 +82,20 @@ class Todo < ApplicationRecord
     elsif hours.zero? then "#{mins} #{'minute'.pluralize(mins)}"
     else humanize_minutes(minutes)
     end
+  end
+
+  # For hour fields in forms: 7, or 7.5.
+  def self.minutes_in_hours(minutes)
+    hours = minutes.to_i / 60.0
+    hours == hours.floor ? hours.to_i : hours.round(2)
+  end
+
+  MAX_INTEGER_COLUMN = 2**31 - 1
+
+  # And back again, from what's typed into one: "7.5" is 450. Kept to what an
+  # integer column holds, so validations get to refuse a huge number.
+  def self.hours_in_minutes(hours)
+    (hours.to_f * 60).clamp(-MAX_INTEGER_COLUMN, MAX_INTEGER_COLUMN).round
   end
 
   def estimated_hm = self.class.humanize_minutes(estimated_time_to_complete)
@@ -135,10 +152,11 @@ class Todo < ApplicationRecord
 
   # ── The week's plan ───────────────────────────────────────────────────
   #
-  # A household sets aside so much time a week for to-dos (see
-  # Household#todo_minutes_budget). Moving a to-do into "To-Do This Week"
+  # Everyone in a household has so much time a week for to-dos (see
+  # HouseholdMember#todo_minutes_budget). Moving a to-do into "To-Do This Week"
   # plans it for a week (planned_week); its estimate then counts against that
-  # week's time, as does the time anything completed that week took.
+  # week's time, as does the time anything completed that week took — the
+  # assignee's time, or what everyone has left when it's unassigned.
 
   def self.current_week_start(household)
     Date.current.beginning_of_week(household.week_start_symbol)
@@ -197,12 +215,12 @@ class Todo < ApplicationRecord
   end
 
   # ── Live chart updates over Turbo Streams ─────────────────────────────
-  # The board's time meter and Gantt both follow the current week.
+  # The board's highlights and Gantt both follow the current week.
   def self.broadcast_gantt(household)
     budget = TodoBudget.new(household)
     Turbo::StreamsChannel.broadcast_replace_to(
       household, "todos_gantt",
-      target: "todo_budget", partial: "todos/budget", locals: { budget: budget }
+      target: "todo_budget", partial: "todos/highlights", locals: { budget: budget }
     )
     Turbo::StreamsChannel.broadcast_replace_to(
       household, "todos_gantt",

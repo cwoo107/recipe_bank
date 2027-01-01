@@ -75,7 +75,7 @@
         <%# Time for to-dos: per week (the default) or per day. Either way the
             board and "Plan your week" budget a week at a time. %>
         <div class="sm:col-span-6" data-controller="todo-time">
-          <%= f.label :todo_hours_per_week, "Time for to-dos", class: label_class %>
+          <%= f.label :todo_hours_per_week, household.todo_time_title, class: label_class %>
           <div class="mt-2 flex flex-col gap-3 sm:flex-row">
             <div class="grid grid-cols-1 sm:w-40">
               <%= f.select :todo_time_period, [ [ "Per week", "week" ], [ "Per day", "day" ] ], {},
@@ -98,7 +98,7 @@
               </div>
             </div>
           </div>
-          <p class="<%= hint_class %>">How much time your household typically has to work on to-dos. You can also change it while planning your week.</p>
+          <p class="<%= hint_class %>">How much time <%= household.assignable? ? "each person" : "your household" %> typically has to work on to-dos. You can also change it while planning your week.</p>
         </div>
       </div>
     </div>

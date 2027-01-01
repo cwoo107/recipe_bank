@@ -2,3 +2,5 @@
 <%= turbo_stream.replace "restock_category_name_#{@restock_category.id}" do %>
   <%= render "restock_items/category_name", category: @restock_category %>
 <% end %>
+
+<%= render "restock_items/refresh_summaries" %>

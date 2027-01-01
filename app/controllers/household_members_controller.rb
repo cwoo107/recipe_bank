@@ -32,6 +32,7 @@ class HouseholdMembersController < ApplicationController
     @member = current_household.invite_member(**invite_params)
 
     if @member.persisted?
+      Todo.broadcast_gantt(current_household)
       # Listing someone beyond the family size bumps it (Household#grow_family_size_to_fit_members!).
       family_size_after = current_household.reload.family_size
       offer_family_size_adjustment(family_size_before, family_size_after) if family_size_after != family_size_before
@@ -50,10 +51,11 @@ class HouseholdMembersController < ApplicationController
     email = params.dig(:household_member, :email).to_s.strip
     giving_login = email.present? && !@member.login?
 
-    saved = @member.update(member_params)
-    saved &&= current_household.give_login(@member, email:) if giving_login
+    @member.assign_attributes(member_params)
+    saved = giving_login ? current_household.give_login(@member, email:) : @member.save
 
     if saved
+      Todo.broadcast_gantt(current_household)
       notice = "#{@member.name} can now sign in — we emailed #{email} a link to set their password." if giving_login
       native_refresh_or_redirect_to household_path, notice:, status: :see_other
     else
@@ -98,14 +100,14 @@ class HouseholdMembersController < ApplicationController
   # Household#invite_member, which builds the Devise user (or, left blank,
   # adds a member with no login).
   def invite_params
-    params.expect(household_member: [:name, :email, :role, :color]).to_h.symbolize_keys
+    params.expect(household_member: [:name, :email, :role, :color, :todo_hours_per_week]).to_h.symbolize_keys
   end
 
   # A login's email belongs to its own account settings. Role only matters
   # for members with a login (or getting one now), and the owner is always
   # admin.
   def member_params
-    permitted = params.expect(household_member: [:name, :role, :color])
+    permitted = params.expect(household_member: [:name, :role, :color, :todo_hours_per_week])
     getting_login = params.dig(:household_member, :email).present?
     @member.owner? || !(@member.login? || getting_login) ? permitted.except(:role) : permitted
   end

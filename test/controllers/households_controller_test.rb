@@ -73,4 +73,54 @@ class HouseholdsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to households_url
   end
+
+  test "the owner sets the time for to-dos per person" do
+    sign_in users(:one)
+
+    patch household_path, params: { household: { todo_time_period: "week", todo_hours_per_week: "3" } }
+    assert_redirected_to household_path
+    assert_equal 180, @household.reload.todo_minutes_per_person
+
+    get household_path
+    assert_select "label[for=household_todo_hours_per_week]", text: "Time for to-dos per person"
+    assert_select "input[name='household[todo_hours_per_week]'][value='3']"
+  end
+
+  test "open boards hear about a change to the time for to-dos per person" do
+    sign_in users(:one)
+
+    streams = capture_turbo_stream_broadcasts([ @household, "todos_gantt" ]) do
+      patch household_path, params: { household: { todo_time_period: "week", todo_hours_per_week: "3" } }
+    end
+    assert_equal %w[todo_budget gantt_chart], streams.map { |stream| stream["target"] }
+  end
+
+  test "more hours per person than a week has isn't saved" do
+    sign_in users(:one)
+
+    %w[169 1e300 1e308].each do |hours|
+      assert_no_changes -> { @household.reload.todo_minutes_per_week } do
+        patch household_path, params: { household: { todo_time_period: "week", todo_hours_per_week: hours } }
+      end
+      assert_response :unprocessable_entity
+      assert_includes response.body, "Time for to-dos can&#39;t be more than the hours in a week"
+    end
+  end
+
+  test "a household with an older, larger time for to-dos can still change other settings" do
+    @household.update_columns(todo_minutes_per_week: 200 * 60)
+    sign_in users(:one)
+
+    patch household_path, params: { household: { family_name: "The Does", todo_hours_per_week: "200" } }
+    assert_redirected_to household_path
+    assert_equal "The Does", @household.reload.family_name
+  end
+
+  test "limited members see the time for to-dos per person" do
+    @household.update!(todo_time_period: "week", todo_minutes_per_week: 180)
+    sign_in users(:two)
+
+    get household_path
+    assert_select "dt:contains('Time for to-dos per person') + dd", text: "3h / week"
+  end
 end

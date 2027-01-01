@@ -57,7 +57,8 @@
       <% end %>
 
       <%# Last bought RestockItem::STALE_AFTER or more ago — a nudge to look.
-          Buying it again or marking it Restock clears it; a check-in doesn't. %>
+          Buying it again clears it, as does marking it Restock until the next
+          week; checking it in as Stocked doesn't. %>
       <% if item.stale? %>
         <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-terracotta-100 text-terracotta-800 dark:bg-terracotta-900/30 dark:text-terracotta-300"
               title="<%= restock_stale_flag_title(item) %>">

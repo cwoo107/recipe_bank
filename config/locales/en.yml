@@ -29,3 +29,9 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      household:
+        todo_minutes_per_week: "Time for to-dos"
+      household_member:
+        todo_minutes_per_week: "Time for to-dos"

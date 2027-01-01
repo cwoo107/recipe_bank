@@ -1,0 +1,6 @@
+<% %w[todo in_progress].each do |status| %>
+  <%= turbo_stream.replace "todo_column_#{status}", partial: "todos/column",
+        locals: { status:, todos: current_household.todos.by_status(status).includes(:assignee, :tags) } %>
+<% end %>
+<%= render template: "todo_budgets/update" %>
+<%= render template: "todos/plan" %>

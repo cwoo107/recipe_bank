@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The to-dos' time budget: −/+ buttons step the amount (half hours per
+// Each person's time for to-dos: −/+ buttons step the amount (half hours per
 // week, or five minutes per day) and the form submits itself once the
 // clicking stops, so a run of clicks saves once.
 export default class extends Controller {
@@ -21,7 +21,9 @@ export default class extends Controller {
 
     #change(delta) {
         const current = parseFloat(this.inputTarget.value) || this.minValue
-        const next = Math.max(this.minValue, Math.round((current + delta) * 100) / 100)
+        // An amount already under the minimum can go up, but not down.
+        const floor = Math.min(this.minValue, current)
+        const next = Math.max(floor, Math.round((current + delta) * 100) / 100)
         if (next === current) return
 
         this.inputTarget.value = next

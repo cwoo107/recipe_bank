@@ -20,10 +20,6 @@ class RestockItem < ApplicationRecord
 
   scope :ordered, -> { order(:position) }
 
-  # The database version of #stale? — keep the two in step. Dates are the
-  # household's (Time.zone, set per request), like Date.current elsewhere here.
-  scope :stale, -> { where(restock: false, last_restocked: ..(Date.current - STALE_AFTER)) }
-
   # The restock shopping list: everything marked Restock, grouped by store —
   # items at no store last, as "Any store" — then by restock category in
   # checklist order. Returns [[store_name, [[category, items]]]].
@@ -147,10 +143,9 @@ class RestockItem < ApplicationRecord
   end
 
   # Last bought STALE_AFTER or more ago — worth a look. Never bought means
-  # never flagged, and items already marked Restock are being dealt with.
-  # See the stale scope.
+  # never flagged, and one marked Restock this week is being dealt with.
   def stale?
-    !restock? && last_restocked.present? && last_restocked <= Date.current - STALE_AFTER
+    !restock_badge? && last_restocked.present? && last_restocked <= Date.current - STALE_AFTER
   end
 
   private

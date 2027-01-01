@@ -1,12 +1,14 @@
 <%#
   The week's to-dos as blocks of time, one after another in the order of
   the This Week column (completed ones first), along the hours set aside
-  for the week. Rendered inline (todos/index, "Plan your week") and
+  for the week — grouped by person, with unassigned ones last, when more than
+  one person has to-do time. Rendered inline (todos/index, "Plan your week") and
   broadcast from Todo.broadcast_gantt — locals: { budget: TodoBudget }.
   The root element id MUST stay "gantt_chart" so the Turbo Stream replace targets it.
 %>
 <% gantt        = budget.gantt_data %>
-<% chart_height = [ gantt[:rows].size * 34 + 40, 120 ].max %>
+<% row_count    = gantt[:groups].sum { |group| group[:rows].size + (group[:name] ? 1 : 0) } %>
+<% chart_height = [ row_count * 34 + 40, 120 ].max %>
 
 <div id="gantt_chart"
      class="flex flex-col rounded-lg border border-gray-200 dark:border-white/10 bg-[var(--ivory)] dark:bg-[#1a1f16] overflow-hidden">
@@ -39,7 +41,7 @@
     </div>
   </div>
 
-  <% if gantt[:rows].empty? %>
+  <% if gantt[:groups].all? { |group| group[:rows].empty? } %>
     <div class="flex items-center justify-center min-h-32 m-3 rounded-md border-2 border-dashed border-gray-200 dark:border-white/10">
       <p class="px-4 text-center text-sm text-gray-400 dark:text-gray-600 italic">
         Nothing planned for this week — move a to-do into “To-Do This Week” to see it here.
@@ -50,7 +52,7 @@
          data-controller="gantt"
          data-gantt-data-value='<%= gantt.to_json %>'>
       <div class="relative" style="height: <%= chart_height %>px;">
-        <canvas data-gantt-target="canvas"></canvas>
+        <canvas data-gantt-target="canvas" data-action="turbo:morph-element->gantt#render"></canvas>
       </div>
     </div>
   <% end %>

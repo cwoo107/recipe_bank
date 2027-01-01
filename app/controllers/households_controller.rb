@@ -39,6 +39,7 @@ class HouseholdsController < ApplicationController
 
   def update
     if @household.update(household_params)
+      Todo.broadcast_gantt(@household)
       offer_family_size_adjustment(*@household.saved_change_to_family_size) if @household.saved_change_to_family_size?
       # In the app: reload the household screen in place rather than push a
       # second copy of it.

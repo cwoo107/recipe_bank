@@ -8,7 +8,7 @@
             data: { turbo_frame: "_top" },
             class: "font-medium text-sage-900 hover:text-[#5f734c] hover:underline dark:text-white dark:hover:text-[#7a8f62]" %>
     </div>
-    <div class="mt-1 flex items-center gap-2">
+    <div class="mt-1 flex flex-wrap items-center gap-2">
       <% if household_member.owner? %>
         <span class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium bg-sage-100 text-sage-700 dark:bg-sage-900/40 dark:text-sage-200">Owner</span>
       <% elsif household_member.user.nil? %>
@@ -20,6 +20,9 @@
       <% end %>
       <% if household_member.user %>
         <span class="text-xs text-olive-400 dark:text-gray-500"><%= household_member.user.email %></span>
+      <% end %>
+      <% if household_member.todo_hours_per_week %>
+        <span class="text-xs text-olive-400 dark:text-gray-500"><%= pluralize(household_member.todo_hours_per_week, "hour") %> / week for to-dos</span>
       <% end %>
     </div>
   </div>

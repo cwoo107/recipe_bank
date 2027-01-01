@@ -1,8 +1,9 @@
 <%# locals: (count:, filtered: false) %>
 <%# The checklist's "not restocked in a long time" line: links to just those
-    items (?stale=1), or back to everything while filtered. Counted on page
-    load; marking a card Restock clears its flag in place but not this count. %>
-<div id="restock_stale_summary">
+    items (?stale=1), or back to everything while filtered. The count
+    follows changes to the items (_refresh_summaries), but not while
+    filtered, which data-filtered marks. %>
+<div id="restock_stale_summary" <%= "data-filtered" if filtered %>>
   <% if filtered %>
     <p class="mb-6 text-sm text-gray-700 dark:text-gray-400">
       Showing <%= pluralize(count, "item") %> not restocked in <%= RestockItem::STALE_AFTER.in_days.to_i %>+ days.

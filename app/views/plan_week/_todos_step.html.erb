@@ -9,10 +9,10 @@
   Settle what's left from earlier weeks, then pick what to take on <%= section.week_phrase %> — keeping it within the time you've set aside.
 </p>
 
-<%# The week's time, and how much is set aside %>
-<div class="mt-4 space-y-2">
-  <%= render "todos/budget", budget: section.budget %>
+<%# How much time is set aside, and the week's to-dos worth acting on %>
+<div class="mt-4 flex flex-col gap-4">
   <%= render "todos/budget_form", household: section.household, week_start: section.week_start %>
+  <%= render "todos/highlights", budget: section.budget %>
 </div>
 
 <%# 1. Left over from earlier weeks %>

@@ -74,7 +74,9 @@
     <% end %>
   </div>
 
-  <%= render "restock_items/stale_summary", count: @stale_count, filtered: !@stale_items.nil? %>
+  <%= render "restock_items/stale_summary", count: @overdue.stale_items.size, filtered: !@stale_items.nil? %>
+
+  <%= render "restock_items/overdue", overdue: @overdue unless @stale_items %>
 
   <%# Restock lists — admins can drag them into a new order by their
       headers (reorder_controller.js). Not while narrowed to stale items:

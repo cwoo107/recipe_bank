@@ -100,12 +100,9 @@ class RestockItemTest < ActiveSupport::TestCase
                                            stocked: true, **attributes)
   end
 
-  # The predicate and the scope must agree on every item.
   def assert_stale(item, expected = true)
     item.reload
-    assert_equal expected, item.stale?, "stale? for #{item.attributes.slice('stocked', 'restock', 'last_restocked', 'last_date_checked_stocked', 'created_at')}"
-    assert_equal expected, RestockItem.stale.exists?(item.id), "stale scope for the same item"
-  end
+    assert_equal expected, item.stale?, "stale? for #{item.attributes.slice('stocked', 'restock', 'last_restocked', 'last_date_checked_stocked', 'created_at')}"  end
 
   def assert_not_stale(item) = assert_stale(item, false)
 
@@ -127,8 +124,10 @@ class RestockItemTest < ActiveSupport::TestCase
     assert_stale stale_item(last_restocked: Date.current - 90, last_date_checked_stocked: Time.current, created_at: 1.year.ago)
   end
 
-  test "an item already marked Restock is never stale" do
-    assert_not_stale stale_item(stocked: false, restock: true, last_restocked: Date.current - 365, created_at: 2.years.ago)
+  test "an item marked Restock isn't stale that week, but is again in later weeks" do
+    marked = { stocked: false, restock: true, last_restocked: Date.current - 365, created_at: 2.years.ago }
+    assert_not_stale stale_item(**marked, last_date_checked_restocked: Time.current)
+    assert_stale     stale_item(**marked, last_date_checked_restocked: 2.weeks.ago)
   end
 
   test "ticking it off the shopping list or marking it Restock clears it; checking it in doesn't" do

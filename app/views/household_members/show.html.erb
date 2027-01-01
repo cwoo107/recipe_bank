@@ -118,7 +118,7 @@
     <section class="overflow-hidden rounded-xl border border-sage-100 bg-white shadow-sm dark:border-white/10 dark:bg-[#1a1f16]">
       <div class="flex items-center justify-between px-5 py-4">
         <h2 class="text-xs font-semibold uppercase tracking-widest text-sage-400 dark:text-gray-400">To-dos</h2>
-        <span class="text-xs text-olive-500 dark:text-gray-400"><%= @todos_done.size %> done this week</span>
+        <span class="text-xs text-olive-500 dark:text-gray-400"><% if @member.todo_hours_per_week %><%= pluralize(@member.todo_hours_per_week, "hour") %> / week · <% end %><%= @todos_done.size %> done this week</span>
       </div>
       <ul class="divide-y divide-sage-100 border-t border-sage-100 dark:divide-white/10 dark:border-white/10">
         <% @todos_done.each do |todo| %>

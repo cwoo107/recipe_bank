@@ -1,0 +1,33 @@
+<%# locals: (highlight:, week_start:) %>
+<%# One to-do in the highlights, with what its card on the board shows
+    (todos/_todo), and the people it could be given to.
+    Alone on its row in a wide group, it fills the width with its buttons kept
+    near the text. %>
+<% todo = highlight.todo %>
+<% candidates = highlight.candidates %>
+<li class="@2xl:odd:last:col-span-2 @2xl:odd:last:gap-x-8 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-gray-200 bg-white p-3 dark:border-white/10 dark:bg-[#242b1e]">
+  <div class="min-w-0 flex-1 @2xl:[li:last-child:nth-child(odd)>&]:max-w-md @2xl:[li:last-child:nth-child(odd)>&]:flex-initial @2xl:[li:last-child:nth-child(odd)>&]:basis-auto <%= candidates.many? ? "basis-full" : "basis-40" %>">
+    <p class="font-semibold leading-snug text-gray-900 wrap-break-word dark:text-white"><%= todo.title %></p>
+    <div class="mt-1 flex flex-wrap items-center gap-1.5">
+      <%= priority_pill(todo) %>
+      <% if todo.assignee %>
+        <%= person_pill(todo.assignee) %>
+      <% else %>
+        <span class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-white/10 dark:text-gray-400">Unassigned</span>
+      <% end %>
+      <span class="whitespace-nowrap text-xs text-gray-500 dark:text-gray-400">Est. <%= todo.estimated_hm %></span>
+    </div>
+    <% if candidates.any? %>
+      <p class="admin-only mt-1 text-xs text-gray-500 wrap-break-word dark:text-gray-400"><%= candidates.map { |share| "#{share.who.name} has #{share.left_label}" }.join(" · ") %></p>
+    <% end %>
+  </div>
+  <% if candidates.any? %>
+    <div class="admin-only flex flex-wrap items-center gap-2">
+      <% candidates.each do |share| %>
+        <%= button_to "Assign to #{share.who.name}", todo_assignment_path(todo), method: :patch,
+              params: { assignee_id: share.who.id, current_assignee_id: todo.assignee_id, week: week_start.iso8601 },
+              class: "cursor-pointer rounded-lg bg-[#5f734c] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#4b5a3d] dark:bg-[#7a8f62] dark:hover:bg-[#5f734c]" %>
+      <% end %>
+    </div>
+  <% end %>
+</li>

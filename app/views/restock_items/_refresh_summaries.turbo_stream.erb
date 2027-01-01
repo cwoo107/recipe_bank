@@ -1,0 +1,11 @@
+<%# The top of the checklist after an item or list changes: the overdue
+    section, and the stale line's count (left alone while the checklist is
+    narrowed to stale items). Neither is on the other pages that show cards,
+    where these do nothing. %>
+<% overdue = RestockItem::Overdue.new(current_household) %>
+<%= turbo_stream.replace "restock_overdue" do %>
+  <%= render "restock_items/overdue", overdue: overdue %>
+<% end %>
+<%= turbo_stream.replace_all "#restock_stale_summary:not([data-filtered])" do %>
+  <%= render "restock_items/stale_summary", count: overdue.stale_items.size %>
+<% end %>

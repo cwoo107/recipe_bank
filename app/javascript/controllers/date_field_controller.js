@@ -112,19 +112,24 @@ export default class extends Controller {
         this.hidden.remove()
     }
 
-    // Floating UI instead of Air Datepicker's own positioning: `fixed`, so a
-    // dialog's overflow doesn't clip the calendar, and it flips above the field
-    // when there's no room below. Air Datepicker calls this on show (and again
-    // on month changes, which autoUpdate already covers) and calls what it
-    // returns on hide, which must call done() to remove the calendar.
+    // Floating UI instead of Air Datepicker's own positioning: it flips above
+    // the field when there's no room below. Air Datepicker calls this on show
+    // (and again on month changes, which autoUpdate already covers) and calls
+    // what it returns on hide, which must call done() to remove the calendar.
+    //
+    // In a dialog the calendar is kept within the dialog. Floating UI's default
+    // also counts overflow-hidden elements around the dialog, which an open
+    // dialog isn't clipped by, and would push the calendar over to line up with
+    // them.
     #position = ({ $datepicker, $target, isViewChange, done }) => {
         if (!isViewChange) {
+            const boundary = $target.closest("dialog") || "clippingAncestors"
             $datepicker.style.position = "fixed"
             this.stopPositioning = autoUpdate($target, $datepicker, () => {
                 computePosition($target, $datepicker, {
                     strategy: "fixed",
                     placement: "bottom-start",
-                    middleware: [offset(6), flip(), shift({ padding: 8 })],
+                    middleware: [offset(6), flip({ boundary }), shift({ boundary, padding: 8 })],
                 }).then(({ x, y }) => Object.assign($datepicker.style, { left: `${x}px`, top: `${y}px` }))
             })
         }

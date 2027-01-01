@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_120100) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -282,6 +282,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_120000) do
     t.integer "household_id", null: false
     t.string "name"
     t.integer "role", default: 1, null: false
+    t.integer "todo_minutes_per_week"
     t.datetime "updated_at", null: false
     t.integer "user_id"
     t.index ["household_id"], name: "index_household_members_on_household_id"

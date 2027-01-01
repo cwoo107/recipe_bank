@@ -31,6 +31,9 @@ class Household < ApplicationRecord
   validates :family_name, presence: true
   validates :minutes_per_day, presence: true, numericality: { only_integer: true, greater_than: 0 }
   validates :todo_minutes_per_week, numericality: { only_integer: true, greater_than: 0 }
+  # Only when it's being set, so an older, larger amount doesn't block other changes.
+  validates :todo_minutes_per_week, if: :todo_minutes_per_week_changed?,
+            numericality: { less_than_or_equal_to: HouseholdMember::MAX_TODO_MINUTES_PER_WEEK, message: "can't be more than the hours in a week" }
   validates :todo_time_period, inclusion: { in: %w[week day] }
   validates :week_start_day, inclusion: { in: 0..6 }
   validates :family_size, numericality: { only_integer: true, greater_than: 0 }
@@ -158,25 +161,35 @@ class Household < ApplicationRecord
   end
 
   # ── Time for to-dos ───────────────────────────────────────────────────
-  # Households say how much time they have for to-dos either per week (the
-  # default — "7 hours") or per day ("30 min", times seven). Either way the
-  # board and "Plan your week" budget a week at a time.
+  # Households say how much time each person has for to-dos either per week
+  # (the default — "7 hours") or per day ("30 min", times seven). Either way
+  # the board and "Plan your week" budget a week at a time. A member can have
+  # their own amount instead (HouseholdMember#todo_minutes_budget).
 
   def todo_time_per_day? = todo_time_period == "day"
 
-  def todo_minutes_budget
+  # Minutes a week for each person without an amount of their own.
+  def todo_minutes_per_person
     todo_time_per_day? ? minutes_per_day * 7 : todo_minutes_per_week
+  end
+
+  # Minutes a week for the whole household: everyone's time together.
+  def todo_minutes_budget
+    household_members.sum(&:todo_minutes_budget)
   end
 
   # The weekly figure in hours for forms — 7, or 7.5 — rather than minutes.
   def todo_hours_per_week
-    hours = todo_minutes_per_week.to_i / 60.0
-    hours == hours.floor ? hours.to_i : hours.round(2)
+    Todo.minutes_in_hours(todo_minutes_per_week)
   end
 
   def todo_hours_per_week=(hours)
-    self.todo_minutes_per_week = (hours.to_f * 60).round if hours.present?
+    self.todo_minutes_per_week = Todo.hours_in_minutes(hours) if hours.present?
   end
+
+  # What the amount is called where it's shown and set: it's only "per
+  # person" once there's more than one.
+  def todo_time_title = assignable? ? "Time for to-dos per person" : "Time for to-dos"
 
   # "7h / week" or "30 min / day", as they set it.
   def todo_time_label
@@ -244,8 +257,8 @@ class Household < ApplicationRecord
   # no login instead (a child, or anyone who won't use the app). Returns the
   # (possibly unpersisted, error-laden) HouseholdMember either way, so
   # controllers can re-render forms.
-  def invite_member(name: nil, email: nil, role: :limited, color: nil)
-    member = household_members.new(name:, role:)
+  def invite_member(name: nil, email: nil, role: :limited, color: nil, todo_hours_per_week: nil)
+    member = household_members.new(name:, role:, todo_hours_per_week:)
     member.assign_attributes(color:, color_chosen: true) if color.present?
 
     if email.blank?
@@ -272,8 +285,9 @@ class Household < ApplicationRecord
 
   # Turns an existing no-login member into one who can sign in — same member
   # row, so their meal, chore and to-do assignments carry over — and emails
-  # them a set-your-password link. Returns false (with errors on the member,
-  # e.g. an email already in use) if it couldn't.
+  # them a set-your-password link. Any unsaved changes to the member are saved
+  # with it. Returns false (with errors on the member, e.g. an email already
+  # in use) and saves nothing if it couldn't.
   def give_login(member, email:)
     user = build_member_login(email)
 
@@ -306,11 +320,14 @@ class Household < ApplicationRecord
 
   # Removes a member, and their login if they have one. Everything their login
   # created for the household is handed to the owner first; only personal
-  # bits (favorites, import history) go with the login. All or nothing.
+  # bits (favorites, import history) go with the login. All or nothing. Open
+  # to-do boards are updated once it's all committed, including any
+  # transaction this is part of (User::AccountDeletion).
   def remove_member!(member)
     raise ArgumentError, "the owner can't be removed" if member.owner?
 
     transaction do
+      ActiveRecord.after_all_transactions_commit { Todo.broadcast_gantt(self) }
       user = member.user
       member.destroy!
       next unless user

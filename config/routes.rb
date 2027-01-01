@@ -156,9 +156,13 @@ Rails.application.routes.draw do
       post :move
       patch :plan
     end
+    # Who's doing it, set in one click from the highlights.
+    resource :assignment, only: :update, controller: "todo_assignments"
   end
   resources :todo_tags, only: [ :index, :create, :update, :destroy ]
   resources :stores,    only: [ :index, :create, :update, :destroy ]
+  # The highlighted to-dos that put everyone over, taken off the week.
+  resource :todo_postponement, only: :create
   # The household's time for to-dos, changed from the board or "Plan your week".
   resource :todo_budget, only: :update
   # The household's mission statement, written or changed on "Plan your week"'s first step.

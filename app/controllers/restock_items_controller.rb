@@ -8,10 +8,10 @@ class RestockItemsController < ApplicationController
   # (RestockItem::STALE_AFTER), linked from the summary line at the top.
   def index
     @categories = current_household.restock_categories.ordered
-    @stale_count = current_household.restock_items.stale.count
+    @overdue = RestockItem::Overdue.new(current_household)
 
     if params[:stale].present?
-      @stale_items = current_household.restock_items.stale.ordered.includes(:stores).group_by(&:restock_category_id)
+      @stale_items = current_household.restock_items.where(id: @overdue.stale_items).ordered.includes(:stores).group_by(&:restock_category_id)
       @categories = @categories.where(id: @stale_items.keys)
     end
   end
@@ -55,7 +55,7 @@ class RestockItemsController < ApplicationController
     # Deleted from the web dialog, the card goes in place; in the app, from
     # the edit modal, which closes onto the reloaded checklist.
     respond_to do |format|
-      format.turbo_stream { render turbo_stream: turbo_stream.remove("restock_item_#{@restock_item.id}") } unless native_app?
+      format.turbo_stream unless native_app?
       format.html { native_refresh_or_redirect_to restock_items_path }
     end
   end

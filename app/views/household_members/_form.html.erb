@@ -49,6 +49,19 @@
   </div>
   <% end %>
 
+  <%# Their own amount only means something beside someone else's. %>
+  <% if member.new_record? || member.household.assignable? %>
+  <div>
+    <%= f.label :todo_hours_per_week, "Time for to-dos", class: "block text-sm font-medium text-gray-900 dark:text-white mb-2" %>
+    <div class="flex items-center rounded-lg bg-white dark:bg-white/5 pr-3 border border-gray-300 dark:border-white/10 focus-within:border-[#5f734c] dark:focus-within:border-[#7a8f62] focus-within:ring-2 focus-within:ring-[#5f734c]/20 dark:focus-within:ring-[#7a8f62]/20 transition">
+      <%= f.number_field :todo_hours_per_week, min: 0, step: 0.25,
+            placeholder: Todo.minutes_in_hours(member.household.todo_minutes_per_person).to_s,
+            class: "block min-w-0 grow bg-transparent py-2.5 pr-1 pl-3 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 outline-none" %>
+      <span class="shrink-0 text-sm text-gray-500 select-none dark:text-gray-400">hours / week</span>
+    </div>
+  </div>
+  <% end %>
+
   <%# Their color on the chore chart and to-dos (and printouts). %>
   <%= render "shared/color_picker", f: f, selected: member.color,
              dots: Palette::PERSON_CLASSES.transform_values { |classes| classes[:dot] } %>

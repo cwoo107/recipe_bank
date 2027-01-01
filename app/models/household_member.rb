@@ -13,9 +13,16 @@ class HouseholdMember < ApplicationRecord
   # limited => can view/use household data, cannot manage the household or members
   enum :role, { admin: 0, limited: 1 }, default: :limited, validate: true
 
+  # Every hour of a week.
+  MAX_TODO_MINUTES_PER_WEEK = 7 * 24 * 60
+
   validates :name, presence: true
   validates :color, inclusion: { in: Palette::NAMES }
   validates :user_id, uniqueness: true, allow_nil: true
+  validates :todo_minutes_per_week, allow_nil: true,
+            numericality: { only_integer: true, greater_than_or_equal_to: 0, message: "can't be negative" }
+  validates :todo_minutes_per_week, allow_nil: true,
+            numericality: { less_than_or_equal_to: MAX_TODO_MINUTES_PER_WEEK, message: "can't be more than the hours in a week" }
   validate :owner_stays_admin
 
   # Set when a color was deliberately chosen (the member form), so it's kept
@@ -38,6 +45,22 @@ class HouseholdMember < ApplicationRecord
   end
 
   def color_classes = Palette.person_classes(color)
+
+  # Minutes a week this person has for to-dos: their own amount if they have
+  # one (0 for someone with no to-do time, like a small child), otherwise the
+  # household's amount per person.
+  def todo_minutes_budget
+    todo_minutes_per_week || household.todo_minutes_per_person
+  end
+
+  # Their own amount in hours for forms; nil when they go by the household's.
+  def todo_hours_per_week
+    Todo.minutes_in_hours(todo_minutes_per_week) if todo_minutes_per_week
+  end
+
+  def todo_hours_per_week=(hours)
+    self.todo_minutes_per_week = hours.present? ? Todo.hours_in_minutes(hours) : nil
+  end
 
   private
 

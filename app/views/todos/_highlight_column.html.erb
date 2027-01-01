@@ -1,0 +1,25 @@
+<%# locals: (budget:, highlights:, heading:, line:, share: nil) %>
+<%# One group of the highlights. With a share, it's what put that share over:
+    the heading says by how much, and a button takes the to-dos off the week.
+    Alone on its row it takes the whole width — also when that's because the
+    group after it is hidden from limited members. Its cards go two across
+    wherever there's room. %>
+<div class="<%= "admin-only" unless share %> @container min-w-0 border-r border-b border-gray-200 p-3 md:odd:last:col-span-2 md:[[data-limited]_&:nth-child(odd):has(+.admin-only)]:col-span-2 dark:border-white/10">
+  <h3 class="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-sm font-semibold text-gray-900 dark:text-white">
+    <span class="min-w-0 wrap-break-word"><%= heading %></span>
+    <span class="inline-flex items-center rounded-full bg-gray-100 dark:bg-white/10 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-gray-400"><%= highlights.size %></span>
+    <% if share %>
+      <span class="whitespace-nowrap text-dusty-rose-700 dark:text-dusty-rose-300"><%= share.left_label %></span>
+    <% end %>
+  </h3>
+  <p class="mt-1 px-1 text-xs text-pretty text-gray-600 wrap-break-word dark:text-gray-400"><%= line %></p>
+  <ul class="mt-2 grid grid-cols-1 gap-2 md:max-h-96 md:overflow-y-auto @2xl:grid-cols-2">
+    <%= render partial: "todos/highlight", collection: highlights, locals: { week_start: budget.week_start } %>
+  </ul>
+  <% if share %>
+    <%= button_to budget.current_week? ? "Save for next week" : "Save for later", todo_postponement_path,
+          params: { todo_ids: highlights.map { |highlight| highlight.todo.id }, member_id: share.who&.id, week: budget.week_start.iso8601 },
+          form_class: "admin-only mt-2",
+          class: "cursor-pointer rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-gray-900 inset-ring inset-ring-gray-300 transition hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20" %>
+  <% end %>
+</div>

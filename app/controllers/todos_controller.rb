@@ -98,7 +98,7 @@ class TodosController < ApplicationController
     # The This Week column's order is the Gantt's order.
     Todo.broadcast_gantt(current_household) if status == "in_progress"
 
-    # "Plan your week" asks for its week's meter and chart back; the board's
+    # "Plan your week" asks for its week's highlights and chart back; the board's
     # come by broadcast.
     if request.format.turbo_stream?
       @budget = TodoBudget.new(current_household, reorder_week)

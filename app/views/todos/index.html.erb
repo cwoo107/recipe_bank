@@ -9,22 +9,8 @@
 <% end %>
 <% native_fab icons: { ios: "plus", android: "add" }, title: "New to-do", href: new_todo_path, color: :tint %>
 
-<%
-  column_config = {
-    "todo"        => { label: Todo::STATUS_LABELS["todo"],        color: "seafoam", accent: "#5f734c" },
-    "in_progress" => { label: Todo::STATUS_LABELS["in_progress"], color: "honey",   accent: "#b88a00" },
-    "done"        => { label: Todo::STATUS_LABELS["done"],        color: "mist",    accent: "#4a7a7a" }
-  }
 
-  priority_config = {
-    "low"    => { label: "Low",    classes: "bg-seafoam-100 text-seafoam-800 dark:bg-seafoam-900/30 dark:text-seafoam-300" },
-    "medium" => { label: "Medium", classes: "bg-honey-100 text-honey-800 dark:bg-honey-900/30 dark:text-honey-300" },
-    "high"   => { label: "High",   classes: "bg-mauve-100 text-mauve-800 dark:bg-mauve-900/30 dark:text-mauve-300" },
-    "urgent" => { label: "Urgent", classes: "bg-dusty-rose-100 text-dusty-rose-800 dark:bg-dusty-rose-900/30 dark:text-dusty-rose-300" }
-  }
-%>
-
-<%# Live updates for the time meter and Gantt chart (requires Action Cable / Turbo Streams) %>
+<%# Live updates for the highlights and Gantt chart (requires Action Cable / Turbo Streams) %>
 <%= turbo_stream_from current_household, "todos_gantt" %>
 
 <div class="w-full">
@@ -87,90 +73,18 @@
     </div>
   </div>
 
-  <%# The week's time — always on show, so it's clear how full the week is. %>
-  <div class="mb-6 space-y-2">
-    <%= render "todos/budget", budget: @budget %>
-    <% if household_admin? %>
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <%= render "todos/budget_form", household: current_household %>
-      </div>
-    <% end %>
+  <%# Everyone's time, then the to-dos worth acting on — below it, so the
+      stepper stays put as they come and go. Takes no room when there's
+      nothing in it to see. %>
+  <div class="mb-6 flex flex-col gap-4 has-[>.hidden:only-child]:hidden has-[>.admin-only:only-child]:hidden">
+    <%= render "todos/budget_form", household: current_household if household_admin? %>
+    <%= render "todos/highlights", budget: @budget %>
   </div>
 
   <%# Kanban columns %>
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
     <% Todo::STATUSES.each do |status| %>
-      <% cfg = column_config[status] %>
-      <% todos = @todos_by_status[status] %>
-
-      <div class="flex flex-col rounded-lg border border-gray-200 dark:border-white/10 bg-[var(--ivory)] dark:bg-[#1a1f16] overflow-hidden">
-        <%# Column header %>
-        <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-white/10">
-          <div class="flex items-center gap-2">
-            <h2 class="text-xl font-semibold text-olive-800 dark:text-[#e8ede3]"
-                style="font-family: 'Instrument Serif', serif;">
-              <%= cfg[:label] %>
-            </h2>
-            <span class="inline-flex items-center rounded-full bg-gray-100 dark:bg-white/10 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-gray-400">
-              <%= todos.count %>
-            </span>
-          </div>
-          <%# Quick add for this column. In the app: the new-task page for
-              this column, a native modal (URL ends in /new). %>
-          <% if native_app? %>
-            <%= link_to new_todo_path(status: status),
-                  data: native_haptic_data(:selection),
-                  class: "rounded-md p-1 text-gray-400 hover:text-[#5f734c] dark:hover:text-[#7a8f62] transition-colors",
-                  aria: { label: "Add task to #{cfg[:label]}" } do %>
-              <svg viewBox="0 0 20 20" fill="currentColor" class="size-4">
-                <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
-              </svg>
-            <% end %>
-          <% else %>
-          <div data-controller="dialog" data-action="click->dialog#backdropClose">
-            <dialog data-dialog-target="dialog" class="dark:bg-[#1a1f16] w-11/12 sm:w-1/2 rounded-lg p-6 shadow-xl backdrop:bg-black/50">
-              <%= turbo_frame_tag "new_todo_#{status}", src: new_todo_path(status: status) do %><% end %>
-              <div class="mt-4">
-                <button type="button" data-action="dialog#close"
-                        class="rounded-lg px-6 py-2.5 bg-gray-200 hover:bg-gray-300 dark:bg-white/10 dark:hover:bg-white/20 text-gray-900 dark:text-white font-medium transition">
-                  Close
-                </button>
-              </div>
-            </dialog>
-            <button type="button" data-action="dialog#open"
-                    class="rounded-md p-1 text-gray-400 hover:text-[#5f734c] dark:hover:text-[#7a8f62] transition-colors"
-                    aria-label="Add task to <%= cfg[:label] %>">
-              <svg viewBox="0 0 20 20" fill="currentColor" class="size-4">
-                <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
-              </svg>
-            </button>
-          </div>
-          <% end %>
-        </div>
-
-        <% if cfg[:hint] %>
-          <p class="px-4 pt-2 text-xs text-gray-500 dark:text-gray-400"><%= cfg[:hint] %></p>
-        <% end %>
-
-        <%# Sortable card list %>
-        <div id="todos_<%= status %>"
-             class="flex flex-col gap-2 p-3 min-h-40 flex-1"
-             data-controller="kanban"
-             data-kanban-url-value="<%= reorder_todos_path %>"
-             data-kanban-move-url-value="<%= move_todo_path(":id") %>"
-             data-column="<%= status %>"
-             data-empty-text="No tasks here yet">
-          <% todos.each do |todo| %>
-            <%= render "todos/todo", todo: todo, priority_config: priority_config %>
-          <% end %>
-
-          <% if todos.empty? %>
-            <div data-placeholder class="flex-1 flex items-center justify-center min-h-20 rounded-md border-2 border-dashed border-gray-200 dark:border-white/10">
-              <p class="text-sm text-gray-400 dark:text-gray-600 italic">No tasks here yet</p>
-            </div>
-          <% end %>
-        </div>
-      </div>
+      <%= render "todos/column", status:, todos: @todos_by_status[status] %>
     <% end %>
   </div>
 

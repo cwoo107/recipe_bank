@@ -79,6 +79,29 @@ class AccountDeletionTest < ActionDispatch::IntegrationTest
                  [ ingredient.household, ingredient.created_by, ingredient.former_user_id, ingredient.former_user_email ]
   end
 
+  test "open to-do boards hear once that a member's account has gone" do
+    household_members(:alice).update!(todo_minutes_per_week: 10)
+    @household.todos.create!(user: users(:one), title: "Rake", status: "in_progress", estimated_time_to_complete: 30)
+    assert_equal [ "Bob" ], TodoBudget.new(@household).highlights.map { |highlight| highlight.candidates.sole.who.name }
+    sign_in @bob
+
+    streams = capture_turbo_stream_broadcasts([ @household, "todos_gantt" ]) do
+      delete_account
+    end
+    assert_redirected_to root_url
+    assert_equal %w[todo_budget gantt_chart], streams.map { |stream| stream["target"] }
+    assert_not_includes streams.first.to_html, "Bob"
+  end
+
+  test "nothing is sent to the boards of a household that goes with its owner" do
+    sign_in @alice
+
+    assert_no_turbo_stream_broadcasts([ @household, "todos_gantt" ]) do
+      delete_account
+    end
+    assert_not Household.exists?(@household.id)
+  end
+
   test "an app admin's audit trail stays, credited to the placeholder" do
     @alice.update!(app_admin: true)
     AdminAction.create!(admin: @alice, household: households(:two), action: "comp")

@@ -1,0 +1,31 @@
+<%# locals: (overdue:) %>
+<%# Items not bought in 30+ days (RestockItem::Overdue), in three columns.
+    Rendered hidden when there are none, so the Turbo Stream replace always
+    has its target. %>
+<section id="restock_overdue" aria-labelledby="restock_overdue_heading"
+         class="<%= "hidden" if overdue.empty? %> mb-6 rounded-lg border border-gray-200 dark:border-white/10 bg-[var(--ivory)] dark:bg-[#1a1f16] overflow-hidden">
+  <h2 id="restock_overdue_heading"
+      class="px-4 py-3 border-b border-gray-200 dark:border-white/10 text-xl font-semibold text-olive-800 dark:text-[#e8ede3]"
+      style="font-family: 'Instrument Serif', serif;">
+    Not restocked in a while
+  </h2>
+  <div class="grid grid-cols-1 divide-y divide-gray-200 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-white/10">
+    <% overdue.periods.each do |period| %>
+      <div id="restock_overdue_<%= period.days %>" class="min-w-0 p-3">
+        <h3 class="flex items-center gap-2 px-1 text-sm font-semibold text-gray-900 dark:text-white">
+          <%= period.days %>+ days
+          <span class="inline-flex items-center rounded-full bg-gray-100 dark:bg-white/10 px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-gray-400">
+            <%= period.items.size %>
+          </span>
+        </h3>
+        <% if period.items.any? %>
+          <ul class="mt-2 flex max-h-72 flex-col gap-2 overflow-y-auto">
+            <%= render partial: "restock_items/overdue_item", collection: period.items, as: :item %>
+          </ul>
+        <% else %>
+          <p class="mt-2 px-1 text-sm text-gray-400 dark:text-gray-600 italic">Nothing to restock here</p>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>

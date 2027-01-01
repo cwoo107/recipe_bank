@@ -63,12 +63,12 @@ module MarketingDemo
       user = User.create!(email: EMAIL, password:, household_family_name: "The Parkers")
       household = user.household
       household.update!(time_zone: "Central Time (US & Canada)", family_size: 4, comped_until: 10.years.from_now,
-                        todo_minutes_per_week: 8 * 60)
-      household.owner_member.update!(name: "Sam", color: "olive")
+                        todo_minutes_per_week: 2 * 60)
+      household.owner_member.update!(name: "Sam", color: "olive", todo_minutes_per_week: 6 * 60)
       jordan = household.invite_member(name: "Jordan", color: "seafoam")
       jordan.update!(role: :admin)
-      maya = household.invite_member(name: "Maya", color: "honey").tap { |member| member.update!(child: true) }
-      leo  = household.invite_member(name: "Leo", color: "mauve").tap { |member| member.update!(child: true) }
+      maya = household.invite_member(name: "Maya", color: "honey").tap { |member| member.update!(child: true, todo_minutes_per_week: 0) }
+      leo  = household.invite_member(name: "Leo", color: "mauve").tap { |member| member.update!(child: true, todo_minutes_per_week: 0) }
       people = [ household.owner_member, jordan, maya, leo ]
 
       week = Date.current.beginning_of_week(household.week_start_symbol)

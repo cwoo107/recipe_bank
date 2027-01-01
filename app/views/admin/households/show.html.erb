@@ -133,7 +133,7 @@
            "Time zone"     => @household.time_zone.presence || "Not set",
            "Week starts"   => @household.week_start_day_name,
            "Family size"   => @household.family_size,
-           "To-do time"    => @household.todo_time_per_day? ? "#{@household.minutes_per_day} min a day" : "#{@household.todo_hours_per_week} hours a week"
+           "To-do time"    => "#{@household.todo_time_label} per person, #{Todo.humanize_minutes(@household.todo_minutes_budget)} / week in total"
          }.each do |label, shown| %>
         <div>
           <dt class="<%= term %>"><%= label %></dt>

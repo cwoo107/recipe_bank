@@ -1,5 +1,5 @@
 # The household's time for to-dos — per week, or per day — changed right
-# where it's shown: the board's time meter and "Plan your week".
+# where it's shown: the board and "Plan your week".
 class TodoBudgetsController < ApplicationController
   before_action :authenticate_user!
   before_action :require_household_admin!
@@ -8,7 +8,7 @@ class TodoBudgetsController < ApplicationController
     if current_household.update(budget_params)
       Todo.broadcast_gantt(current_household)
       respond_to do |format|
-        # Swap just the meter and chart, so the page keeps its scroll.
+        # Swap just the highlights and chart, so the page keeps its scroll.
         format.turbo_stream { @budget = TodoBudget.new(current_household, budget_week) }
         format.html { redirect_back_or_to todos_path, status: :see_other }
       end
