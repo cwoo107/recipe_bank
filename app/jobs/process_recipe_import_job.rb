@@ -1,7 +1,8 @@
 # Runs a recipe import (a RecipeImportJob record) on Sidekiq — each stage
 # enqueued by RecipeImportsController:
 #
-#   "url"    — scrape a recipe page, match ingredients, pause for the user
+#   "url"    — scrape a recipe page (one with nothing to scrape is read by
+#              the AI), match ingredients, pause for the user
 #   "file"   — extract a recipe from an uploaded photo/PDF, then the same
 #   "resume" — after the user confirms their matches, save the recipe
 #

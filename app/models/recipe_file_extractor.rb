@@ -49,7 +49,7 @@ class RecipeFileExtractor
           {
             role:    "user",
             content: [
-              file_content_block,
+              source_block,
               { type: "text", text: extraction_prompt }
             ]
           }
@@ -57,8 +57,10 @@ class RecipeFileExtractor
       )
     end
 
+    # Why it stopped is for the log; the user is told what to try next.
     unless response.stop_reason == :end_turn
-      raise "Claude couldn't read the recipe (stop_reason #{response.stop_reason}#{" — #{response.stop_details&.category}" if response.stop_reason == :refusal})"
+      Rails.logger.warn "#{self.class.name}: no usable answer from Claude (stop_reason #{response.stop_reason}#{" — #{response.stop_details&.category}" if response.stop_reason == :refusal})"
+      raise unreadable_message
     end
 
     # The answer is the text block — Haiku can put thinking blocks first.
@@ -67,9 +69,18 @@ class RecipeFileExtractor
     raise ClaudeUnavailableError.from(e)
   end
 
+  # What Claude reads the recipe from (RecipePageExtractor's is a page's text).
+  def source_block = file_content_block
+
+  def source_name = "file"
+
+  def unreadable_message
+    "We couldn't read a recipe from that file. Please try again, or try a clearer photo or PDF."
+  end
+
   def extraction_prompt
     <<~PROMPT
-      Extract the recipe from this file: its title, description, servings,
+      Extract the recipe from this #{source_name}: its title, description, servings,
       ingredients and steps.
 
       Rules:
@@ -80,18 +91,24 @@ class RecipeFileExtractor
     PROMPT
   end
 
+  # The schema fixes the shape of the answer, not that it's usable: a recipe
+  # can't serve 0 (nil gets the importer's default), and a blank line isn't an
+  # ingredient or a step.
   def parse_response(text)
     data = JSON.parse(text.to_s)
+    servings = data['servings'].to_i
 
     {
       title:       data['title'],
       description: data['description'],
-      servings:    data['servings']&.to_i,
-      ingredients: Array(data['ingredients']),
-      steps:       Array(data['steps']),
+      servings:    (servings if servings.positive?),
+      ingredients: filled_in(data['ingredients']),
+      steps:       filled_in(data['steps']),
       image_url:   nil
     }
   rescue JSON::ParserError => e
     raise "Failed to parse Claude response: #{e.message}\nResponse: #{text&.truncate(500)}"
   end
+
+  def filled_in(lines) = Array(lines).map { |line| line.to_s.strip }.reject(&:empty?)
 end

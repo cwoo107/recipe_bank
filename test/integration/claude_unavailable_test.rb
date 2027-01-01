@@ -68,6 +68,22 @@ class ClaudeUnavailableTest < ActionDispatch::IntegrationTest
     assert_match "Your credit balance is too low", job.error_detail
   end
 
+  test "a recipe page that needs Claude to read it tells the user it's unavailable too" do
+    job = users(:one).recipe_import_jobs.create!(status: :pending, progress: 0, total_steps: 5, url: "https://example.com/r")
+    page = Struct.new(:scrape, :page_text).new({ title: "My Blog", ingredients: [], steps: [] }, "Warm the oil. " * 50)
+
+    without_credits do
+      RecipeScraper.stub(:new, page) do
+        assert_raises(ClaudeUnavailableError) { RecipeImporter.new(job).perform }
+      end
+    end
+
+    job.reload
+    assert job.failed?
+    assert_equal "Recipe import service is currently unavailable. Please try again later.", job.error_message
+    assert_match "Your credit balance is too low", job.error_detail
+  end
+
   test "admins see the reason on the overview, with a banner while it's recent" do
     ReceiptScan.create!(household: households(:one), user: users(:one), week_of: Date.current, status: :failed,
                         error_message: ClaudeUnavailableError.user_message("Receipt upload"),

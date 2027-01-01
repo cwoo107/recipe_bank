@@ -1,5 +1,6 @@
 require "test_helper"
 require "minitest/mock"
+require_relative "../support/fake_claude"
 require_relative "../support/fake_ingredient_assistant"
 
 # The import pauses after matching so the user can vet each match; these cover
@@ -215,6 +216,131 @@ class RecipeImporterTest < ActiveSupport::TestCase
 
     flour = @job.recipe.ingredients.find_by(ingredient: "Zzqqx flour")
     assert_equal households(:one), flour.household
+  end
+
+  # ── Pages with no recipe data to scrape: their text is read by Claude ──
+
+  FakeBlogPost = Struct.new(:data, :page_text) { def scrape = data }
+
+  # What RecipeScraper makes of a recipe written out in a blog post.
+  UNSCRAPED = { title: "My Blog", description: "All about soup", servings: nil, ingredients: [], steps: [],
+                image_url: "https://example.com/soup.jpg" }.freeze
+  POST = ("Warm two tablespoons of olive oil, then stir in the flour. " * 10).freeze
+  READ = { title: "Blog Soup", description: nil, servings: 4,
+           ingredients: [ "2 tablespoons olive oil", "1 cup zzqqx flour" ], steps: [ "Warm the oil.", "Stir in the flour." ] }.freeze
+  NOT_FOUND = { title: "", description: nil, servings: nil, ingredients: [], steps: [] }.freeze
+
+  # Runs the import on a page, with Claude giving `answer` (nil: it mustn't be
+  # called). Returns the error it failed with, if it did.
+  def import_page(scraped, text: POST, answer: nil)
+    claude = ->(**) { answer ? FakeClaude::Client.new(FakeClaude.response(answer)) : flunk("Claude shouldn't be called") }
+
+    Anthropic::Client.stub(:new, claude) do
+      IngredientAssistant.stub(:new, FakeIngredientAssistant.new) do
+        RecipeScraper.stub(:new, FakeBlogPost.new(scraped, text)) { RecipeImporter.new(@job).perform }
+      end
+    end
+    nil
+  rescue RuntimeError => e
+    e
+  ensure
+    @job.reload
+  end
+
+  test "a recipe written out in a blog post is read from the page's text" do
+    assert_nil import_page(UNSCRAPED, answer: READ)
+
+    assert @job.awaiting_confirmation?
+    assert_equal READ[:ingredients], @job.scraped_data["ingredients"]
+    assert_equal READ[:steps], @job.scraped_data["steps"]
+    assert_equal READ[:ingredients], @job.ingredient_matches.map(&:original)
+    assert_equal @olive_oil.id, @job.ingredient_matches.first.match_id
+  end
+
+  test "what the AI read wins, and what was scraped fills its gaps" do
+    import_page(UNSCRAPED, answer: READ)
+
+    assert_equal [ "Blog Soup", 4, "All about soup", "https://example.com/soup.jpg" ],
+                 @job.scraped_data.values_at("title", "servings", "description", "image_url")
+  end
+
+  test "reading a page is metered as one recipe_import" do
+    import_page(UNSCRAPED, answer: READ)
+
+    usage = AiUsage.sole
+    assert_equal [ "recipe_import", households(:one), @user ], [ usage.feature, usage.household, usage.user ]
+  end
+
+  test "a page the AI finds no recipe on says so" do
+    error = import_page(UNSCRAPED, answer: NOT_FOUND)
+
+    assert_equal RecipeImporter::NO_RECIPE_ON_PAGE, error.message
+    assert @job.failed?
+    assert_equal RecipeImporter::NO_RECIPE_ON_PAGE, @job.error_message
+    assert_equal UNSCRAPED.values_at(:title, :image_url), @job.scraped_data.values_at("title", "image_url")
+  end
+
+  test "a page with hardly any text isn't sent to Claude" do
+    import_page(UNSCRAPED, text: "Please enable JavaScript.")
+
+    assert @job.failed?
+    assert_equal RecipeImporter::NO_RECIPE_ON_PAGE, @job.error_message
+  end
+
+  test "a page that scraped fine isn't sent to Claude" do
+    assert_nil import_page(SCRAPED)
+
+    assert @job.awaiting_confirmation?
+    assert_equal SCRAPED[:ingredients], @job.scraped_data["ingredients"]
+  end
+
+  test "a page with ingredients but no steps anywhere says which is missing" do
+    import_page(UNSCRAPED.merge(ingredients: SCRAPED[:ingredients]), answer: NOT_FOUND)
+
+    assert @job.failed?
+    assert_equal "No steps found (0 steps)", @job.error_message
+  end
+
+  test "ingredients the AI read go with steps that were scraped" do
+    assert_nil import_page(UNSCRAPED.merge(steps: SCRAPED[:steps]), answer: READ.merge(steps: []))
+
+    assert @job.awaiting_confirmation?
+    assert_equal READ[:ingredients], @job.scraped_data["ingredients"]
+    assert_equal SCRAPED[:steps], @job.scraped_data["steps"]
+  end
+
+  test "a page the AI finds only ingredients on says the steps are missing" do
+    import_page(UNSCRAPED, answer: READ.merge(steps: []))
+
+    assert @job.failed?
+    assert_equal "No steps found (0 steps)", @job.error_message
+  end
+
+  test "an AI answer of 0 servings gets the default" do
+    assert_nil import_page(UNSCRAPED, answer: READ.merge(servings: 0))
+    run_resume
+
+    assert_equal 4, @job.saved_recipe.servings
+  end
+
+  test "a used-up AI allowance is what the user is told, without calling Claude" do
+    households(:one).update!(ai_allowance_micros: 0)
+
+    assert_raises(AiBudget::LimitReached) { import_page(UNSCRAPED) }
+
+    assert @job.reload.failed?
+    assert_match "Your household has used this month's AI allowance", @job.error_message
+  end
+
+  test "a file with no recipe in it says so" do
+    @job.update!(url: nil, source_file: "%PDF-1.4", source_content_type: "application/pdf")
+
+    Anthropic::Client.stub(:new, ->(**) { FakeClaude::Client.new(FakeClaude.response(NOT_FOUND)) }) do
+      assert_raises(RuntimeError) { RecipeImporter.new(@job).perform_from_file }
+    end
+
+    assert @job.reload.failed?
+    assert_equal RecipeImporter::NO_RECIPE_IN_FILE, @job.error_message
   end
 
   # ── Saved recipes are never reported as failed imports ──

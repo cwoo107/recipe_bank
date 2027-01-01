@@ -133,8 +133,11 @@ class RecipeImportsController < ApplicationController
     @ai_budget ||= AiBudget.for(household: current_household, user: current_user)
   end
 
-  # A file import always reads the file with Claude; a URL import only uses
-  # it when IngredientAssistant does (INGREDIENT_AI=claude).
+  # A file import always reads the file with Claude. A URL import is sure to
+  # use it only when IngredientAssistant does (INGREDIENT_AI=claude); it may
+  # also need it to read a page with no recipe data, but that isn't known
+  # until the page is fetched, so there the import itself stops at the limit
+  # (AiBudget::LimitReached) and says so.
   def require_ai_allowance!
     return if action_name == "create" && !IngredientAssistant.new.claude?
     return unless (limit = ai_budget.limit_reached)

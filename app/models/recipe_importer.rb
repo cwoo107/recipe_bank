@@ -1,4 +1,12 @@
 class RecipeImporter
+  # What the user is told when there's neither an ingredient nor a step to
+  # show for a page or a file — in their terms, with what to try next.
+  NO_RECIPE_ON_PAGE = "We couldn't find a recipe on that page. If the recipe is there, you can still bring it in " \
+                      "from a file: save the page as a PDF (in most browsers, Print → Save as PDF) or take a " \
+                      "screenshot, then upload it under \"Take a photo or upload a file.\"".freeze
+  NO_RECIPE_IN_FILE = "We couldn't find a recipe in that file. A clear photo or PDF showing the ingredients " \
+                      "and the steps works best.".freeze
+
   def initialize(import_job)
     @job = import_job
   end
@@ -7,7 +15,15 @@ class RecipeImporter
     begin
       # Step 1: Fetch HTML
       @job.update_progress(:fetching_html)
-      scraped_data = RecipeScraper.new(@job.url).scrape
+      scraper = RecipeScraper.new(@job.url)
+      scraped_data = scraper.scrape
+
+      # A recipe written out in a blog post has nothing to scrape — no
+      # schema.org data, no recipe-plugin markup — so the page's text is read
+      # by the AI instead.
+      if scraped_data[:ingredients].blank? || scraped_data[:steps].blank?
+        scraped_data = read_page_with_ai(scraper, scraped_data)
+      end
 
       # Log what we scraped for debugging
       Rails.logger.info "=== SCRAPED DATA ==="
@@ -21,7 +37,7 @@ class RecipeImporter
 
       # Step 2: Parse recipe structure
       @job.update_progress(:parsing_recipe)
-      validate_scraped_data(scraped_data)
+      validate_scraped_data(scraped_data, not_found: NO_RECIPE_ON_PAGE)
 
       # Step 3: Match ingredients, then hand over to the user. The rest of
       # the pipeline runs in #resume_after_confirmation once they've
@@ -65,7 +81,7 @@ class RecipeImporter
 
       # Steps 2–5 are identical to the URL import flow
       @job.update_progress(:parsing_recipe)
-      validate_scraped_data(scraped_data)
+      validate_scraped_data(scraped_data, not_found: NO_RECIPE_IN_FILE)
 
       match_ingredients_and_pause(scraped_data)
     rescue => e
@@ -217,7 +233,25 @@ class RecipeImporter
     end
   end
 
-  def validate_scraped_data(data)
+  # The page's text (RecipeScraper#page_text) read by Claude, filling in for
+  # what scraping didn't find. Whatever was scraped is kept where the AI has
+  # nothing better — the image, or a title — and a partial read still counts:
+  # the other half may have been scraped. Whatever is missing after that (a
+  # page with too little text to hold a recipe, or none the AI can find) is
+  # for validate_scraped_data to report.
+  def read_page_with_ai(scraper, scraped_data)
+    text = scraper.page_text
+    return scraped_data unless RecipePageExtractor.readable?(text)
+
+    Rails.logger.info "=== No full recipe to scrape at #{@job.url} — reading the page's text with AI ==="
+    read = RecipePageExtractor.new(text, budget: ai_budget).extract
+
+    scraped_data.merge(read) { |_key, scraped, from_page| from_page.presence || scraped }
+  end
+
+  def validate_scraped_data(data, not_found:)
+    raise not_found if data[:ingredients].blank? && data[:steps].blank?
+
     errors = []
     errors << "No title found" if data[:title].blank?
     errors << "No ingredients found (#{data[:ingredients]&.length || 0} ingredients)" if data[:ingredients].blank? || data[:ingredients].empty?

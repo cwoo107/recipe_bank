@@ -29,6 +29,50 @@ class RecipeScraper
     extract_from_html
   end
 
+  # What a reader would see on the page, a line per block of text — for the
+  # pages with no recipe data to scrape (a recipe written out in a blog
+  # post), which RecipePageExtractor reads instead. The site's own chrome
+  # (menus, footers, scripts) is left out and the length is capped, so what
+  # goes to the AI is mostly the post itself.
+  #
+  # Two kinds of chrome need care. A <header> inside the article is the
+  # post's own, with its title in it (Substack), so only the site's goes. And
+  # some sites wrap the whole page in a <form>, so a form loses its controls
+  # rather than going altogether.
+  MAX_PAGE_TEXT = 40_000
+  PAGE_CHROME   = 'script, style, noscript, template, svg, iframe, button, input, select, textarea, ' \
+                  'nav, footer, aside'.freeze
+  SITE_HEADERS  = './/header[not(ancestor::article or ancestor::main)]'.freeze
+  TEXT_BLOCKS   = 'p, li, ul, ol, dl, dt, dd, br, div, section, article, main, header, form, blockquote, pre, ' \
+                  'figure, figcaption, table, tr, h1, h2, h3, h4, h5, h6'.freeze
+
+  def page_text
+    body = doc&.at_css('body')
+    return '' unless body
+
+    # A deep copy, so the page itself is left whole.
+    body = body.dup
+    body.css(PAGE_CHROME).each(&:remove)
+    body.xpath(SITE_HEADERS).each(&:remove)
+
+    # A line break in the HTML source is only a space to a reader (outside a
+    # <pre>), so those go first. The breaks that count are then put on both
+    # sides of each block: a list can follow straight on from loose text
+    # ("Ingredients<ul>"), not just from another block.
+    body.xpath('.//text()[not(ancestor::pre)]').each { |text| text.content = text.content.gsub(/\s+/, ' ') }
+    body.css(TEXT_BLOCKS).each do |block|
+      block.add_previous_sibling(Nokogiri::XML::Text.new("\n", doc))
+      block.add_next_sibling(Nokogiri::XML::Text.new("\n", doc))
+    end
+    # An amount and its ingredient can be in neighbouring table cells.
+    body.css('td, th').each { |cell| cell.add_next_sibling(Nokogiri::XML::Text.new(' ', doc)) }
+
+    # [[:space:]] rather than \s, which misses the non-breaking spaces blog
+    # editors leave in otherwise empty paragraphs.
+    body.text.lines.map { |line| line.gsub(/[[:space:]]+/, ' ').strip }.reject(&:empty?).join("\n")
+        .first(MAX_PAGE_TEXT)
+  end
+
   private
 
   # The URL is whatever the user typed, so it goes through SafeUrlFetcher —
@@ -94,12 +138,14 @@ class RecipeScraper
     end
   end
 
+  # Blanks are dropped here and from the instructions: a page whose recipe
+  # data is there but empty ([""]) has nothing scraped, and is read by the AI.
   def extract_schema_ingredients(ingredients)
     case ingredients
     when Array
-      ingredients.map { |ing| clean_text(ing) }
+      ingredients.map { |ing| clean_text(ing) }.reject(&:empty?)
     when String
-      [clean_text(ingredients)]
+      [clean_text(ingredients)].reject(&:empty?)
     else
       []
     end
@@ -110,7 +156,7 @@ class RecipeScraper
     when Array
       instructions.flat_map { |step| extract_instruction_step(step) }.reject(&:empty?)
     when String
-      [clean_text(instructions)]
+      [clean_text(instructions)].reject(&:empty?)
     when Hash
       extract_instruction_step(instructions).reject(&:empty?)
     else

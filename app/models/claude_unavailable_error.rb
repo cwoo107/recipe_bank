@@ -2,7 +2,8 @@
 # limited, overloaded, timed out or unreachable. Nothing the user can fix,
 # so they're told the feature is unavailable (user_message) while the full
 # error — this one's message — is kept for admins (error_detail on the scan
-# or import). Raised by ReceiptExtractor and RecipeFileExtractor.
+# or import). Raised by ReceiptExtractor, RecipeFileExtractor and
+# RecipePageExtractor.
 class ClaudeUnavailableError < StandardError
   # service: what the user was doing, as they'd name it ("Receipt upload").
   def self.user_message(service)

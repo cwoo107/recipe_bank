@@ -16,9 +16,11 @@ require "httparty"
 # rough nutrition by family, "create it" for matching — used whenever the
 # AI can't answer: Ollama unreachable, no ANTHROPIC_API_KEY, an API error,
 # a refused request (Haiku has no server-side refusal fallback) or a reply
-# cut short. Imports never fail because the AI did — except when the
-# household's monthly AI allowance (or the app's) runs out mid-import:
-# AiBudget::LimitReached isn't caught here, so the import stops and says so.
+# cut short. An import never fails because one of this class's calls did
+# (reading the recipe itself, from a file or a page, is another matter: see
+# RecipeFileExtractor) — except when the household's monthly AI allowance (or
+# the app's) runs out mid-import: AiBudget::LimitReached isn't caught here,
+# so the import stops and says so.
 #
 # Claude calls are metered (AiBudget): budget: says who they're for (an
 # unattributed one for staff work and rake tasks), feature: what for.
