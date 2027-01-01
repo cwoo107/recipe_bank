@@ -11,7 +11,7 @@
   <div class="mt-2 flex flex-wrap items-center justify-between gap-4">
     <p class="text-sm text-gray-600 dark:text-gray-400">
       <%= pluralize(@subscribers.subscribed.count, "person") %> waiting to hear about launch.
-      Anyone here who signs up with the same email gets three months free.
+      Anyone here who signs up with the same email gets a discount worth three months on their first year of the annual plan.
     </p>
     <%= link_to "Download CSV", admin_launch_subscribers_path(format: :csv),
           class: "rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20" %>

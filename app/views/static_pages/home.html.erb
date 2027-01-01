@@ -122,7 +122,7 @@
       <p class="mt-4 text-base text-gray-600 dark:text-gray-300">
         Every household plan includes the meal planner, grocery lists, recipe bank, to-dos, chores, restock list,
         and shared calendar for everyone you invite, so the price stays the same whether there are two of you or eight.
-        <%= launched ? "Try it free for your first month." : "Everyone who joins the launch list gets three free months." %>
+        <%= launched ? "Try it free for your first month." : "Everyone who joins the launch list gets a discount worth three months on their first year of the annual plan." %>
       </p>
       <%= link_to "View pricing", pricing_path, class: "mt-6 inline-flex items-center rounded-md bg-[#5f734c] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4b5a3d]" %>
     </div>
@@ -143,4 +143,4 @@
 
 <%= render "static_pages/cta_band",
     headline: "Ready to get the whole household organized?",
-    subheadline: launched ? "Set up your first meal plan in a few minutes." : "We're opening soon — get on the list for three months free." %>
+    subheadline: launched ? "Set up your first meal plan in a few minutes." : "We're opening soon, so join the list to get a discount on your first year of the annual plan." %>

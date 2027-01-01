@@ -4,7 +4,7 @@
 <div class="relative overflow-x-clip" data-loose-cards-area>
 <section class="mx-auto max-w-4xl px-4 pt-16 pb-12 text-center sm:px-6 lg:px-8">
   <span class="inline-flex items-center rounded-full bg-sage-100 px-3 py-1 text-xs font-medium text-sage-800 dark:bg-white/10 dark:text-sage-100">
-    <%= Launch.registrations_open? ? "Your first month is free" : "Coming soon — join the list for three months free" %>
+    <%= Launch.registrations_open? ? "Your first month is free" : "Coming soon — join the launch list for a discount" %>
   </span>
   <h1 class="mt-6 text-5xl sm:text-7xl text-olive-900 dark:text-white" style="font-family: 'Instrument Serif', serif;">
     Simple, honest pricing
@@ -88,7 +88,7 @@
           What do I get for joining the launch list?
           <svg viewBox="0 0 20 20" fill="currentColor" class="size-5 shrink-0 transition-transform duration-300 group-open:rotate-180" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>
         </summary>
-        <p class="px-5 pb-5 text-sm leading-6 text-olive-800 dark:text-gray-200">Everyone who joins the list before launch gets three free months instead of one. When we open, just sign up using the same email address you joined the list with.</p>
+        <p class="px-5 pb-5 text-sm leading-6 text-olive-800 dark:text-gray-200">Everyone who joins the list before launch gets a discount worth three months on their first year of the annual plan, so the first year is $39 instead of $52. When we open, just sign up using the same email address you joined the list with.</p>
       </details>
       <details name="questions" class="group rounded-xl ring-1 ring-black/10 transition-shadow open:shadow-lg hover:shadow-md dark:ring-white/10 <%= marketing_tint(2) %>">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-5 py-4 font-semibold text-gray-900 dark:text-white [&::-webkit-details-marker]:hidden">
@@ -129,5 +129,5 @@
 <% else %>
   <%= render "static_pages/cta_band",
       headline: "Be first in the door",
-      subheadline: "We're opening soon. Everyone who joins the launch list gets three free months." %>
+      subheadline: "We're opening soon, and everyone who joins the launch list gets a discount on their first year of the annual plan." %>
 <% end %>

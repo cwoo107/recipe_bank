@@ -61,8 +61,8 @@
         </p>
         <% if household.launch_offer? %>
           <p class="mt-2 text-sm text-olive-500 dark:text-gray-400">
-            Because you joined our launch list, your first three months on the annual plan are free:
-            after your free month, your first year is <%= plan_price(launch_annual_cents) %> instead of <%= plan_price(plans.dig("annual", :price_cents)) %>.
+            Because you joined our launch list, you'll get a discount worth three months on your first year
+            of the annual plan, so your first year is <%= plan_price(launch_annual_cents) %> instead of <%= plan_price(plans.dig("annual", :price_cents)) %>.
           </p>
         <% end %>
       <% else %>
@@ -117,7 +117,7 @@
               </p>
               <% if key == "annual" && household.launch_offer? %>
                 <p class="mt-1 text-sm font-medium text-[#5f734c] dark:text-[#7a8f62]">
-                  <%= plan_price(launch_annual_cents) %> for your first year — three months free from the launch list
+                  <%= plan_price(launch_annual_cents) %> for your first year with your launch list discount
                 </p>
               <% end %>
               <%# When the free month (and any referral months) end (StripeBilling.free_until). %>
