@@ -14,9 +14,9 @@ class PreLaunchTest < ActionDispatch::IntegrationTest
     Rails.application.config.x.registrations_open = @was_open
   end
 
-  def sign_up(email:)
+  def sign_up(email:, **others)
     post user_registration_url, params: { user: { email:, password: "secret-pass-123", password_confirmation: "secret-pass-123",
-                                                   household_family_name: "The Testers" } }
+                                                   household_family_name: "The Testers", **others } }
   end
 
   # ── Closed sign-up ──────────────────────────────────────────────────────
@@ -46,6 +46,20 @@ class PreLaunchTest < ActionDispatch::IntegrationTest
     assert_difference "User.count" do
       sign_up(email: "new@example.com")
     end
+  end
+
+  test "the sign-up form's marketing emails box starts unticked, and is saved only when ticked" do
+    Rails.application.config.x.registrations_open = true
+
+    get new_user_registration_url
+    assert_select "input[type=checkbox][name='user[marketing_opt_in]']:not([checked])"
+
+    sign_up(email: "quiet@example.com", marketing_opt_in: "0")
+    assert_not User.find_by!(email: "quiet@example.com").marketing_opt_in?
+
+    delete destroy_user_session_url
+    sign_up(email: "keen@example.com", marketing_opt_in: "1")
+    assert User.find_by!(email: "keen@example.com").marketing_opt_in?
   end
 
   # ── Beta invites ────────────────────────────────────────────────────────

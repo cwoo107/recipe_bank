@@ -36,7 +36,7 @@ class ApplicationController < ActionController::Base
   end
 
   def configure_permitted_parameters
-    devise_parameter_sanitizer.permit(:sign_up, keys: [:household_family_name])
+    devise_parameter_sanitizer.permit(:sign_up, keys: [:household_family_name, :marketing_opt_in])
   end
 
   # Pages show times in the household's zone, so everyone in it sees the same

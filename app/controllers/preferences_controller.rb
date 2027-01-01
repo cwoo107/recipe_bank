@@ -14,6 +14,6 @@ class PreferencesController < ApplicationController
   private
 
   def preference_params
-    params.expect(user: [ :compact_meals_view, :theme ])
+    params.expect(user: [ :compact_meals_view, :theme, :marketing_opt_in ])
   end
 end

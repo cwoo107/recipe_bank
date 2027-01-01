@@ -30,6 +30,20 @@ class PreferencesControllerTest < ActionDispatch::IntegrationTest
     assert_not_equal "hijack@example.com", @user.email
   end
 
+  test "opts into and out of marketing emails" do
+    patch preferences_url, params: { user: { marketing_opt_in: "1" } }
+    assert @user.reload.marketing_opt_in?
+
+    patch preferences_url, params: { user: { marketing_opt_in: "0" } }
+    assert_not @user.reload.marketing_opt_in?
+  end
+
+  test "account settings page has the marketing emails field" do
+    get edit_user_registration_url
+
+    assert_select "form[action='#{preferences_path}'] input[type=checkbox][name='user[marketing_opt_in]']:not([checked])"
+  end
+
   test "requires sign in" do
     sign_out @user
     patch preferences_url, params: { user: { compact_meals_view: "1" } }
